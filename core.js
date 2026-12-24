@@ -148,5 +148,55 @@
   }
   function fields(it) { return { date: it.date, start: it.allDay ? '' : it.start, end: it.allDay ? '' : it.end, allDay: !!it.allDay, title: it.title, room: it.room || '', teacher: it.teacher || '' }; }
 
-  return { eq: eq, merge3: merge3, addKey: addKey, diffKeys: diffKeys, schedule: schedule, outlook: outlook, mergeFeed: mergeFeed };
+  // ---------- phrase en français vers événement ----------
+  var DAYNAMES = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
+  var MONTHNAMES = ['janvier', 'fevrier', 'mars', 'avril', 'mai', 'juin', 'juillet', 'aout', 'septembre', 'octobre', 'novembre', 'decembre'];
+  // Même longueur que l'original, pour découper le titre au bon endroit.
+  function plain(s) { return Array.from(s).map(function (c) { var x = c.normalize('NFD').charAt(0).toLowerCase(); return c.length === 1 ? (x === '’' ? "'" : x) : ' '.repeat(c.length); }).join(''); }
+  function two(n) { return (n < 10 ? '0' : '') + n; }
+  function parseQuick(text, today) {
+    text = String(text).replace(/\s+/g, ' ').trim();
+    var t = plain(text), cut = [], out = { title: '', kind: '', date: '', start: '', end: '', room: '', weekly: false }, m;
+    var take = function (re) { var x = re.exec(t); if (x) { cut.push([x.index, x.index + x[0].length]); t = t.slice(0, x.index) + '\u0001'.repeat(x[0].length) + t.slice(x.index + x[0].length); } return x; };
+    var year = +today.slice(0, 4), dow = (new Date(today + 'T00:00:00Z').getUTCDay() + 6) % 7;
+    var valid = function (y, mo, d) { var x = new Date(Date.UTC(y, mo, d)); return x.getUTCMonth() === mo && x.getUTCDate() === d ? x.toISOString().slice(0, 10) : ''; };
+    var next = function (mo, d, y) { if (y) return valid(y < 100 ? 2000 + y : y, mo, d); var k = valid(year, mo, d); return !k || k < today ? valid(year + 1, mo, d) || k : k; };
+
+    if ((m = take(/\b(?:salle|amphi(?:theatre)?|bat(?:iment)?\.?)\s+[a-z0-9][\w.-]*(?:\s+(?:salle\s+)?[a-z]?\d[\w.-]*)?/))) out.room = text.slice(m.index, m.index + m[0].length).replace(/^salle\s+/i, '');
+    if ((m = take(new RegExp("(?:\\b(?:tous les|chaque|le|ce)\\s+)*\\b(?:" + DAYNAMES.join('|') + ")?\\s*(?:le\\s+)?\\b(\\d{1,2})(?:er)?\\s+(" + MONTHNAMES.join('|') + ")\\b(?:\\s+(\\d{4})\\b)?")))) out.date = next(MONTHNAMES.indexOf(m[2]), +m[1], +m[3]);
+    else if ((m = take(/(?:\ble\s+)?\b(\d{1,2})\/(\d{1,2})(?:\/(\d{4}|\d{2}))?\b/)) && +m[2] <= 12) out.date = next(m[2] - 1, +m[1], +m[3]);
+    else if ((m = take(/\b(?:apres[- ]demain)\b/))) out.date = addKey(today, 2);
+    else if ((m = take(/\bdemain\b/))) out.date = addKey(today, 1);
+    else if ((m = take(/\b(?:aujourd'hui|ce (?:matin|soir|midi)|cet apres-midi)\b/))) out.date = today;
+    else if ((m = take(new RegExp("\\b(tous les|chaque|le|ce)?\\s*(" + DAYNAMES.join('|') + ")(s)?\\b(\\s+prochain)?")))) {
+      var gap = (DAYNAMES.indexOf(m[2]) - dow + 7) % 7;
+      out.weekly = m[1] === 'tous les' || m[1] === 'chaque' || !!m[3];
+      out.day = DAYNAMES.indexOf(m[2]);
+      out.date = addKey(today, gap || (m[1] === 'ce' ? 0 : 7));
+    }
+    var H = '(\\d{1,2})\\s*(?:h(?:eures?)?|:)\\s*([0-5]\\d)?', clock = function (h, mi) { h = +h; return h < 24 ? two(h) + ':' + (mi || '00') : ''; };
+    if ((m = take(new RegExp('(?:\\b(?:de|entre)\\s+)?\\b' + H + '\\s*(?:a|-|–|et|jusqu\'a)\\s*' + H)))) { out.start = clock(m[1], m[2]); out.end = clock(m[3], m[4]); }
+    else {
+      var len = take(/\b(?:pendant|duree\s*:?|dure)\s+(?:(\d{1,2})\s*h(?:eures?)?\s*([0-5]\d)?|(\d{1,3})\s*min(?:utes)?)\b/);
+      if ((m = take(new RegExp('(?:\\b(?:a|vers|des)\\s+)?\\b' + H + '(?![a-z])')))) out.start = clock(m[1], m[2]);
+      else if ((m = take(/(?:\ba\s+)?\bmidi\b/))) out.start = '12:00';
+      if (len) out.minutes = len[3] ? +len[3] : +len[1] * 60 + +(len[2] || 0);
+    }
+    var kinds = [['examen', /\b(examen|partiel|controle|devoir sur table|dst|concours|soutenance)\b/], ['expose', /\b(expose|oral|presentation)\b/], ['td', /\btd\b/], ['cours', /\b(cours|cm|seminaire)\b/], ['activite', /\b(sport|muscu|match|reunion|anniversaire|soiree|foot|danse|yoga|course)\b/]];
+    kinds.some(function (k) { if (k[1].test(t)) { out.kind = k[0]; return true; } return false; });
+    out.kind = out.kind || 'autre';
+    if (out.start && (!out.end || out.end <= out.start)) {
+      var a = +out.start.slice(0, 2) * 60 + +out.start.slice(3), b = Math.min(1439, a + (out.minutes || { examen: 120, cours: 120, td: 90 }[out.kind] || 60));
+      out.end = two(Math.floor(b / 60)) + ':' + two(b % 60);
+    }
+    cut.sort(function (x, y) { return y[0] - x[0]; }).forEach(function (c) { text = text.slice(0, c[0]) + ' ' + text.slice(c[1]); });
+    text = text.replace(/\s+/g, ' ').replace(/\s+([,.])/g, '$1').replace(/(^|\s)[,;.–-]+(?=\s|$)/g, ' ').replace(/[\s,;:.–-]+$/g, '').replace(/^[\s,;:.–-]+/, '');
+    // Petits mots restés seuls en fin de phrase.
+    for (var i = 0; i < 3; i++) text = text.replace(/\s+(?:le|la|a|à|en|de|du|dans|au|pour|et)$/i, '').replace(/^(?:ajoute(?:r)?|note(?:r)?|j['’]ai|il y a)\s+(?:un|une|le|la|mon|ma)?\s*/i, '');
+    text = text.replace(/[\s,;:.–-]+$/g, '').trim();
+    out.title = text ? text.charAt(0).toUpperCase() + text.slice(1) : '';
+    return out;
+  }
+
+  return { parseQuick: parseQuick, eq: eq, merge3: merge3, addKey: addKey, diffKeys: diffKeys, schedule: schedule, outlook: outlook, mergeFeed: mergeFeed };
 });

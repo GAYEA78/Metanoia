@@ -7,8 +7,9 @@ import worker from './worker.mjs';
 import {parseIcs, feedUrl} from './lib/ics.mjs';
 import {encrypt, un64, b64, deliver} from './lib/push.mjs';
 import {resetKeys} from './lib/access.mjs';
+import {passage} from './lib/ai.mjs';
 import {writeState, open} from './lib/store.mjs';
-const Core = createRequire(import.meta.url)('./core.js');
+const Core = createRequire(import.meta.url)('./core.js'), Images = createRequire(import.meta.url)('./images.js');
 const test = async (name, fn) => { await fn(); console.log('ok  ' + name); };
 
 // ---------- page ----------
@@ -20,7 +21,7 @@ await test('page : script valide, libellés Goldjon, core.js intégrable', () =>
   assert.equal(html.split('<script src="core.js"></script>').length, 2);
   const ids = [...html.split('<script')[0].matchAll(/\sid="([^"]+)"/g)].map(m => m[1]);
   assert.equal(new Set(ids).size, ids.length, 'identifiants en double');
-  for (const [, id] of script.matchAll(/byId\('([\w-]+)'\)/g)) assert(ids.includes(id) || ['quit-demo'].includes(id), 'élément absent : ' + id);
+  for (const [, id] of script.matchAll(/byId\('([\w-]+)'\)/g)) assert(ids.includes(id) || ['quit-demo', 'essay-fb'].includes(id), 'élément absent : ' + id);
 });
 await test('tableau de bord : catégories et durées', () => {
   const code = script.slice(script.indexOf('  function plateEvent'), script.indexOf('  function renderPlate'));
@@ -28,6 +29,26 @@ await test('tableau de bord : catégories et durées', () => {
   assert.equal(classify({kind:'td', start:'09:15', end:'11:00'}).minutes, 105);
   assert.equal(classify({kind:'examen', allDay:true}).minutes, 0);
   assert.deepEqual(['cours', 'revision', 'expose', 'activite', 'autre'].map((kind, i) => classify({kind, muscu:i === 3}).group), [0, 1, 2, 3, 4]);
+});
+
+await test('images : 150 dessins et 150 phrases, tous différents et valides', () => {
+  assert.equal(Images.list.length, 150); assert.equal(Images.themes.length, 10);
+  assert.equal(new Set(Images.list.map(x => x.text)).size, 150);
+  const svgs = Images.list.map(x => Images.svg(x.id));
+  assert.equal(new Set(svgs).size, 150);
+  assert(svgs.every(x => !/NaN|undefined|Infinity/.test(x) && x.length < 30000));
+  assert(Images.list.every(x => x.text.length <= 60 && !/[ ]{2}|'/.test(x.text)));
+});
+await test('phrase : dates, heures, salles et répétitions en français', () => {
+  const q = t => Core.parseQuick(t, '2026-12-24'), pick = (t, ...k) => k.map(x => q(t)[x]);
+  assert.deepEqual(pick('Partiel de droit public le 25 janvier à 9h, salle B204', 'title', 'kind', 'date', 'start', 'end', 'room'), ['Partiel de droit public', 'examen', '2027-01-25', '09:00', '11:00', 'B204']);
+  assert.deepEqual(pick('Muscu tous les mardis de 18h à 19h30', 'title', 'weekly', 'day', 'start', 'end'), ['Muscu', true, 1, '18:00', '19:30']);
+  assert.deepEqual(pick('Examen stats 03/02 à 14:00 pendant 3h amphi Descartes', 'title', 'date', 'end', 'room'), ['Examen stats', '2027-02-03', '17:00', 'amphi Descartes']);
+  assert.deepEqual(pick('Oral d’anglais après-demain à midi', 'title', 'date', 'start'), ['Oral d’anglais', '2026-12-26', '12:00']);
+  assert.deepEqual(pick('Dentiste demain 14h30', 'title', 'date', 'start'), ['Dentiste', '2026-12-25', '14:30']);
+  assert.deepEqual(pick('Appeler maman', 'title', 'date', 'start'), ['Appeler maman', '', '']);
+  assert.equal(q('Rendu le 31 février à 9h').date, '');
+  assert.equal(q('').title, '');
 });
 
 // ---------- fusion ----------
@@ -250,6 +271,23 @@ await test('questions : créées depuis le texte du chapitre, propositions banca
   assert.deepEqual(out.cards, [{q:'Quand ?', c:['1958', '1946', '1875', '1962'], w:'Cours.'}]);
   assert.equal(JSON.parse(groq.messages[1].content).texte, text.trim().length && text.slice(11000, 22000));
   assert.equal((await call('ai/cards', {method:'POST', body:{chapter:'c1'}, jwt:other})).status, 404);
+});
+await test('écrit, avis, explications et photo : texte du bon étudiant, réponses vérifiées', async () => {
+  const post = (path, body, jwt) => call('ai/' + path, {method:'POST', body, ...(jwt ? {jwt} : {})});
+  model = {question:'La Constitution de 1958 est-elle parlementaire ?', hint:'Pense aux articles 5 et 20.'};
+  assert.match((await (await post('essay', {chapter:'c1', kind:'Dissertation'})).json()).question, /1958/);
+  assert.equal((await post('essay', {chapter:'c1'}, other)).status, 404);
+  model = {level:'À renforcer', summary:'Plan clair mais incomplet.', good:['Problématique nette', 3, ''], improve:'non', missing:['a', 'b', 'c', 'd'], next:'Ajoute un exemple.'};
+  const fb = await (await post('feedback', {chapter:'c1', question:'Sujet long ?', answer:'I. Le président II. Le parlement'})).json();
+  assert.deepEqual(fb, {level:'a renforcer', summary:'Plan clair mais incomplet.', good:['Problématique nette'], improve:[], missing:['a', 'b', 'c'], next:'Ajoute un exemple.'});
+  assert.equal((await post('feedback', {chapter:'c1', question:'Sujet long ?', answer:'court'})).status, 400);
+  model = {text:'Parce que le texte date de 1958.'};
+  assert.match((await (await post('explain', {chapter:'c1', question:'Quand ?', right:'1958', chosen:'1946'})).json()).text, /1958/);
+  model = {events:[{date:'2027-01-12'}]};
+  assert.equal((await (await post('photo', {image:'data:image/jpeg;base64,' + 'A'.repeat(200000)})).json()).events.length, 1);
+  assert.equal(groq.model, 'qwen/qwen3.8-27b'); assert.equal(groq.messages[1].content[1].type, 'image_url');
+  assert.equal((await post('photo', {image:'https://evil.test/x.jpg'})).status, 400);
+  assert.match(passage('x'.repeat(9000) + ' souveraineté nationale ' + 'y'.repeat(9000), 'La souveraineté'), /souveraineté/);
 });
 await test('agenda distant : lecture et redirection interdite', async () => {
   assert.equal((await (await call('ics', {method:'POST', body:{url:'https://ade.test/a', tz:'Europe/Paris'}})).json()).items.length, 1);

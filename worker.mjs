@@ -29,7 +29,7 @@ async function api(request, env, url) {
     if (!env.ASK_LIMIT) return reply(503);
     if (head !== 'ics' && !env.GROQ_API_KEY) return reply(503);
     if (!(await env.ASK_LIMIT.limit({key:(head === 'ics' ? 'ics:' : '') + user})).success) return reply(429);
-    const body = await json(60000);
+    const body = await json(id === 'photo' ? 3500000 : 60000);
     if (head === 'ics') {
       const out = await readFeed(body.url, body.tz).catch(() => ({error:'fetch'}));
       return reply(out.error ? 422 : 200, out);
@@ -37,7 +37,7 @@ async function api(request, env, url) {
     const name = head === 'ask' ? 'ask' : id;
     if (!Object.hasOwn(ai, name)) return reply(404);
     let text = '';
-    if (name === 'cards') {
+    if (['cards', 'essay', 'feedback', 'explain'].includes(name)) {
       if (!db) return reply(503);
       await open(db);
       text = (await db.prepare('SELECT body FROM texts WHERE user = ? AND chapter = ?').bind(user, String(body.chapter || '')).first())?.body || '';
@@ -80,7 +80,7 @@ async function api(request, env, url) {
       if (tooBig(request, 1800000)) return reply(413);
       const data = await request.arrayBuffer(); if (!data.byteLength || data.byteLength > 1800000) return reply(413);
       const n = await db.prepare('SELECT COUNT(*) AS n FROM images WHERE user = ?').bind(user).first();
-      if (n.n >= 60) return reply(409, {error:'full'});
+      if (n.n >= 300) return reply(409, {error:'full'});
       const key = crypto.randomUUID();
       await db.prepare('INSERT INTO images (id, user, type, data) VALUES (?, ?, ?, ?)').bind(key, user, type, data).run();
       return reply(200, {id:key});

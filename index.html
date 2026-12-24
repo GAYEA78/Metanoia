@@ -1073,47 +1073,152 @@ input::placeholder,textarea::placeholder{color:#92939d}
   .now-top .btn{width:100%;min-height:46px;font-size:15px}
   .sheet{padding:18px}
 }
+/* Accueil, ajout, images */
+.btn-quiet{background:transparent;border-color:transparent;color:var(--ink-coral);padding-inline:8px}
+.mini-set{width:40px;height:40px;flex:none;display:grid;place-items:center;background:none;border:0;color:var(--muted);border-radius:9px;cursor:pointer}
+.mini-set .symbol{width:21px;height:21px}
+.mini-set[aria-current]{color:var(--ink-coral)}
+#rail #rail-add{margin-bottom:16px;background:var(--accent);color:var(--on-accent);justify-content:center;font-weight:650;min-height:46px}
+#rail #rail-add .symbol{color:inherit}
+#rail #rail-add:hover{background:#ff796e!important;color:var(--on-accent)!important}
+.subnav{display:flex;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:4px;width:fit-content;max-width:100%;margin-bottom:20px}
+.subnav button{border:0;background:none;color:var(--muted);font:560 14px/1 var(--font-body);padding:11px 18px;border-radius:8px;cursor:pointer}
+.subnav button[aria-current]{background:var(--surface-3);color:var(--fg)}
+.hero{position:relative;display:block;width:100%;height:190px;border:0;padding:0;border-radius:var(--r);overflow:hidden;margin-bottom:var(--gap);cursor:pointer;background:var(--surface);text-align:left}
+.hero img{width:100%;height:100%;object-fit:cover;object-position:50% 42%;display:block}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 25%,#000c)}
+.hero span{position:absolute;z-index:1;left:22px;right:22px;bottom:17px;color:#fff;font-size:21px;font-weight:680;line-height:1.22;letter-spacing:-.02em;text-wrap:balance}
+.home-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:var(--gap);align-items:start}
+.home-grid>div{display:grid;gap:var(--gap)}
+.home-grid .pane-head,.recap .pane-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px;min-height:40px}
+.pane h2{margin:0;font-size:17px;font-weight:615;letter-spacing:-.025em}
+.day-row{display:flex;gap:13px;align-items:center;width:100%;background:none;border:0;border-top:1px solid var(--line);color:var(--fg);text-align:left;padding:12px 0;min-height:56px;font:inherit;cursor:pointer}
+.pane-head+.day-row{border-top:0}
+.day-row time{flex:0 0 52px;color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums}
+.day-row i{width:8px;height:8px;border-radius:50%;flex:none}
+.day-row span{min-width:0;flex:1;display:grid;gap:2px}
+.day-row strong{font-weight:560;font-size:15px;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.day-row small{color:var(--muted);font-size:13px}
+.day-row .symbol{width:16px;height:16px;color:var(--muted);flex:none}
+.day-row[data-past="true"]{opacity:.55}
+.day-row:hover strong{color:var(--ink-coral)}
+.weak{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.weak p{margin:4px 0 0}
+.recap{margin-bottom:var(--gap)}
+.recap dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:9px 18px;line-height:1.45}
+.recap dt{color:var(--ink-coral);font-weight:600}
+.recap dd{margin:0;color:var(--fg-2)}
+.quick{display:flex;gap:9px;align-items:stretch}
+.quick textarea,.quick input{flex:1;min-width:0;font:inherit;font-size:16px;resize:none;padding:11px 13px;border:1px solid var(--border);border-radius:9px;color:var(--fg);background:var(--bg)}
+.sheet .quick+.hint{margin-top:10px}
+.add-list{display:grid;gap:8px;margin-top:18px}
+.add-list button{display:flex;gap:15px;align-items:center;text-align:left;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;color:var(--fg);padding:13px 16px;font:inherit;cursor:pointer}
+.add-list button:hover{border-color:var(--border);background:var(--surface-3)}
+.add-list .symbol{width:23px;height:23px;color:var(--accent);flex:none}
+.add-list span{display:grid;gap:1px}
+.add-list strong{font-weight:600;font-size:15px}
+.add-list small{color:var(--muted);font-size:13px}
+#wizard-body{display:grid;gap:15px;line-height:1.5}
+#wizard-body p{margin:0}
+.plain-list{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.plain-list li{background:var(--surface-2);border-radius:9px;padding:11px 14px;font-size:15px}
+#start-wizard{background:#f4f4f6;color:#151519;border-color:transparent;font-weight:600}
+#essay-body{display:grid;gap:12px;margin-top:16px;line-height:1.5}
+#essay-body p{margin:0}
+#essay-body textarea{width:100%;font:inherit;font-size:16px;line-height:1.5;padding:13px 14px;border:1px solid var(--border);border-radius:10px;background:var(--bg);color:var(--fg);resize:vertical;min-height:210px}
+#essay-body .actions{margin-top:4px}
+#essay-body h3,.feedback h3{margin:8px 0 0;font-size:15px;font-weight:620}
+.feedback{display:grid;gap:9px;background:var(--surface-2);border-radius:12px;padding:17px 18px}
+.feedback ul{margin:0;padding-left:19px;display:grid;gap:6px;color:var(--fg-2)}
+.feedback .level{color:#66c6ab}
+.feedback .level[data-level="a renforcer"]{color:var(--exam)}
+.feedback .level[data-level="a reprendre"]{color:var(--ink-coral)}
+.feedback .next{font-weight:580}
+.advanced{margin-top:24px}
+.advanced>summary{cursor:pointer;padding:14px 4px;font-weight:600;color:var(--fg-2);width:fit-content}
+.advanced[open]>summary{margin-bottom:8px}
+#progress+#plate{margin-top:var(--gap)}
+.pic-filters{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;margin:14px calc(-1*var(--edge,0px)) 16px;padding:3px var(--edge,0px)}
+.pic-filters::-webkit-scrollbar{display:none}
+.pic-tab{flex:none;border-radius:99px;min-height:38px;padding:7px 15px}
+.pic-tab[aria-pressed="true"]{background:#f4f4f6;color:#151519;border-color:transparent}
+.pic-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:11px}
+.pic-grid>.hint{grid-column:1/-1;padding:30px 0}
+.pic{position:relative;aspect-ratio:3/4;border:0;padding:0;border-radius:13px;overflow:hidden;background:var(--surface-2);cursor:pointer;text-align:left}
+.pic img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s}
+.pic img:not([src]){visibility:hidden}
+.pic:hover img{transform:scale(1.04)}
+.pic:has(span)::after{content:"";position:absolute;inset:40% 0 0;background:linear-gradient(transparent,#000d)}
+.pic span{position:absolute;z-index:1;left:12px;right:12px;bottom:11px;color:#fff;font-size:13.5px;font-weight:640;line-height:1.28;text-wrap:balance}
+.pic-fav{position:absolute;z-index:1;top:9px;right:9px;color:var(--accent)}
+.pic-fav .symbol{fill:currentColor;width:19px;height:19px}
+.pic[data-broken="true"] img{visibility:hidden}
+.entry{flex-direction:column;justify-content:space-between}
+.entry[open]{display:flex}
+.entry .entry-img{padding:0;object-fit:contain;animation:none}
+.entry .entry-bg{animation:none}
+.entry-shade{background:linear-gradient(#0009,transparent 20%,transparent 48%,#000d)}
+.entry .entry-motto{font-family:var(--font-body);font-stretch:100%;font-weight:720;text-transform:none;letter-spacing:-.03em;font-size:clamp(29px,5vw,54px);line-height:1.1;max-width:18ch}
+.entry .entry-motto::after{display:none}
+.entry-bottom{gap:18px;align-self:center;width:min(100%,calc(100dvh*.75));padding-inline:26px}
+.entry .btn{background:#0009;border-color:#fff4;color:#fff;backdrop-filter:blur(8px)}
+#entry-fav[aria-pressed="true"]{color:var(--accent)}
+#entry-fav[aria-pressed="true"] .symbol{fill:currentColor}
+.entry-step{position:absolute;z-index:2;top:38%;height:64px;width:48px;border:0;background:none;color:#fff;cursor:pointer;opacity:.75;display:grid;place-items:center}
+#entry-prev{left:4px}#entry-next{right:4px}
+.entry-step .symbol{width:28px;height:28px}
+@media(min-width:901px){
+  #view-dash{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);column-gap:var(--gap)}
+  #view-dash>*{grid-column:1/-1}
+  #view-dash>.dash-head{grid-row:1}#view-dash>#welcome{grid-row:2}#view-dash>.recap{grid-row:4}#view-dash>.home-grid{grid-row:5}
+  #view-dash>.now{grid-column:1;grid-row:3;align-content:center}
+  #view-dash>.hero{grid-column:2;grid-row:3;height:220px;margin-bottom:0}
+  #view-dash>.now{margin-bottom:0}
+  #view-dash>.recap,#view-dash>.home-grid{margin-top:var(--gap)}
+  #view-dash>.recap{margin-bottom:0}
+  #view-dash>.hero[hidden]+.now,#view-dash>.hero:has(+.now[hidden]){grid-column:1/-1}
+}
+@media(max-width:900px){.home-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){
+  .hero{height:148px}
+  .hero span{font-size:18px;left:17px;right:17px;bottom:13px}
+  .entry .entry-img{object-fit:cover}
+  .entry[data-own="true"] .entry-img{object-fit:contain}
+  .subnav{width:100%}
+  .subnav button{flex:1;padding-inline:6px}
+  .pic-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  #dock #dock-add{flex:0 0 58px}
+  #dock-add .symbol{width:26px!important;height:26px!important;background:var(--accent);color:var(--on-accent);border-radius:13px;padding:10px;box-sizing:content-box;stroke-width:2.4}
+  #mobile-bar .ask-nav{padding-inline:8px}
+}
+
 </style><body>
-<dialog class="entry" id="entry" aria-label="Inspiration">
-    <section class="entry-page entry-hero" id="entry-hero" aria-labelledby="entry-motto">
-      <div class="entry-bg" id="entry-bg" aria-hidden="true"></div>
-      <img class="entry-img" id="entry-img" alt="" hidden>
-      <div class="entry-shade" aria-hidden="true"></div>
-      <div class="entry-top">
-        <div class="brand"><svg class="brand-mark" viewBox="0 0 100 100" aria-hidden="true"><path d="M12 84 L50 16 L88 84" fill="none" stroke="#FFFFFF" stroke-width="13" stroke-linejoin="miter"/><rect x="43" y="62" width="14" height="22" fill="#FF2E2E"/></svg><span>Metanoia</span></div>
-        <button type="button" class="entry-link" id="entry-manage" hidden>Mes images</button>
-      </div>
-      <div class="entry-bottom">
-        <div class="eyebrow entry-date" id="entry-date"></div>
-        <p class="entry-motto" id="entry-motto">Per aspera ad astra</p>
-        <p class="entry-empty" id="entry-empty" hidden>Ajoute tes images de motivation : une s'affichera ici à chaque ouverture.</p>
-        <div class="entry-actions">
-          <button type="button" class="btn btn-primary entry-go" id="entry-go">Retour</button>
-          <button type="button" class="btn entry-add" id="entry-add" hidden>Ajouter des images</button>
-        </div>
-        
-      </div>
-    </section>
-  <input type="file" id="entry-file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden>
+<dialog class="entry" id="entry" aria-label="Image">
+  <div class="entry-bg" id="entry-bg" aria-hidden="true"></div>
+  <img class="entry-img" id="entry-img" alt="" hidden>
+  <div class="entry-shade" aria-hidden="true"></div>
+  <div class="entry-top"><button type="button" class="btn" id="entry-go" data-symbol="back">Retour</button><button type="button" class="btn" id="entry-manage">Toutes les images</button></div>
+  <button type="button" class="entry-step" id="entry-prev" aria-label="Image précédente" data-symbol="back"></button>
+  <button type="button" class="entry-step" id="entry-next" aria-label="Image suivante" data-symbol="forward"></button>
+  <div class="entry-bottom">
+    <p class="entry-motto" id="entry-motto"></p>
+    <div class="entry-actions"><button type="button" class="btn icon-btn" id="entry-fav" data-symbol="heart"></button><button type="button" class="btn" id="entry-save" data-symbol="download">Enregistrer</button><button type="button" class="btn" id="entry-hide">Masquer</button></div>
+  </div>
 </dialog>
 <header id="mobile-bar">
   <button class="wordmark" data-go="dash" aria-label="Metanoia, accueil"><span data-symbol="brand"></span>Metanoia</button>
   <button class="mini-undo" title="Annuler la dernière modification" aria-label="Annuler la dernière modification" data-symbol="undo" disabled></button>
   <button type="button" class="ask-nav" data-advisor data-symbol="spark">Goldjon GPT</button>
+  <button type="button" class="mini-set" data-go="setup" data-symbol="settings" aria-label="Réglages"></button>
 </header>
 <aside id="rail">
   <button class="wordmark" data-go="dash" aria-label="Metanoia, accueil"><span data-symbol="brand"></span>Metanoia</button>
+  <button type="button" class="btn btn-primary" id="rail-add" data-add data-symbol="plus">Ajouter</button>
   <nav aria-label="Navigation principale">
-    <button data-go="dash" data-symbol="home">Tableau de bord</button>
-    <button data-go="today" data-symbol="sun">Aujourd’hui</button>
+    <button data-go="dash" data-symbol="sun">Aujourd’hui</button>
     <button data-go="week" data-symbol="calendar">Planning</button>
-    <div class="rail-heading">Études</div>
-    <button data-go="courses" data-symbol="book">Mes cours</button>
-    <button data-go="exams" data-symbol="award">Examens</button>
-    <button data-go="progress" data-symbol="chart">Progrès</button>
-    <div class="rail-heading">Personnel</div>
-    <button data-go="muscu" data-symbol="gym">Musculation</button>
-    <button data-inspire data-symbol="mountains">Inspiration</button>
+    <button data-go="courses" data-symbol="book">Cours</button>
+    <button data-go="muscu" data-symbol="gym">Muscu</button>
     <button type="button" class="ask-nav" data-advisor data-symbol="spark">Goldjon GPT</button>
   </nav>
   <div class="rail-bottom">
@@ -1124,30 +1229,19 @@ input::placeholder,textarea::placeholder{color:#92939d}
   </div>
 </aside>
 <nav id="dock" aria-label="Sections">
-  <button data-go="dash" data-symbol="home">Accueil</button>
+  <button data-go="dash" data-symbol="sun">Aujourd’hui</button>
   <button data-go="week" data-symbol="calendar">Planning</button>
+  <button type="button" data-add data-symbol="plus" id="dock-add" aria-label="Ajouter"></button>
   <button data-go="courses" data-symbol="book">Cours</button>
-  <button data-go="exams" data-symbol="award">Examens</button>
-  <button aria-haspopup="dialog" aria-controls="more-menu" data-symbol="dots" id="more-nav">Plus</button>
+  <button data-go="muscu" data-symbol="gym">Muscu</button>
 </nav>
-<dialog id="more-menu" aria-label="Autres sections">
-  <header><strong>Autres sections</strong><button class="btn icon-btn" aria-label="Fermer" data-symbol="close"></button></header>
-  <button data-go="today" data-symbol="sun">Aujourd’hui</button>
-  <button data-go="progress" data-symbol="chart">Progrès</button>
-  <button data-go="muscu" data-symbol="gym">Musculation</button>
-  <button data-inspire data-symbol="mountains">Inspiration</button>
-  <button data-go="setup" data-symbol="settings">Réglages</button>
-</dialog>
 <main class="wrap" tabindex="-1">
+  <nav class="subnav" id="study-tabs" aria-label="Cours" hidden><button data-go="courses">Matières</button><button data-go="exams">Examens</button><button data-go="progress">Progrès</button></nav>
   <section id="view-dash" aria-labelledby="dash-title">
     <div class="view-head dash-head">
       <div>
-        <h1 id="dash-title">Tableau de bord</h1>
+        <h1 id="dash-title">Aujourd’hui</h1>
         <div class="dash-date" id="dash-date"></div>
-      </div>
-      <div class="actions">
-        <button class="btn" data-symbol="upload" id="dash-import" aria-label="Importer un PDF">Importer un PDF</button>
-        <button class="btn btn-primary" data-symbol="plus" id="dash-add" aria-label="Ajouter un événement">Ajouter<span> un événement</span></button>
       </div>
     </div>
     <div id="welcome" hidden>
@@ -1187,16 +1281,24 @@ input::placeholder,textarea::placeholder{color:#92939d}
 </svg>
 </div>
       <div class="welcome-copy">
-        <h2>Planifie ta semaine</h2>
-        <p>Importe ton emploi du temps en PDF pour voir tes cours et repérer tes créneaux libres.</p>
+        <h2>Ton année, enfin organisée</h2>
+        <p>Deux minutes pour poser tes cours et tes examens. Metanoia te dit ensuite quoi faire, jour après jour.</p>
         <div class="actions">
-          <button class="btn" id="start-import" data-symbol="upload">Importer un PDF</button>
+          <button class="btn" id="start-wizard">Commencer</button>
           <button class="text-link" id="start-demo" data-symbol="play">Voir un exemple</button>
         </div>
       </div>
     </div>
+    <button type="button" class="hero" id="hero" hidden><img id="hero-img" alt=""><span id="hero-text"></span></button>
     <section id="now" class="now" aria-label="Maintenant" hidden></section>
-    <section id="plate" aria-label="Charge de travail"></section>
+    <section id="recap" class="pane recap" aria-label="Bilan de la semaine" hidden></section>
+    <div class="home-grid">
+      <section id="day" class="pane" aria-label="Ma journée"></section>
+      <div>
+        <section id="weak" class="pane weak" aria-label="Points faibles" hidden></section>
+        <section id="soon" class="pane" aria-label="Examens"></section>
+      </div>
+    </div>
   </section>
   <section id="view-week" aria-labelledby="week-title">
     <div class="view-head">
@@ -1209,11 +1311,6 @@ input::placeholder,textarea::placeholder{color:#92939d}
         <button class="btn icon-btn" id="next-week" aria-label="Semaine suivante" data-symbol="forward"></button>
       </div>
     </div>
-    <div class="actions">
-      <button class="btn btn-primary" data-symbol="plus" id="add-event">Ajouter</button>
-      <button class="btn" data-symbol="upload" id="import-open" aria-label="Importer un PDF"><span>Importer<span> un PDF</span></span></button>
-      <button class="btn" data-symbol="spark" id="plan-week" aria-label="Planifier les révisions" title="Planifier les séances de travail de cette semaine"><span>Planifier<span> les révisions</span></span></button>
-    </div>
     <div class="legend" id="legend" style="margin-top: 16px"></div>
     <div class="banner" id="plan-banner" role="status" hidden></div>
     <div id="week-empty" class="empty" style="margin-top: 16px" hidden>
@@ -1224,26 +1321,15 @@ input::placeholder,textarea::placeholder{color:#92939d}
     <div class="cal" id="week" style="margin-top: 12px"></div>
   </section>
 
-  <section id="view-today" aria-labelledby="today-title" hidden>
-    <div class="view-head">
-      <div>
-        <div class="eyebrow">Aujourd'hui</div>
-        <h1 id="today-title">Aujourd'hui</h1>
-      </div>
-      <div class="actions"><button class="btn" data-symbol="upload" id="today-import">Importer un PDF</button><button class="btn btn-primary" data-symbol="plus" id="today-add">Ajouter un événement</button></div>
-    </div>
-    <div class="today-list" id="today-list" style="margin-top: 16px"></div>
-  </section>
 
   <section id="view-courses" aria-labelledby="courses-title" hidden>
     <div class="view-head">
       <div>
         <div class="eyebrow" id="courses-eyebrow">Suivi des chapitres</div>
-        <h1 id="courses-title">Mes cours</h1>
+        <h1 id="courses-title">Matières</h1>
       </div>
-      <div class="actions"><button class="btn" id="subj-add" data-symbol="plus">Matière</button><button class="btn" id="chap-add" data-symbol="plus">Chapitre</button><button class="btn btn-primary" id="ci-open" data-symbol="upload">Importer un cours</button></div>
+      <div class="actions"><button class="btn" id="subj-add" data-symbol="plus">Matière</button><button class="btn" id="chap-add" data-symbol="plus" hidden>Chapitre</button><button class="btn btn-primary" id="ci-open" data-symbol="upload">Importer un cours</button></div>
     </div>
-    <p class="hint">Suis ta progression par chapitre et programme tes prochaines révisions depuis le planning.</p>
     <div id="courses" style="margin-top: 20px"></div>
   </section>
 
@@ -1267,6 +1353,7 @@ input::placeholder,textarea::placeholder{color:#92939d}
       </div>
     </div>
     <div id="progress" class="progress" style="margin-top: 18px"></div>
+    <section id="plate" aria-label="Charge de travail"></section>
   </section>
 
   <section id="view-muscu" class="muscu" hidden>
@@ -1278,6 +1365,17 @@ input::placeholder,textarea::placeholder{color:#92939d}
     <button type="button" class="btn m-livebtn" id="muscu-live" hidden><span class="m-live-dot" aria-hidden="true"></span><span id="muscu-live-name">Séance</span><span data-chrono>0:00</span></button>
     <div id="muscu" class="muscu-body"></div></section>
 
+  <section id="view-images" aria-labelledby="images-title" hidden>
+    <div class="view-head">
+      <div><h1 id="images-title">Images</h1><div class="dash-date" id="pic-count"></div></div>
+      <div class="actions"><button class="btn btn-primary" id="pic-add" data-symbol="plus">Ajouter les miennes</button></div>
+    </div>
+    <p class="hint" id="pic-local" hidden>Connecte-toi en ligne pour ajouter tes propres images.</p>
+    <div class="pic-filters" id="pic-filters" role="group" aria-label="Filtrer"></div>
+    <div class="pic-grid" id="pic-grid"></div>
+    <input type="file" id="mot-file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden>
+  </section>
+
   <section id="view-setup" aria-labelledby="setup-title" hidden>
     <div class="view-head">
       <div>
@@ -1287,49 +1385,13 @@ input::placeholder,textarea::placeholder{color:#92939d}
     </div>
     <div class="settings" style="margin-top: 16px">
       <div class="card">
-        <h2>Ma journée de travail</h2>
-        <p>Les séances de travail sont placées uniquement dans ces horaires, en dehors de tes cours et de tes trajets.</p>
+        <h2>Mes révisions</h2>
+        <label class="field" for="s-max">Temps par jour<select id="s-max"><option value="60">1 h</option><option value="90">1 h 30</option><option value="120">2 h</option><option value="180">3 h</option><option value="240">4 h</option><option value="300">5 h</option><option value="360">6 h</option></select></label>
         <div class="grid-2">
-          <label class="field" for="s-start">Début<select id="s-start"></select></label>
-          <label class="field" for="s-end">Fin<select id="s-end"></select></label>
+          <label class="field" for="s-start">Pas avant<select id="s-start"></select></label>
+          <label class="field" for="s-end">Pas après<select id="s-end"></select></label>
         </div>
-        <div class="grid-2">
-          <label class="field" for="s-travel">Trajet par cours
-            <select id="s-travel"><option value="0">Aucun</option><option value="15">15 min</option><option value="30">30 min</option><option value="45">45 min</option><option value="60">1 h</option><option value="90">1 h 30</option></select>
-          </label>
-          <label class="field" for="s-max">Révisions par jour
-            <select id="s-max"><option value="60">1 h</option><option value="90">1 h 30</option><option value="120">2 h</option><option value="180">3 h</option><option value="240">4 h</option><option value="300">5 h</option><option value="360">6 h</option></select>
-          </label>
-        </div>
-        <p class="hint">La durée de chaque séance dépend de la taille du chapitre : environ 130 mots par minute pour lire, un tiers de plus pour résumer.</p>
-        <label class="check-line" for="s-allday"><input type="checkbox" id="s-allday"><span>Pas de révisions les jours marqués « toute la journée » (fériés, vacances)</span></label>
-        <button class="btn btn-primary" id="save-day" style="align-self: flex-start">Enregistrer</button>
-      </div>
-      <div class="card" id="mot-card">
-        <h2>Inspiration</h2>
-        <p>Personnalise ta devise et affiche-la en plein écran depuis Inspiration.</p>
-        <label class="field" for="s-motto">Devise<input type="text" id="s-motto" maxlength="80" autocomplete="off"></label>
-        <div class="mot-grid" id="mot-grid"></div>
-        <p class="hint" id="mot-hint"></p>
-        <div class="actions"><button class="btn btn-primary" id="mot-add">Ajouter des images</button><button class="btn" id="mot-preview">Aperçu</button></div>
-        <input type="file" id="mot-file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden>
-      </div>
-      <div class="card">
-        <h2>Goldjon GPT</h2>
-        <label class="check-line" for="s-ai"><input type="checkbox" id="s-ai"><span>Activer les réponses IA et les imports assistés</span></label>
-        <p class="hint">Goldjon GPT, les imports et les questions d’entraînement passent par Groq. Le texte des chapitres importés est gardé dans ton espace pour créer ces questions. Désactive l’IA pour ne plus rien envoyer.</p>
-      </div>
-      <div class="card">
-        <h2>Créneaux réservés</h2>
-        <p>Sport, job, trajet long : ces créneaux reviennent chaque semaine et ne reçoivent jamais de séance de travail.</p>
-        <div id="reserved" style="display: flex; flex-direction: column; gap: 10px"></div>
-        <button class="btn" id="add-reserved" style="align-self: flex-start">Ajouter un créneau</button>
-      </div>
-      <div class="card">
-        <h2>Tes formations</h2>
-        <p>Leur nom apparaît sur chaque cours. La couleur sert à les distinguer dans la semaine.</p>
-        <div id="formations"></div>
-        <button class="btn" id="save-formations" style="align-self: flex-start">Enregistrer</button>
+        <p class="hint" id="pace-line"></p>
       </div>
       <div class="card" id="feeds-card" hidden>
         <h2>Agenda de l’université</h2>
@@ -1360,6 +1422,42 @@ input::placeholder,textarea::placeholder{color:#92939d}
         </div>
       </div>
     </div>
+    <details class="advanced" id="advanced">
+      <summary>Réglages avancés</summary>
+      <div class="settings">
+      <div class="card">
+        <h2>Planning</h2>
+        <label class="field" for="s-travel">Trajet autour des cours<select id="s-travel"><option value="0">Aucun</option><option value="15">15 min</option><option value="30">30 min</option><option value="45">45 min</option><option value="60">1 h</option><option value="90">1 h 30</option></select></label>
+        <label class="check-line" for="s-allday"><input type="checkbox" id="s-allday"><span>Pas de révisions les jours marqués « toute la journée » (fériés, vacances)</span></label>
+        <label class="check-line" for="s-auto"><input type="checkbox" id="s-auto"><span>Replacer automatiquement les séances pas faites</span></label>
+        <button class="btn" id="redo-wizard" style="align-self: flex-start">Refaire les premiers pas</button>
+      </div>
+      <div class="card" id="mot-card">
+        <h2>Images et devise</h2>
+        <label class="check-line" for="s-daily"><input type="checkbox" id="s-daily"><span>Afficher l’image du jour sur l’accueil</span></label>
+        <label class="field" for="s-source">Choisir parmi<select id="s-source"><option value="toutes">Toutes les images</option><option value="favoris">Mes favoris</option><option value="miennes">Mes images</option></select></label>
+        <label class="field" for="s-motto">Devise affichée sur tes images<input type="text" id="s-motto" maxlength="80" autocomplete="off"></label>
+        <button class="btn" id="open-images" style="align-self: flex-start">Ouvrir la collection</button>
+      </div>
+      <div class="card">
+        <h2>Créneaux réservés</h2>
+        <p>Sport, job, trajet long : ces créneaux reviennent chaque semaine et ne reçoivent jamais de séance de travail.</p>
+        <div id="reserved" style="display: flex; flex-direction: column; gap: 10px"></div>
+        <button class="btn" id="add-reserved" style="align-self: flex-start">Ajouter un créneau</button>
+      </div>
+      <div class="card">
+        <h2>Tes formations</h2>
+        <p>Leur nom apparaît sur chaque cours. La couleur sert à les distinguer dans la semaine.</p>
+        <div id="formations"></div>
+        <button class="btn" id="save-formations" style="align-self: flex-start">Enregistrer</button>
+      </div>
+      <div class="card">
+        <h2>Intelligence artificielle</h2>
+        <label class="check-line" for="s-ai"><input type="checkbox" id="s-ai"><span>Activer Goldjon GPT, les imports assistés et les questions</span></label>
+        <p class="hint">Ces fonctions passent par Groq : tes questions, les semaines utiles du planning, les emplois du temps et photos importés, tes plans et le texte des chapitres concernés. Le texte des chapitres importés est gardé dans ton espace. Désactive l’IA pour ne plus rien envoyer.</p>
+      </div>
+      </div>
+    </details>
   </section>
 </main>
 
@@ -1438,9 +1536,9 @@ input::placeholder,textarea::placeholder{color:#92939d}
       </label>
       <label class="drop" for="i-file" id="drop">
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>
-        <span class="drop-title">Choisis ou dépose le PDF</span>
+        <span class="drop-title">Choisis un PDF ou une photo</span>
         <span class="drop-sub">Vérifie les dates et les cours avant de les ajouter.</span>
-        <input type="file" id="i-file" accept="application/pdf,.pdf">
+        <input type="file" id="i-file" accept="application/pdf,.pdf,image/png,image/jpeg,image/webp">
       </label>
       <div class="error" id="import-error" role="alert"></div>
       <div class="panel-foot">
@@ -1591,6 +1689,27 @@ input::placeholder,textarea::placeholder{color:#92939d}
   </div>
 </div>
 
+<dialog class="sheet" id="add" aria-labelledby="add-title">
+  <header><h2 id="add-title">Ajouter</h2><button type="button" class="btn icon-btn" id="add-close" aria-label="Fermer" data-symbol="close"></button></header>
+  <form class="quick" id="add-quick"><textarea id="add-text" rows="2" aria-label="Écris ce que tu veux ajouter" placeholder="Partiel de droit le 25 janvier à 9h, salle B204" autofocus></textarea><button class="btn btn-primary">Ajouter</button></form>
+  <p class="hint">Écris-le comme tu le dirais. « Muscu tous les mardis de 18h à 19h30 » marche aussi.</p>
+  <div class="error" id="add-error" role="status"></div>
+  <div class="add-list">
+    <button type="button" id="add-file" data-symbol="calendar"><span><strong>Emploi du temps</strong><small>PDF, photo ou capture d’écran</small></span></button>
+    <button type="button" id="add-course" data-symbol="book"><span><strong>Cours à réviser</strong><small>PDF, Word ou PowerPoint</small></span></button>
+    <button type="button" id="add-exam" data-symbol="award"><span><strong>Examen</strong><small>Les révisions se placent avant</small></span></button>
+    <button type="button" id="add-form" data-symbol="list"><span><strong>Remplir une fiche</strong><small>Date, horaires, salle, enseignant</small></span></button>
+  </div>
+</dialog>
+<dialog class="sheet" id="wizard" aria-labelledby="wizard-title">
+  <header><div><div class="eyebrow" id="wizard-step"></div><h2 id="wizard-title"></h2></div><button type="button" class="btn icon-btn" id="wizard-close" aria-label="Fermer" data-symbol="close"></button></header>
+  <div id="wizard-body"></div>
+</dialog>
+<dialog class="sheet" id="essay" aria-labelledby="essay-title">
+  <header><div><div class="eyebrow">S’entraîner à l’écrit</div><h2 id="essay-title"></h2></div><button type="button" class="btn icon-btn" id="essay-close" aria-label="Fermer" data-symbol="close"></button></header>
+  <div class="grid-2" id="essay-pick"><label class="field" for="essay-ch">Chapitre<select id="essay-ch"></select></label><label class="field" for="essay-kind">Exercice<select id="essay-kind"><option>Dissertation</option><option>Question de cours</option><option>Cas pratique</option></select></label></div>
+  <div id="essay-body" aria-live="polite"></div>
+</dialog>
 <dialog class="sheet" id="focus" aria-labelledby="focus-title">
   <header><div><div class="eyebrow" id="focus-eyebrow"></div><h2 id="focus-title"></h2></div><button type="button" class="btn icon-btn" id="focus-close" aria-label="Réduire le minuteur" data-symbol="close"></button></header>
   <div id="focus-time" role="timer" aria-live="off">00:00</div>
@@ -1620,6 +1739,7 @@ input::placeholder,textarea::placeholder{color:#92939d}
 </dialog>
 
 <script src="core.js"></script>
+<script src="images.js"></script>
 <script>
 (function () {
   'use strict';
@@ -1636,7 +1756,7 @@ input::placeholder,textarea::placeholder{color:#92939d}
     { id: 'act', name: 'Activités', color: '#8A929C' }
   ];
   var LOCAL_KEY = 'planning-etudes-state-v1';
-  var DEFAULT_SETTINGS = { dayStart: '08:00', dayEnd: '21:00', travel: 30, maxPerDay: 180, reserved: [], useAI: true, skipAllDay: true, calendars: [], remind: { on: false, lead: 10, study: true, classes: true } };
+  var DEFAULT_SETTINGS = { dayStart: '08:00', dayEnd: '21:00', travel: 30, maxPerDay: 180, reserved: [], useAI: true, skipAllDay: true, autoPlan: true, calendars: [], remind: { on: false, lead: 10, study: true, classes: true } };
   // Parcours d'un chapitre : stage 0 Reçu, 1 Lu, 2 Résumé, 3 Exercé (rappels en cours), 4 Maîtrisé.
   var STAGE_NAMES = ['Reçu', 'Lu', 'Résumé', 'Exercé', 'Maîtrisé'];
   var TASKS = {
@@ -1645,7 +1765,8 @@ input::placeholder,textarea::placeholder{color:#92939d}
     exercer: { label: "S'exercer", verb: "S'exercer sur", consigne: 'Fais un exercice ou un sujet sans regarder ta fiche, puis corrige-toi avec.' },
     reviser: { label: 'Rappel', verb: 'Rappel', consigne: 'Teste-toi sans notes : récite le plan et les définitions, puis vérifie avec ta fiche.' },
     annale: { label: 'Sujet blanc', verb: 'Sujet blanc', consigne: "Traite un sujet d'annales en temps réel, sans notes. Corrige-toi ensuite avec le cours et note tes points faibles." },
-    affuter: { label: 'Affûtage', verb: 'Affûtage', consigne: 'Relis tes fiches et retravaille seulement tes points faibles. Rien de nouveau, et couche-toi tôt.' }
+    affuter: { label: 'Affûtage', verb: 'Affûtage', consigne: 'Relis tes fiches et retravaille seulement tes points faibles. Rien de nouveau, et couche-toi tôt.' },
+    eclair: { label: 'Révision éclair', verb: 'Révision éclair', consigne: 'Quinze minutes, sans pression : relis une fiche ou récite le plan d\'un chapitre que tu connais. Puis repose-toi.' }
   };
   var MASTERY_REVIEWS = 3;
   var DEFAULT_MOTTO = 'Per aspera ad astra';
@@ -1653,7 +1774,7 @@ input::placeholder,textarea::placeholder{color:#92939d}
   var MONTHS_SHORT = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
   var SAMPLE_WEEK = '2026-10-26';
 
-  var state = { v: 1, formations: DEFAULT_FORMATIONS.slice(), events: [], chapters: [], subjects: [], exams: {}, cards: [], quizzes: [], profile: { why: DEFAULT_WHY, goals: {} }, motivation: { motto: DEFAULT_MOTTO, images: [] }, muscu: { program: [], logs: [], body: [] }, settings: Object.assign({}, DEFAULT_SETTINGS) };
+  var state = { v: 1, formations: DEFAULT_FORMATIONS.slice(), events: [], chapters: [], subjects: [], exams: {}, cards: [], quizzes: [], pace: [], essays: [], profile: { why: DEFAULT_WHY, goals: {} }, motivation: { motto: DEFAULT_MOTTO, images: [] }, muscu: { program: [], logs: [], body: [] }, settings: Object.assign({}, DEFAULT_SETTINGS) };
   var docRef = null;
   var weekStart = mondayOf(new Date());
   var view = 'dash';
@@ -1693,6 +1814,8 @@ input::placeholder,textarea::placeholder{color:#92939d}
       exams: data.exams && typeof data.exams === 'object' && !Array.isArray(data.exams) ? data.exams : {},
       cards: Array.isArray(data.cards) ? data.cards : [],
       quizzes: Array.isArray(data.quizzes) ? data.quizzes : [],
+      pace: Array.isArray(data.pace) ? data.pace : [],
+      essays: Array.isArray(data.essays) ? data.essays : [],
       profile: Object.assign({ why: DEFAULT_WHY, goals: {} }, data.profile || {}),
       motivation: Object.assign({ motto: DEFAULT_MOTTO, images: [] }, data.motivation || {}),
       muscu: Object.assign({}, data.muscu || {}, { program: Array.isArray((data.muscu || {}).program) ? data.muscu.program : [], logs: Array.isArray((data.muscu || {}).logs) ? data.muscu.logs : [], body: Array.isArray((data.muscu || {}).body) ? data.muscu.body : [], custom: Array.isArray((data.muscu || {}).custom) ? data.muscu.custom : [] }),
@@ -1804,7 +1927,7 @@ input::placeholder,textarea::placeholder{color:#92939d}
 
   function startRemote() {
     offline();
-    if (!/^https?:$/.test(location.protocol)) return;
+    if (!/^https?:$/.test(location.protocol)) { setTimeout(catchUp); return; }
     loadSync();
     setSync('wait', 'Connexion…');
     pull(true);
@@ -1831,15 +1954,16 @@ input::placeholder,textarea::placeholder{color:#92939d}
       if (remote.problem !== 'login') toast('Ta session a expiré. Recharge la page pour te reconnecter : tes changements sont gardés sur cet appareil.', 8000);
     } else setSync('local', code === 'offline' ? 'Hors ligne' : 'Non synchronisé');
     remote.problem = code || 'error';
+    catchUp();
   }
-  function synced() { remote.problem = ''; setSync('ok', 'Synchronisé'); sendReminders(); }
+  function synced() { remote.problem = ''; setSync('ok', 'Synchronisé'); sendReminders(); catchUp(); }
 
   function pull(first) {
     if (remote.busy || (!first && !remote.on && remote.problem === 'none') || (!first && editing())) return Promise.resolve();
     remote.busy = true;
     return api('state' + (remote.version ? '?v=' + remote.version : '')).then(function (r) {
       // Hébergement sans base de données : l'appli reste locale.
-      if (r.status === 404 || r.status === 503 || (r.ok && r.status !== 204 && !r.headers.get('X-User'))) { remote.problem = 'none'; offline(); return; }
+      if (r.status === 404 || r.status === 503 || (r.ok && r.status !== 204 && !r.headers.get('X-User'))) { remote.problem = 'none'; offline(); catchUp(); return; }
       if (!r.ok && r.status !== 204) throw { code: r.status };
       var user = decodeURIComponent(r.headers.get('X-User') || ''), version = +r.headers.get('X-Version') || 0;
       if (r.status === 204 && user === remote.user) { remoteReady(); return 'check'; }
@@ -1966,7 +2090,7 @@ input::placeholder,textarea::placeholder{color:#92939d}
     b.appendChild(el('span', 'ev-sub', e.muscu ? 'Séance de musculation' : e.reserved ? 'Créneau réservé chaque semaine' : e.chapterId || e.examId ? (e.task && TASKS[e.task] ? TASKS[e.task].label : '') + (e.pages ? ' · ' + e.pages + ' pages' : '') : sub || f.name));
     b.setAttribute('aria-label', e.title + ', ' + label(e.start) + ' à ' + label(e.end) + (sub ? ', ' + sub : '') + (rank === 'low' ? ', en conflit avec un élément prioritaire' : rank === 'tie' ? ', en conflit' : '') + '. Modifier');
     if (e.muscu) b.dataset.muscu = 'true';
-    b.addEventListener('click', function () { if (e.muscu) { openVolet('muscu', 'entrainement'); } else if (e.reserved) { view = 'setup'; render(); } else if (e.chapterId || e.examId) openSession(e); else openForm(e); });
+    b.addEventListener('click', function () { if (e.muscu) { openVolet('muscu', 'entrainement'); } else if (e.reserved) { view = 'setup'; render(); } else openEvent(e); });
     return b;
   }
 
@@ -1977,6 +2101,8 @@ input::placeholder,textarea::placeholder{color:#92939d}
     sun:'<circle cx="12" cy="12" r="4.5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/>',
     calendar:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7.5 3v4m9-4v4M3 10h18M8 14h1m3 0h1m3 0h.5M8 17h1m3 0h1"/>',
     book:'<path d="M12 6C8 3.5 5 4 2 4.5V19c3.5-1 6.5-1 10 1 3.5-2 6.5-2 10-1V4.5C18.5 4 15 4 12 6Zm0 0v14"/>',
+    heart:'<path d="M12 20.5S3.5 15.6 3.5 9.3A4.8 4.8 0 0 1 12 6.6a4.8 4.8 0 0 1 8.5 2.7c0 6.3-8.5 11.2-8.5 11.2Z"/>',
+    download:'<path d="M12 3v12m-5-5 5 5 5-5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>',
     award:'<path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2M8.5 13l2.5 2.5 5-5"/><rect x="8" y="2" width="8" height="4" rx="1.5"/>',
     chart:'<path d="M3 4v15a2 2 0 0 0 2 2h16M8 16v-5m5 5V5m5 11V8"/>',
     gym:'<path d="M2 10v4m3-7v10m3-12v14m8-14v14m3-12v10m3-7v4M8 12h8"/>',
@@ -2006,19 +2132,18 @@ input::placeholder,textarea::placeholder{color:#92939d}
     return svg;
   }
   const byId=id=>document.getElementById(id);
-  const moreMenu=byId('more-menu');
   function navigate(key) {
-    if(moreMenu.open)moreMenu.close();
+    if(key==='today')key='dash';
     closeEntry();
-    if(volet==='etudes' && view==='dash' && key!=='dash'){
+    if(volet==='etudes' && view==='progress' && key!=='progress'){
       if(plateState.demo)Object.assign(plateState,{demo:false,day:-1,group:-1,full:false});
       if(key==='week'){
         weekStart=addDays(mondayOf(new Date()),plateState.offset*7);
         selDay=plateState.day<0?null:plateState.day;
-        byId('plan-banner').hidden=true;
+        
       }
     }
-    if(volet==='etudes' && view==='week' && key==='dash'){
+    if(volet==='etudes' && view==='week' && key==='progress'){
       const offset=Math.round((weekStart-mondayOf(new Date()))/604800000);
       if(offset!==plateState.offset)Object.assign(plateState,{offset,group:-1,day:-1,full:false});
     }
@@ -2039,29 +2164,18 @@ input::placeholder,textarea::placeholder{color:#92939d}
       if(button.dataset.go===active&&!button.classList.contains('wordmark'))button.setAttribute('aria-current','page');
       else button.removeAttribute('aria-current');
     });
-    if(moreMenu.querySelector('[aria-current]'))byId('more-nav').setAttribute('aria-current','page');
-    else byId('more-nav').removeAttribute('aria-current');
+    byId('study-tabs').hidden=volet!=='etudes'||!['courses','exams','progress'].includes(view);
+    // Examens et Progrès vivent dans Cours : l'onglet principal reste allumé.
+    if(volet==='etudes'&&['exams','progress'].includes(view))document.querySelectorAll('#rail [data-go=courses],#dock [data-go=courses]').forEach(b=>b.setAttribute('aria-current','page'));
   }
   document.querySelectorAll('[data-symbol]').forEach(n=>n.prepend(symbol(n.dataset.symbol)));
   document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>navigate(b.dataset.go));
-  document.querySelectorAll('[data-inspire]').forEach(b=>b.onclick=()=>{
-    if(moreMenu.open)moreMenu.close();
-    openEntry();
-  });
-  byId('more-nav').onclick=()=>moreMenu.showModal();
-  moreMenu.querySelector('header button').onclick=()=>moreMenu.close();
-  moreMenu.addEventListener('click',e=>{if(e.target===moreMenu)moreMenu.close()});
   document.querySelector('.mini-undo').onclick=undo;
-  byId('start-import').onclick=byId('dash-import').onclick=openImport;
   byId('start-demo').onclick=()=>{
+    navigate('progress');
     Object.assign(plateState,{demo:true,day:-1,group:-1});
-    renderNow();renderPlate();
-    byId('quit-demo').focus({preventScroll:true});
-  };
-  byId('dash-add').onclick=()=>{
-    const monday=addDays(mondayOf(new Date()),plateState.offset*7);
-    const date=plateState.day>=0?keyOf(addDays(monday,plateState.day)):plateState.offset?keyOf(monday):todayKey();
-    openForm(null,date);
+    render();
+    byId('quit-demo').focus();
   };
 
   // Keep focus in a visible editor and return to its launcher when it closes.
@@ -2104,18 +2218,18 @@ input::placeholder,textarea::placeholder{color:#92939d}
     memo = {};
     document.body.dataset.volet = volet;
     document.getElementById('view-muscu').hidden = volet !== 'muscu';
-    ['dash','week','today','courses','exams','progress','setup'].forEach(function (v) {
+    ['dash','week','courses','exams','progress','images','setup'].forEach(function (v) {
       byId('view-' + v).hidden = v !== view || volet !== 'etudes';
     });
     activeNavigation();
     if (volet === 'muscu') { renderMuscu(); renderEntry(); return; }
-    if (view === 'dash') { renderNow(); renderPlate(); }
+    if (view === 'dash') renderHome();
     if (view === 'week') renderWeek();
-    if (view === 'today') renderToday();
     if (view === 'setup') renderSetup();
     if (view === 'courses') renderCourses();
     if (view === 'exams') renderExams();
-    if (view === 'progress') renderProgress();
+    if (view === 'progress') { byId('progress').hidden = plateState.demo; if (!plateState.demo) renderProgress(); renderPlate(); }
+    if (view === 'images') renderGallery();
     renderExamBadge();
 
     renderEntry();
@@ -2247,19 +2361,6 @@ input::placeholder,textarea::placeholder{color:#92939d}
     document.getElementById('empty-sample').hidden = !hasSample;
   }
 
-  function renderToday() {
-    var now = new Date(); var k = keyOf(now);
-    document.getElementById('today-title').textContent = DAYS[(now.getDay() + 6) % 7] + ' ' + now.getDate() + ' ' + MONTHS[now.getMonth()];
-    var list = document.getElementById('today-list'); list.textContent = '';
-    var evs = eventsOn(k);
-    if (!evs.length) {
-      var box = el('div', 'empty'); box.append(symbol('sun'));
-      box.appendChild(el('h2', null, 'Rien de prévu aujourd\'hui'));
-      box.appendChild(el('p', null, 'Ajoute un événement ou importe ton emploi du temps pour remplir cette journée.'));
-      list.appendChild(box); return;
-    }
-    evs.forEach(function (e) { list.appendChild(eventCard(e)); });
-  }
 
   function renderSetup() {
     var st = state.settings;
@@ -2268,7 +2369,8 @@ input::placeholder,textarea::placeholder{color:#92939d}
     document.getElementById('s-travel').value = String(st.travel);
     document.getElementById('s-ai').checked = !!st.useAI;
     document.getElementById('s-max').value = String(st.maxPerDay);
-    byId('s-allday').checked = st.skipAllDay !== false;
+    byId('s-allday').checked = st.skipAllDay !== false; byId('s-auto').checked = st.autoPlan !== false;
+    var pc = paceOf('lire'); byId('pace-line').textContent = pc.n >= 2 ? 'Ton rythme de lecture : ' + wpm() + ' mots par minute, mesuré sur ' + pc.n + ' séances. La durée des séances s\'y adapte.' : 'La durée des séances suit la taille des chapitres. Elle s\'adaptera à ton rythme dès deux lectures faites avec le minuteur.';
     renderFeeds(); renderRemind(); renderVersions();
     renderReserved();
     var box = document.getElementById('formations'); box.textContent = '';
@@ -2349,7 +2451,7 @@ input::placeholder,textarea::placeholder{color:#92939d}
       }
       return { task: 'lire', from: from, due: keyOf(addDays(parseKey(from), 1)), len: mins ? clamp(round15(mins), 15, 120) : 45 };
     }
-    if (c.stage === 1) return { task: 'resumer', from: keyOf(addDays(parseKey(st.lu), 1)), due: keyOf(addDays(parseKey(st.lu), 3)), len: mins ? clamp(round15(mins * 1.3), 30, 150) : 60 };
+    if (c.stage === 1) return { task: 'resumer', from: keyOf(addDays(parseKey(st.lu), 1)), due: keyOf(addDays(parseKey(st.lu), 3)), len: mins ? clamp(round15(mins * sumFactor()), 30, 150) : 60 };
     if (c.stage === 2) return { task: 'exercer', from: keyOf(addDays(parseKey(st.resume), 1)), due: keyOf(addDays(parseKey(st.resume), 5)), len: 60 };
     return { task: 'reviser', from: c.nextReview, due: c.nextReview, len: 30 };
   }
@@ -2560,6 +2662,7 @@ input::placeholder,textarea::placeholder{color:#92939d}
       var hasDoc = m.chapters.some(function (c) { return c.doc; });
       var imp = el('button', m.subject.partial ? 'btn btn-primary' : 'btn', hasDoc ? 'Mettre à jour le cours' : 'Importer le cours'); imp.type = 'button';
       imp.addEventListener('click', function () { openCourseImport(m.name); });
+      if (aiOn() && m.chapters.length) foot.appendChild(button('S\'entraîner à l\'écrit', '', function () { openEssay(m.name); }));
       var add = el('button', 'btn', '+ Chapitre à la main'); add.type = 'button';
       add.addEventListener('click', function () { openChapter(null, m); });
       foot.appendChild(imp); foot.appendChild(add); card.appendChild(foot);
@@ -2606,7 +2709,7 @@ input::placeholder,textarea::placeholder{color:#92939d}
     }
     if (c.grew) {
       var gl = el('div', 'alert-line');
-      gl.appendChild(el('span', null, 'Contenu ajouté depuis ta lecture (~' + fmtMin(Math.max(5, Math.round(c.grew / WPM_READ))) + '). Lis la nouvelle partie.'));
+      gl.appendChild(el('span', null, 'Contenu ajouté depuis ta lecture (~' + fmtMin(Math.max(5, Math.round(c.grew / wpm()))) + '). Lis la nouvelle partie.'));
       var gb = el('button', null, 'C\'est lu'); gb.type = 'button';
       gb.addEventListener('click', function () { delete c.grew; save(); });
       gl.appendChild(gb); row.appendChild(gl);
@@ -2648,7 +2751,11 @@ input::placeholder,textarea::placeholder{color:#92939d}
       if (same) sessionId = same.id;
     }
     state.events = state.events.map(function (e) {
-      if (e.id === sessionId) return Object.assign({}, e, { done: true, rating: rating || null });
+      if (e.id === sessionId) {
+        var stepDone = e.task;
+        if (e.spent && c.words && (stepDone === 'lire' || stepDone === 'resumer')) state.pace = state.pace.filter(function (x) { return x.id !== e.id; }).slice(-39).concat([{ id: e.id, task: stepDone, w: c.words, m: e.spent, at: new Date().toISOString() }]);
+        return Object.assign({}, e, { done: true, rating: rating || null });
+      }
       return e;
     });
     planWeek(true);
@@ -2820,6 +2927,14 @@ input::placeholder,textarea::placeholder{color:#92939d}
 
   // ---------- import d'un cours (PDF, Word, PowerPoint) ----------
   var WPM_READ = 130;
+  // Rythme réel : médiane des dernières séances minutées. Deux séances suffisent pour s'adapter.
+  function paceOf(task) {
+    memo.pace = memo.pace || {}; if (memo.pace[task]) return memo.pace[task];
+    var l = state.pace.filter(function (x) { return x.task === task && x.w > 0 && x.m >= 3; }).sort(function (a, b) { return a.at < b.at ? 1 : -1; }).slice(0, 8).map(function (x) { return x.w / x.m; }).sort(function (a, b) { return a - b; });
+    var h = l.length >> 1; return memo.pace[task] = { n: l.length, v: l.length < 2 ? null : l.length % 2 ? l[h] : (l[h - 1] + l[h]) / 2 };
+  }
+  function wpm() { var v = paceOf('lire').v; return v ? Math.round(clamp(v, 50, 400)) : WPM_READ; }
+  function sumFactor() { var v = paceOf('resumer').v; return v ? clamp(wpm() / v, 0.6, 3) : 1.3; }
   function wordCount(t) { var m = (t || '').match(/[\wÀ-ÿ'’-]+/g); return m ? m.length : 0; }
   function cleanLine(t) { return (t || '').replace(/\s+/g, ' ').trim(); }
   function loadJsZip() {
@@ -2970,7 +3085,7 @@ input::placeholder,textarea::placeholder{color:#92939d}
 
   // Durée de travail estimée d'un morceau de cours, en minutes.
   function readMinutes(words, pages, unit) {
-    var m = words / WPM_READ;
+    var m = words / wpm();
     if (unit === 'diapo') m = Math.max(m, pages * 1.2);
     else if (!words) m = pages * 3;
     return Math.max(5, Math.round(m));
@@ -3085,7 +3200,7 @@ input::placeholder,textarea::placeholder{color:#92939d}
     document.getElementById('ci-overlay').hidden = false;
     document.getElementById(subjectName ? 'ci-file' : 'ci-course').focus();
   }
-  function closeCourseImport() { document.getElementById('ci-overlay').hidden = true; cimp = null; closeCiSg(); }
+  function closeCourseImport() { document.getElementById('ci-overlay').hidden = true; cimp = null; closeCiSg(); resumeWizard(); }
   function ciError(msg) { document.getElementById('ci-status').textContent = ''; document.getElementById('ci-error').textContent = msg; }
   function subjectChapters(name) {
     var sj = subjectByKey(skey(name)), keys = sj ? [skey(sj.name)].concat((sj.aliases || []).map(skey)) : [skey(name)];
@@ -3739,16 +3854,17 @@ input::placeholder,textarea::placeholder{color:#92939d}
   var STEP = { lire: 0, resumer: 1, exercer: 2, reviser: 3 };
   function stepLen(c, task) {
     var mins = chapterMinutes(c);
-    var len = task === 'lire' ? (mins ? clamp(round15(mins), 15, 120) : 45) : task === 'resumer' ? (mins ? clamp(round15(mins * 1.3), 30, 150) : 60) : task === 'exercer' ? 60 : 30;
+    var len = task === 'lire' ? (mins ? clamp(round15(mins), 15, 120) : 45) : task === 'resumer' ? (mins ? clamp(round15(mins * sumFactor()), 30, 150) : 60) : task === 'exercer' ? 60 : 30;
     return Math.min(len, state.settings.maxPerDay);
   }
   function blockedDay(k) { return state.settings.skipAllDay !== false && state.events.some(function (e) { return e.allDay && e.date === k; }); }
-  function replan() { if (state.events.some(function (e) { return e.auto && !e.done && e.date >= todayKey(); })) planWeek(true); else save(); }
+  function hasPlan() { return state.events.some(function (e) { return e.auto && !e.done && e.date >= todayKey(); }) || (state.settings.autoPlan !== false && (state.chapters.some(function (c) { return !!nextTask(c); }) || upcomingExams().length > 0)); }
+  function replan() { memo = {}; if (hasPlan()) planWeek(true); else save(); }
 
   // Temps libre d'une journée pour réviser, sans dépasser le maximum choisi.
   function freeMinutes(k) {
     var st = state.settings, now = new Date();
-    if (blockedDay(k)) return 0;
+    if (blockedDay(k) || (k === todayKey() && st.light === k)) return 0;
     var at = Math.max(hm(st.dayStart), k === todayKey() ? now.getHours() * 60 + now.getMinutes() : 0), end = hm(st.dayEnd), free = 0, used = 0;
     var busy = [];
     eventsOn(k).forEach(function (e) {
@@ -3813,9 +3929,13 @@ input::placeholder,textarea::placeholder{color:#92939d}
   function planWeek(silent) {
     syncSubjects(); memo = {};
     planHabits = habits();
-    var now = new Date(), tk = keyOf(now), nowM = now.getHours() * 60 + now.getMinutes(), kept = [];
+    var now = new Date(), tk = keyOf(now), nowM = now.getHours() * 60 + now.getMinutes(), kept = [], light = state.settings.light === tk, live = readFocus();
     state.events = state.events.filter(function (e) {
+      if (e.light && !e.done) return false;
       if (e.kind !== 'revision' || e.done || !(e.chapterId || e.examId)) return true;
+      if (live && live.id === e.id) { kept.push(e); return true; }
+      // Journée légère : tout ce qui restait aujourd'hui part, sauf la veille d'un examen.
+      if (light && e.date === tk && hm(e.end) > nowM && e.task !== 'affuter') return false;
       if (e.date < tk || (e.date === tk && hm(e.end) <= nowM)) { if (e.auto) e.missed = true; return true; }
       // Séance en cours ou déplacée à la main : on n'y touche pas, tant que son étape reste à faire.
       if (!(e.pinned || !e.auto || (e.date === tk && hm(e.start) <= nowM))) return false;
@@ -3845,6 +3965,7 @@ input::placeholder,textarea::placeholder{color:#92939d}
 
     var fail = {}, ids = {}; state.events.forEach(function (e) { ids[e.id] = true; });
     var res = Core.schedule({ jobs: jobs, today: tk, horizon: horizon, place: function (j, day, min) {
+      if (light && day === tk && !j.exact) return null;
       var from = Math.max(day === tk ? nowM : 0, min ? min + 10 : 0), f = fail[day];
       if (f && j.len >= f.len && from >= f.from) return null;
       var slot = findSlot(day, j.len, from);
@@ -3859,11 +3980,15 @@ input::placeholder,textarea::placeholder{color:#92939d}
         : { title: TASKS[j.task].verb + ' · ' + j.x.name, course: j.x.name, chapterName: j.x.label, examId: j.ex.id, formation: j.x.fid }));
       return { end: hm(slot.end) };
     } });
+    if (light && !state.events.some(function (e) { return e.light && e.date === tk; })) {
+      var ls = findSlot(tk, 15, nowM + 5);
+      if (ls) state.events.push({ id: 's-light-' + tk, date: tk, start: ls.start, end: ls.end, title: 'Révision éclair', task: 'eclair', kind: 'revision', formation: state.formations[0].id, room: '', teacher: '', auto: true, light: true, source: 'planning' });
+    }
     // Sans examen, seule la prochaine étape doit absolument tenir dans la période.
     var missing = res.missing.filter(function (j) { return j.ex || (!j.after && (!j.from || j.from <= horizon) && j.due <= horizon); });
     save();
     var banner = document.getElementById('plan-banner'), placed = res.placed.length;
-    if (silent && !missing.length) { banner.hidden = true; return; }
+    if (!missing.length) { banner.hidden = true; return; }
     banner.textContent = '';
     banner.appendChild(el('span', missing.length ? 'pill pill-warn' : 'pill', missing.length ? 'INCOMPLET' : 'PLANIFIÉ'));
     var msg = el('span'), text = '';
@@ -3948,7 +4073,7 @@ input::placeholder,textarea::placeholder{color:#92939d}
   };
   byId('f-end').oninput=durLabel;
   function syncEditedWeek(date){
-    if(view!=='dash')return;
+    if(view!=='progress')return;
     const offset=Math.round((mondayOf(parseKey(date))-mondayOf(new Date()))/604800000);
     Object.assign(plateState,{offset,day:-1,group:-1,full:false,demo:false});
   }
@@ -3964,7 +4089,7 @@ input::placeholder,textarea::placeholder{color:#92939d}
     fillFormations(e ? e.formation : state.formations[0].id);
     document.getElementById('f-title').value = e ? e.title : '';
     document.getElementById('f-kind').value = examForm ? 'examen' : e ? e.kind : 'cours';
-    var dk = e ? e.date : (dateKey || (view === 'today' || view === 'exams' ? todayKey() : keyOf(clampToWeek())));
+    var dk = e ? e.date : (dateKey || (view === 'dash' || view === 'exams' ? todayKey() : keyOf(clampToWeek())));
     var allDay = !!(e && e.allDay);
     document.getElementById('f-start-field').hidden = allDay; document.getElementById('f-end-field').hidden = allDay;
     document.getElementById('f-room').value = e ? (e.room || '') : '';
@@ -3976,6 +4101,10 @@ input::placeholder,textarea::placeholder{color:#92939d}
     setFormDate(dk);
     setFormTime('start', e && e.start ? e.start : '09:00');
     setFormTime('end', e && e.end ? e.end : (examForm ? '12:00' : '11:00'));
+    if (opts && opts.pre) {
+      var q = opts.pre; byId('f-title').value = q.title; if (!examForm) byId('f-kind').value = q.kind; byId('f-formation').value = q.formation; byId('f-room').value = q.room || '';
+      if (q.start) { setFormTime('start', q.start); setFormTime('end', q.end); }
+    }
     document.getElementById('f-title').focus();
   }
   // Heures au format 24 h, par quart d'heure (le champ heure natif peut s'afficher en AM/PM).
@@ -4027,8 +4156,7 @@ input::placeholder,textarea::placeholder{color:#92939d}
   }
 
   // ---------- events ----------
-  function goWeek(d) { weekStart = d; selDay = null; document.getElementById('plan-banner').hidden = true; render(); }
-  document.getElementById('plan-week').addEventListener('click', function () { planWeek(false); });
+  function goWeek(d) { weekStart = d; selDay = null; render(); }
   document.getElementById('chap-add').addEventListener('click', function () { openChapter(null); });
   document.getElementById('subj-add').addEventListener('click', function () { openSubject(null); });
   document.getElementById('undo').addEventListener('click', undo);
@@ -4107,16 +4235,12 @@ input::placeholder,textarea::placeholder{color:#92939d}
     state.settings.useAI = this.checked; save();
     toast(this.checked ? 'IA activée.' : 'IA désactivée : tout se fait dans l\'appli.');
   });
-  document.getElementById('save-day').addEventListener('click', function () {
-    var a = document.getElementById('s-start').value, b = document.getElementById('s-end').value;
-    if (hm(b) <= hm(a)) { toast('La fin de journée doit être après le début.'); return; }
-    state.settings.dayStart = a; state.settings.dayEnd = b;
-    state.settings.travel = +document.getElementById('s-travel').value;
-    state.settings.maxPerDay = +document.getElementById('s-max').value;
-    state.settings.useAI = document.getElementById('s-ai').checked;
-    state.settings.skipAllDay = byId('s-allday').checked;
-    replan(); toast('Réglages enregistrés.');
-  });
+  ['s-start', 's-end', 's-max', 's-travel', 's-allday', 's-auto'].forEach(function (id) { byId(id).addEventListener('change', function () {
+    var st = state.settings, a = byId('s-start').value, b = byId('s-end').value;
+    if (hm(b) <= hm(a)) { toast('La fin doit être après le début.'); byId('s-start').value = st.dayStart; byId('s-end').value = st.dayEnd; return; }
+    Object.assign(st, { dayStart: a, dayEnd: b, travel: +byId('s-travel').value, maxPerDay: +byId('s-max').value, skipAllDay: byId('s-allday').checked, autoPlan: byId('s-auto').checked });
+    replan(); toast('Enregistré. Ton planning est à jour.', 2500);
+  }); });
   document.getElementById('add-reserved').addEventListener('click', function () {
     state.settings.reserved = (state.settings.reserved || []).concat([{ id: uid(), day: 0, start: '18:00', end: '19:30', label: '' }]);
     save();
@@ -4126,8 +4250,6 @@ input::placeholder,textarea::placeholder{color:#92939d}
   document.getElementById('this-week').addEventListener('click', function () { goWeek(mondayOf(new Date())); });
   document.getElementById('empty-sample').addEventListener('click', function () { goWeek(parseKey(SAMPLE_WEEK)); });
   if (narrowMq.addEventListener) narrowMq.addEventListener('change', function () { if (view === 'week') renderWeek(); });
-  byId('add-event').onclick=()=>openForm(null,narrowMq.matches&&selDay!==null?keyOf(addDays(weekStart,selDay)):null);
-  byId('today-add').onclick=()=>openForm(null,todayKey());
   document.getElementById('close-form').addEventListener('click', closeForm);
   document.getElementById('cancel-form').addEventListener('click', closeForm);
   document.getElementById('overlay').addEventListener('click', function (e) { if (e.target.id === 'overlay') closeForm(); });
@@ -4549,10 +4671,14 @@ input::placeholder,textarea::placeholder{color:#92939d}
       ].join('\n');
       return sample.json(prompt, { modelTier: 'default' });
     })).then(function (res) {
-      var list = res && Array.isArray(res.events) ? res.events : [];
-      return list.filter(function (e) { return e && /^\d{4}-\d{2}-\d{2}$/.test(e.date || '') && e.title && (e.allDay || (/^\d{2}:\d{2}$/.test(e.start || '') && /^\d{2}:\d{2}$/.test(e.end || ''))); })
-        .map(function (e) { return { date: e.date, start: e.start, end: e.end, title: String(e.title), kind: KINDS[e.kind] ? e.kind : null, room: e.room || '', teacher: e.teacher || '', allDay: !!e.allDay }; });
+      return cleanEvents(res && res.events);
     });
+  }
+
+  function cleanEvents(list) {
+    list = Array.isArray(list) ? list : [];
+    return list.filter(function (e) { return e && /^\d{4}-\d{2}-\d{2}$/.test(e.date || '') && e.title && (e.allDay || (/^\d{2}:\d{2}$/.test(e.start || '') && /^\d{2}:\d{2}$/.test(e.end || ''))); })
+        .map(function (e) { return { date: e.date, start: e.start, end: e.end, title: String(e.title), kind: KINDS[e.kind] ? e.kind : null, room: e.room || '', teacher: e.teacher || '', allDay: !!e.allDay }; });
   }
 
   function isDup(e) {
@@ -4583,12 +4709,29 @@ input::placeholder,textarea::placeholder{color:#92939d}
     document.getElementById('import-overlay').hidden = false;
     loadPdfJs().catch(function () {});
   }
-  function closeImport() { document.getElementById('import-overlay').hidden = true; pending = []; weekly = null; document.getElementById('i-subjects').hidden = true; }
+  function closeImport() { document.getElementById('import-overlay').hidden = true; pending = []; weekly = null; document.getElementById('i-subjects').hidden = true; resumeWizard(); }
 
+  // Photo ou capture d'écran d'un emploi du temps : réduite ici, lue par l'IA, vérifiée par l'étudiant.
+  function readPhoto(file) {
+    if (!aiOn()) { importFailed('Lire une photo demande l\'IA et une connexion. Essaie avec le PDF, ou active l\'IA dans les réglages avancés.'); return; }
+    setImportStatus('Lecture de la photo…');
+    var url = URL.createObjectURL(file), im = new Image();
+    im.onerror = function () { URL.revokeObjectURL(url); importFailed('Cette image ne peut pas être ouverte. Essaie une capture d\'écran.'); };
+    im.onload = function () {
+      var k = Math.min(1, 2000 / Math.max(im.width, im.height)), c = document.createElement('canvas'), now = new Date();
+      c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      aiCall('photo', { image: c.toDataURL('image/jpeg', 0.85), today: keyOf(now) + ' (' + DAYS[(now.getDay() + 6) % 7] + ')', week: keyOf(now.getDay() % 6 === 0 ? addDays(mondayOf(now), 7) : mondayOf(now)) }).then(function (r) {
+        var evs = cleanEvents(r.events); if (!evs.length) { importFailed('Aucun cours lisible sur cette photo. Cadre bien la grille, de face et avec de la lumière.'); return; }
+        showPreview(evs, file.name);
+      }).catch(function (e) { importFailed(e && e.code === 'not_granted' ? 'La lecture de photo n\'est pas disponible pour l\'instant.' : claudeError(e)); });
+    };
+    im.src = url;
+  }
   function handleFile(file) {
     if (!file) return;
     document.getElementById('import-error').textContent = '';
-    if (!/pdf$/i.test(file.type) && !/\.pdf$/i.test(file.name)) { importFailed('Ce fichier n\'est pas un PDF.'); return; }
+    if (/^image\//.test(file.type)) { readPhoto(file); return; }
+    if (!/pdf$/i.test(file.type) && !/\.pdf$/i.test(file.name)) { importFailed('Choisis un PDF ou une photo.'); return; }
     setImportStatus('Lecture du PDF…');
     pdfToItems(file).then(function (pages) {
       applyDetectedFormation(pages);
@@ -4673,7 +4816,6 @@ input::placeholder,textarea::placeholder{color:#92939d}
     toast(added + ' élément' + (added > 1 ? 's' : '') + ' ajouté' + (added > 1 ? 's' : '') + ' à ton planning.' + (fresh.length ? ' Nouvelle' + (fresh.length > 1 ? 's matières' : ' matière') + ' : ' + fresh.map(function (x) { return x.name; }).join(', ') + '.' : ''), fresh.length ? 6000 : undefined);
   }
 
-  ['import-open', 'today-import'].forEach(function (id) { document.getElementById(id).addEventListener('click', openImport); });
   document.getElementById('import-close').addEventListener('click', closeImport);
   document.getElementById('import-overlay').addEventListener('click', function (e) { if (e.target.id === 'import-overlay') closeImport(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !document.getElementById('import-overlay').hidden) closeImport(); });
@@ -5554,58 +5696,127 @@ input::placeholder,textarea::placeholder{color:#92939d}
   document.getElementById('m-rest-minus').addEventListener('click', function () { if (restEnd) { restEnd -= 15000; tickTimers(); } });
   document.getElementById('m-rest-plus').addEventListener('click', function () { if (restEnd) { restEnd += 15000; restTotal += 15; tickTimers(); } });
 
-  // ---------- Inspiration ----------
-  var assetsNs = null, entryPick = null;
-  var LAST_IMG_KEY = 'metanoia-last-image';
-  function motImages() { return (state.motivation && state.motivation.images) || []; }
+  // ---------- images ----------
+  // 150 images dessinées par l'appli, plus celles de l'étudiant.
+  var Pics = window.MetaImages, assetsNs = null, picFilter = 'toutes', shown = null, picUrls = {};
+  function mot() { return state.motivation || {}; }
+  function motImages() { return mot().images || []; }
+  function isFav(id) { return (mot().fav || []).indexOf(id) >= 0; }
+  function isOff(id) { return (mot().off || []).indexOf(id) >= 0; }
   function imgUrl(id) { return (remote.on ? '/api/images/' : '/_blob/') + id; }
-  function pickEntryImage() {
-    var list = motImages();
-    if (!list.length) return null;
-    var last = null; try { last = localStorage.getItem(LAST_IMG_KEY); } catch (e) {}
-    var pool = list.length > 1 ? list.filter(function (x) { return x.id !== last; }) : list;
-    var p = pool[Math.floor(Math.random() * pool.length)];
-    try { localStorage.setItem(LAST_IMG_KEY, p.id); } catch (e) {}
-    return p.id;
+  function picUrl(id) {
+    if (!Pics.get(id)) return imgUrl(id);
+    return picUrls[id] || (picUrls[id] = URL.createObjectURL(new Blob([Pics.svg(id)], { type: 'image/svg+xml' })));
+  }
+  function picText(id) { var p = Pics.get(id); return p ? p.text : mot().motto || DEFAULT_MOTTO; }
+  function pics(filter) {
+    var own = motImages().map(function (x) { return x.id; }).reverse(), all = own.concat(Pics.list.map(function (x) { return x.id; }));
+    if (filter === 'miennes') return own;
+    if (filter === 'favoris') return all.filter(isFav);
+    if (filter === 'masquees') return all.filter(isOff);
+    if (filter && filter !== 'toutes') return Pics.list.filter(function (x) { return x.theme === filter && !isOff(x.id); }).map(function (x) { return x.id; });
+    return all.filter(function (id) { return !isOff(id); });
+  }
+  // La même image toute la journée, sur tous les appareils, sans répétition avant d'avoir tout vu.
+  function picOfDay() {
+    var list = pics(mot().source || 'toutes'); if (!list.length) list = pics('toutes'); if (!list.length) return null;
+    var n = Core.diffKeys('2026-01-01', todayKey()), k = 37; while (list.length > 1 && gcd(k, list.length) > 1) k++;
+    return list[((n * k) % list.length + list.length) % list.length];
+  }
+  function gcd(a, b) { return b ? gcd(b, a % b) : a; }
+  function renderHero() {
+    var h = byId('hero'), id = mot().daily === false || !byId('welcome').hidden ? null : picOfDay(); h.hidden = !id; if (!id) return;
+    if (h.dataset.id !== id + picText(id)) { h.dataset.id = id + picText(id); byId('hero-img').src = picUrl(id); byId('hero-text').textContent = picText(id); }
+    h.setAttribute('aria-label', 'Image du jour : ' + picText(id));
+  }
+  byId('hero').onclick = function () { picFilter = 'toutes'; openEntry(picOfDay()); };
+  byId('hero-img').onerror = function () { byId('hero').hidden = true; };
+
+  var lazy = 'IntersectionObserver' in window ? new IntersectionObserver(function (list) { list.forEach(function (x) { if (x.isIntersecting) { x.target.src = picUrl(x.target.dataset.id); lazy.unobserve(x.target); } }); }, { rootMargin: '400px' }) : null;
+  function renderGallery() {
+    var bar = byId('pic-filters'), grid = byId('pic-grid'), list = pics(picFilter); bar.textContent = ''; grid.textContent = '';
+    var tabs = [['toutes', 'Toutes'], ['favoris', 'Favoris'], ['miennes', 'Mes images']].concat(Pics.themes.map(function (t) { return [t.key, t.name]; }));
+    if ((mot().off || []).length) tabs.push(['masquees', 'Masquées']);
+    tabs.forEach(function (t) { var b = button(t[1], 'pic-tab', function () { picFilter = t[0]; renderGallery(); }); b.setAttribute('aria-pressed', String(picFilter === t[0])); bar.appendChild(b); });
+    byId('pic-count').textContent = plural(list.length, 'image') + (picFilter === 'toutes' && motImages().length ? ', dont ' + motImages().length + ' à toi' : '');
+    byId('pic-add').hidden = !assetsNs;
+    byId('pic-local').hidden = !!assetsNs;
+    if (!list.length) grid.appendChild(el('p', 'hint', picFilter === 'favoris' ? 'Ouvre une image et touche le cœur pour la garder ici.' : picFilter === 'miennes' ? 'Ajoute tes photos : ta famille, ton campus, ton objectif.' : 'Aucune image ici.'));
+    list.forEach(function (id) {
+      var b = el('button', 'pic'); b.type = 'button'; b.setAttribute('aria-label', Pics.get(id) ? picText(id) : 'Ton image');
+      var im = el('img'); im.alt = ''; im.dataset.id = id; im.onerror = function () { b.dataset.broken = 'true'; }; if (lazy) lazy.observe(im); else im.src = picUrl(id); b.appendChild(im);
+      if (Pics.get(id)) b.appendChild(el('span', null, picText(id)));
+      if (isFav(id)) { var f = el('i', 'pic-fav'); f.appendChild(symbol('heart')); b.appendChild(f); }
+      b.addEventListener('click', function () { openEntry(id); }); grid.appendChild(b);
+    });
   }
   function renderEntry() {
-    var box = document.getElementById('entry'); if (!box.open) return;
-    var d = new Date();
-    document.getElementById('entry-date').textContent = DAYS[(d.getDay() + 6) % 7] + ' ' + d.getDate() + ' ' + MONTHS[d.getMonth()] + ' · ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
-    document.getElementById('entry-motto').textContent = (state.motivation && state.motivation.motto) || DEFAULT_MOTTO;
-    if (!entryPick || !motImages().some(function (x) { return x.id === entryPick; })) entryPick = pickEntryImage();
-    var img = document.getElementById('entry-img'), bg = document.getElementById('entry-bg');
-    if (entryPick) {
-      if (img.dataset.id !== entryPick) {
-        img.dataset.id = entryPick; img.hidden = false; img.src = imgUrl(entryPick);
-        bg.style.backgroundImage = 'url("' + imgUrl(entryPick) + '")';
+    var box = byId('entry'); if (!box.open || !shown) return;
+    var img = byId('entry-img'), own = !Pics.get(shown), url = picUrl(shown);
+    if (img.dataset.id !== shown) { img.dataset.id = shown; img.hidden = false; img.src = url; byId('entry-bg').style.backgroundImage = 'url("' + url + '")'; }
+    box.dataset.own = String(own);
+    byId('entry-motto').textContent = picText(shown);
+    byId('entry-fav').setAttribute('aria-pressed', String(isFav(shown)));
+    byId('entry-fav').setAttribute('aria-label', isFav(shown) ? 'Retirer des favoris' : 'Ajouter aux favoris');
+    byId('entry-hide').textContent = own ? 'Supprimer' : isOff(shown) ? 'Réafficher' : 'Masquer'; byId('entry-hide').dataset.confirm = '';
+    byId('entry-hide').hidden = own && !assetsNs;
+  }
+  function closeEntry() { if (byId('entry').open) byId('entry').close(); }
+  function openEntry(id) { shown = id; if (!id) return; if (!byId('entry').open) byId('entry').showModal(); renderEntry(); }
+  function stepEntry(n) { var list = pics(picFilter); if (!list.length) { closeEntry(); return; } var i = list.indexOf(shown); shown = list[((i < 0 ? 0 : i + n) + list.length) % list.length]; renderEntry(); }
+  function setList(key, id, on) { var l = (mot()[key] || []).filter(function (x) { return x !== id; }); if (on) l.push(id); state.motivation[key] = l; }
+  byId('entry').addEventListener('close', function () { if (view === 'images' && volet === 'etudes') renderGallery(); else if (view === 'dash') renderHero(); });
+  byId('entry-go').onclick = closeEntry;
+  byId('entry-prev').onclick = function () { stepEntry(-1); };
+  byId('entry-next').onclick = function () { stepEntry(1); };
+  byId('entry').addEventListener('keydown', function (e) { if (e.key === 'ArrowLeft') stepEntry(-1); if (e.key === 'ArrowRight') stepEntry(1); });
+  var swipe = null;
+  byId('entry').addEventListener('touchstart', function (e) { swipe = e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
+  byId('entry').addEventListener('touchend', function (e) { if (!swipe) return; var dx = e.changedTouches[0].clientX - swipe[0], dy = e.changedTouches[0].clientY - swipe[1]; swipe = null; if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) stepEntry(dx < 0 ? 1 : -1); }, { passive: true });
+  byId('entry-img').onerror = function () { byId('entry-img').hidden = true; byId('entry-bg').style.backgroundImage = ''; };
+  byId('entry-manage').onclick = function () { navigate('images'); };
+  byId('entry-fav').onclick = function () { setList('fav', shown, !isFav(shown)); save(); renderEntry(); };
+  byId('entry-hide').onclick = function () {
+    var id = shown, own = !Pics.get(id);
+    if (own && this.dataset.confirm !== '1') { this.dataset.confirm = '1'; this.textContent = 'Confirmer'; return; }
+    var off = isOff(id), list = pics(picFilter), next = list[(list.indexOf(id) + 1) % list.length];
+    if (own) { state.motivation.images = motImages().filter(function (x) { return x.id !== id; }); setList('fav', id, false); if (assetsNs) assetsNs.delete(id).catch(function () {}); }
+    else { setList('off', id, !off); if (!off) setList('fav', id, false); }
+    save();
+    if (next && next !== id) { shown = next; renderEntry(); } else closeEntry();
+    if (!own) toast(off ? 'Image réaffichée.' : 'Image masquée.', 2500);
+  };
+  // Image avec sa phrase, prête pour un fond d'écran.
+  byId('entry-save').onclick = function () {
+    var im = new Image(), id = shown; im.crossOrigin = 'anonymous';
+    im.onload = function () {
+      var own = !Pics.get(id), w = own ? im.naturalWidth : 1080, h = own ? im.naturalHeight : 1440, c = document.createElement('canvas'), x = c.getContext('2d'); c.width = w; c.height = h;
+      x.drawImage(im, 0, 0, w, h);
+      if (!own) {
+        var g = x.createLinearGradient(0, h * 0.5, 0, h); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.82)'); x.fillStyle = g; x.fillRect(0, h * 0.5, w, h * 0.5);
+        x.fillStyle = '#fff'; x.font = '800 78px Archivo, system-ui, sans-serif'; x.textBaseline = 'alphabetic';
+        var lines = [''], words = picText(id).split(' '); words.forEach(function (t) { var l = lines[lines.length - 1], k = l ? l + ' ' + t : t; if (x.measureText(k).width > w - 150 && l) lines.push(t); else lines[lines.length - 1] = k; });
+        lines.forEach(function (l, i) { x.fillText(l, 75, h - 110 - (lines.length - 1 - i) * 90); });
       }
-    } else { img.hidden = true; img.removeAttribute('src'); img.dataset.id = ''; bg.style.backgroundImage = ''; }
-    var none = !motImages().length;
-    document.getElementById('entry-empty').hidden = !none || !assetsNs;
-    document.getElementById('entry-add').hidden = !none || !assetsNs;
-    document.getElementById('entry-manage').hidden = none || !assetsNs;
+      c.toBlob(function (blob) {
+        var name = 'metanoia-' + (own ? 'image' : id) + '.jpg', file = new File([blob], name, { type: 'image/jpeg' });
+        if (navigator.canShare && navigator.canShare({ files: [file] }) && matchMedia('(pointer: coarse)').matches) { navigator.share({ files: [file] }).catch(function () {}); return; }
+        var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 30000);
+      }, 'image/jpeg', 0.92);
+    };
+    im.onerror = function () { toast('Cette image n\'a pas pu être enregistrée.'); };
+    im.src = picUrl(id);
+  };
+  byId('pic-add').onclick = function () { byId('mot-file').click(); };
+  byId('mot-file').addEventListener('change', function (e) { uploadMotivation(e.target.files); e.target.value = ''; });
+  byId('open-images').onclick = function () { navigate('images'); };
+  byId('s-daily').onchange = function () { state.motivation.daily = this.checked; save(); };
+  byId('s-source').onchange = function () { state.motivation.source = this.value; save(); };
+  byId('s-motto').addEventListener('change', function () { state.motivation.motto = this.value.trim() || DEFAULT_MOTTO; save(); toast('Devise enregistrée.'); });
+  function renderMotivation() {
+    var inp = byId('s-motto'); if (document.activeElement !== inp) inp.value = mot().motto || DEFAULT_MOTTO;
+    byId('s-daily').checked = mot().daily !== false; byId('s-source').value = mot().source || 'toutes';
   }
-  function closeEntry() { if(byId('entry').open)byId('entry').close(); }
-  function openEntry(){
-    entryPick=pickEntryImage();
-    byId('entry').showModal();
-    renderEntry();
-    startEntryTimers();
-  }
-  byId('entry').addEventListener('close',()=>{stopEntryTimers();byId('entry').dataset.fading=''});
-  byId('entry-go').onclick=closeEntry;
-  byId('entry-img').onerror=()=>{byId('entry-img').hidden=true;byId('entry-bg').style.backgroundImage=''};
-  document.getElementById('entry-add').addEventListener('click', function () { document.getElementById('entry-file').click(); });
-  byId('entry-manage').onclick=()=>{navigate('setup');byId('mot-card').scrollIntoView({block:'start'})};
-  document.getElementById('entry-file').addEventListener('change', function (e) { uploadMotivation(e.target.files); e.target.value = ''; });
-  document.getElementById('mot-file').addEventListener('change', function (e) { uploadMotivation(e.target.files); e.target.value = ''; });
-  document.getElementById('mot-add').addEventListener('click', function () { document.getElementById('mot-file').click(); });
-  byId('mot-preview').onclick=openEntry;
-
-  document.getElementById('s-motto').addEventListener('change', function () {
-    state.motivation.motto = this.value.trim() || DEFAULT_MOTTO; save(); toast('Devise enregistrée.');
-  });
 
   // Les grosses photos sont réduites (1600 px, JPEG) pour s'afficher vite sur téléphone.
   function shrink(file) {
@@ -5638,25 +5849,10 @@ input::placeholder,textarea::placeholder{color:#92939d}
     }, Promise.resolve()).then(function () {
       if (added.length) { state.motivation.images = motImages().concat(added); save(); }
       toast(done + ' image' + (done > 1 ? 's' : '') + ' ajoutée' + (done > 1 ? 's' : '') + (failed ? ', ' + failed + ' refusée' + (failed > 1 ? 's' : '') : '') + '.', 4000);
-      renderEntry();
+      if (added.length) picFilter = 'miennes';
+      if (view === 'images') renderGallery();
     });
   }
-  // L'accueil vit : l'heure avance, et les images défilent avec un fondu toutes les 9 secondes.
-  var entryTimers = [];
-  function stopEntryTimers() { entryTimers.forEach(clearInterval); entryTimers = []; }
-  function startEntryTimers() {
-    stopEntryTimers();
-    entryTimers.push(setInterval(renderEntry,20000));
-    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduce) return;
-    entryTimers.push(setInterval(function () {
-      var box = document.getElementById('entry');
-      if (!box.open || motImages().length < 2) return;
-      box.dataset.fading = 'true';
-      setTimeout(function () { entryPick = pickEntryImage(); renderEntry(); box.dataset.fading = ''; }, 900);
-    }, 9000));
-  }
-
   const categories=['Cours et TD','Révisions','Évaluations','Musculation','Autres'];
   const palette=['#819ff7','#ab96ec','#ff7966','#66c6ab','#e8b368'];
   const sampleWeek=[
@@ -5693,11 +5889,8 @@ input::placeholder,textarea::placeholder{color:#92939d}
     const focus=root.contains(document.activeElement)?document.activeElement.dataset.control:null;
     const emptyWeek=!all.length;
     const onboarding=emptyWeek&&!state.events.length&&!mstate().program.some(p=>p.days?.length&&p.start);
-    byId('welcome').hidden=!onboarding;
-    byId('dash-import').hidden=onboarding||s.demo;
-    byId('dash-add').hidden=s.demo;
-    byId('dash-date').textContent=dateLabel(todayKey())+' '+new Date().getFullYear();
     root.replaceChildren();
+    if(onboarding&&!s.demo)return;
     function put(parent,tag,cls,text){const n=el(tag,cls,text);parent.append(n);return n;}
     function action(parent,key,text,fn,cls,icon,pressed){
       const b=put(parent,'button',cls,text);b.type='button';b.dataset.control=key;
@@ -5712,7 +5905,7 @@ input::placeholder,textarea::placeholder{color:#92939d}
     if(s.demo){
       const notice=put(root,'div','sample-note');
       put(notice,'span','','Semaine d’exemple · Ton planning reste inchangé.');
-      action(notice,'quit','Quitter l’exemple',()=>{s.demo=false;renderNow();change(s.offset);byId('start-demo').focus()},'text-link','close').id='quit-demo';
+      action(notice,'quit','Quitter l’exemple',()=>{s.demo=false;reset();navigate('dash')},'text-link','close').id='quit-demo';
     }
     const top=put(root,'div','week-tools');
     top.toggleAttribute('data-away',s.offset!==0);
@@ -5771,7 +5964,7 @@ input::placeholder,textarea::placeholder{color:#92939d}
       });
       ring.style.background=total?'conic-gradient('+arcs.join(',')+')':'var(--line)';
     }
-    const lower=put(root,'div','dash-grid lower'),agenda=put(lower,'section','pane agenda');
+    const lower=put(root,'div','lower'),agenda=put(lower,'section','pane agenda');
     const head=put(agenda,'div','pane-head');
     const heading=put(head,'h3','',s.group<0?'Agenda':categories[s.group]);
     heading.setAttribute('aria-live','polite');
@@ -5783,7 +5976,7 @@ input::placeholder,textarea::placeholder{color:#92939d}
       const blank=put(agenda,'div','dash-blank');
       blank.append(symbol(s.group<0?'calendar':'list'));
       put(blank,'strong','',!emptyWeek&&s.group>=0?'Aucun résultat':s.day<0?'Aucun événement cette semaine':'Rien de prévu '+DAYS[s.day].toLowerCase());
-      if(!s.demo&&s.group<0)action(blank,'add',s.day<0?'Ajouter un événement':'Ajouter le '+shortDate(dates[s.day]),()=>byId('dash-add').click(),'text-link','plus');
+      if(!s.demo&&s.group<0)action(blank,'add',s.day<0?'Ajouter un événement':'Ajouter le '+shortDate(dates[s.day]),()=>openForm(null,s.day<0?(s.offset?dates[0]:todayKey()):dates[s.day]),'text-link','plus');
       else put(blank,'small','','Sélectionne un autre jour ou change de filtre.');
     }
     const items=put(agenda,'div','pl-items');
@@ -5803,77 +5996,22 @@ input::placeholder,textarea::placeholder{color:#92939d}
       if(!s.demo)action(extra,'event'+e.id,e.muscu?'Musculation':e.reserved?'Réglages':e.chapterId||e.examId?'Voir la séance':'Modifier',()=>{
         if(e.muscu)navigate('muscu');
         else if(e.reserved)navigate('setup');
-        else if(e.chapterId||e.examId)openSession(e);
-        else openForm(e);
+        else openEvent(e);
       },'text-link');
     });
     if(rows.length>5)action(agenda,'full',s.full?'Réduire':'Voir les '+rows.length+' activités',()=>{s.full=!s.full;renderPlate()},'text-link more-events');
-    const side=put(lower,'section','pane follow');
-    const exams=s.demo?all.filter(x=>x.group===2).map(x=>x.e):upcomingExams();
-    const chapters=s.demo?[]:state.chapters.filter(c=>!subjectOff(c.course));
-    const training=s.demo?null:nextMuscu();
-    const count=s.demo?0:streak();
-    const revisions=all.filter(x=>x.group===1);
-    const active=s.demo||exams.length||chapters.length||training||revisions.length||count||activeLog()||logsDone().length;
-    const sideHead=put(side,'div','pane-head');
-    put(sideHead,'h3','',s.demo?'Évaluations':active?'Mon suivi':'Accès rapides');
-    function shortcut(icon,title,sub,fn){
-      const b=put(side,fn?'button':'div','shortcut');
-      if(fn){b.type='button';b.onclick=fn}
-      const tile=put(b,'span','tile-icon '+icon);tile.append(symbol(icon));
-      const copy=put(b,'span','shortcut-copy');put(copy,'strong','',title);
-      if(sub)put(copy,'small','',sub);
-      if(fn)b.append(symbol('forward'));
-    }
-    if(s.demo){
-      exams.forEach(e=>shortcut('award',e.title,shortDate(e.date)+' · '+e.start));
-      put(side,'p','demo-guide','Choisis un jour ou une catégorie pour filtrer l’agenda.');
-    }else{
-      const exam=exams[0],workouts=weekStats(),log=activeLog();
-      shortcut('award',exam?exam.title:'Ajouter un examen',exam?'Examen · '+shortDate(exam.date):'Préparer une échéance',exam?()=>navigate('exams'):addExam);
-      shortcut('book',chapters.length?'Mes cours':'Importer un cours',chapters.length?chapters.filter(c=>c.stage>=4).length+' sur '+chapters.length+' chapitres maîtrisés':'PDF, Word ou PowerPoint',chapters.length?()=>navigate('courses'):()=>openCourseImport(''));
-      shortcut('gym',log?log.name:training?training.title.replace('Muscu · ',''):'Musculation',log?'Séance en cours':training?shortDate(training.date)+' · '+training.start:workouts.done?workouts.done+' séances cette semaine':'Organiser mes séances',()=>navigate('muscu'));
-      if(count||revisions.length)shortcut('chart','Révisions',[
-        revisions.length?revisions.filter(x=>x.e.done).length+' sur '+revisions.length+' terminées sur la semaine':'',
-        count?count+(count>1?' jours actifs':' jour actif'):''
-      ].filter(Boolean).join(' · '),()=>navigate('progress'));
-    }
     if(focus!=null){
       const target=[...root.querySelectorAll('[data-control]')].find(n=>n.dataset.control===focus);
       (target||nav.querySelector('button')).focus({preventScroll:true});
     }
   }
 
-  function removeMotivation(id) {
-    state.motivation.images = motImages().filter(function (x) { return x.id !== id; });
-    save(); toast('Image retirée.', 3000);
-    if (assetsNs) assetsNs.delete(id).catch(function () {});
-  }
-  function renderMotivation() {
-    var grid = document.getElementById('mot-grid'); if (!grid) return;
-    var inp = document.getElementById('s-motto'); if (document.activeElement !== inp) inp.value = state.motivation.motto || DEFAULT_MOTTO;
-    grid.textContent = '';
-    motImages().forEach(function (x, i) {
-      var it = el('div', 'mot-item');
-      var im = document.createElement('img'); im.src = imgUrl(x.id); im.alt = 'Image de motivation ' + (i + 1); im.loading = 'lazy';
-      im.addEventListener('error', function () { im.style.visibility = 'hidden'; });
-      it.appendChild(im);
-      if (assetsNs) {
-        var d = el('button', 'mot-del', '×'); d.type = 'button'; d.setAttribute('aria-label', 'Retirer l\'image ' + (i + 1));
-        d.addEventListener('click', function () { removeMotivation(x.id); });
-        it.appendChild(d);
-      }
-      grid.appendChild(it);
-    });
-    var n = motImages().length;
-    document.getElementById('mot-hint').textContent = n ? n + ' image' + (n > 1 ? 's' : '') + '. Une nouvelle à chaque ouverture.' : 'Aucune image pour l\'instant.';
-    byId('mot-add').hidden = !assetsNs; byId('mot-hint').hidden=!assetsNs&&!n;
-  }
   if (window.claude && typeof window.claude.use === 'function') {
-    window.claude.use('assets').then(function (a) { assetsNs = a || null; renderEntry(); renderMotivation(); }).catch(function () {});
+    window.claude.use('assets').then(function (a) { assetsNs = a || null; render(); }).catch(function () {});
   }
 
   function button(text, cls, fn) { var b = el('button', 'btn' + (cls ? ' ' + cls : ''), text); b.type = 'button'; b.addEventListener('click', fn); return b; }
+  function plural(n, one, many) { return n + ' ' + (n > 1 ? many || one + 's' : one); }
   function dropEvent(id) {
     var e = state.events.filter(function (x) { return x.id === id; })[0]; if (!e) return;
     // Supprimé ici : l'agenda de l'université ne le fait pas revenir.
@@ -5883,23 +6021,29 @@ input::placeholder,textarea::placeholder{color:#92939d}
   function eventById(id) { return state.events.filter(function (e) { return e.id === id; })[0] || null; }
   function openEvent(e) {
     if (e.muscu) openVolet('muscu', 'entrainement');
-    else if (e.reserved) navigate('setup');
+    else if (e.reserved) { navigate('setup'); byId('advanced').open = true; byId('reserved').scrollIntoView({ block: 'center' }); }
+    else if (e.light) startLight(e);
     else if (e.chapterId || e.examId) openSession(e);
     else openForm(e);
   }
+  function eventName(e) { return e.chapterId || e.examId ? (TASKS[e.task] || TASKS.reviser).label + ' · ' + (e.chapterName || e.course) : e.title; }
 
-  // ---------- maintenant ----------
+  // ---------- accueil ----------
+  function renderHome() {
+    var onboarding = !state.events.length && !state.chapters.length && !mstate().program.some(function (p) { return p.days && p.days.length && p.start; });
+    byId('dash-date').textContent = dateLabel(todayKey()) + ' ' + new Date().getFullYear();
+    byId('welcome').hidden = !onboarding;
+    renderHero(); renderNow(); renderRecap(); renderDay(); renderWeak(); renderSoon();
+  }
   function renderNow() {
     var box = byId('now'), now = new Date(), tk = keyOf(now), m = now.getHours() * 60 + now.getMinutes();
     box.textContent = ''; box.hidden = true;
-    if (plateState.demo) return;
-    var today = eventsOn(tk).filter(function (e) { return !e.allDay && e.start && e.end; });
-    var open = today.filter(function (e) { return !e.done; });
+    var open = eventsOn(tk).filter(function (e) { return !e.allDay && e.start && e.end && !e.done; });
     var running = readFocus(), live = running && eventById(running.id);
     var cur = open.filter(function (e) { return hm(e.start) <= m && hm(e.end) > m; }).sort(function (a, b) { return (PRIORITY[b.kind] || 0) - (PRIORITY[a.kind] || 0); })[0];
-    var next = open.filter(function (e) { return hm(e.start) > m; });
+    var next = open.filter(function (e) { return hm(e.start) > m; })[0];
     var late = open.filter(function (e) { return e.kind === 'revision' && hm(e.end) <= m && studyNow(e); })[0];
-    var show = live || cur || next[0] || late, when = '', act = null;
+    var show = live || cur || next || late, when = '', act = null;
     if (show) {
       if (live) { when = 'Séance en cours'; act = button('Reprendre', 'btn-primary', function () { showFocus(); }); }
       else if (show === cur) when = 'Maintenant · jusqu\'à ' + show.end;
@@ -5915,21 +6059,44 @@ input::placeholder,textarea::placeholder{color:#92939d}
     }
     var top = el('div', 'now-top'), copy = el('div', 'now-copy');
     copy.appendChild(el('span', 'now-when', when));
-    copy.appendChild(el('h2', null, show.chapterId || show.examId ? (TASKS[show.task] || TASKS.reviser).label + ' · ' + (show.chapterName || show.course) : show.title));
-    var sub = [show.chapterId || show.examId ? show.course : KINDS[show.kind], show.room, show.teacher].filter(Boolean).join(' · ');
+    copy.appendChild(el('h2', null, eventName(show)));
+    var sub = [show.chapterId || show.examId ? show.course : show.light ? '15 minutes, pas plus' : KINDS[show.kind], show.room, show.teacher].filter(Boolean).join(' · ');
     if (sub) copy.appendChild(el('span', 'now-sub', sub));
     top.appendChild(copy); top.appendChild(act); box.appendChild(top);
-    var rest = next.filter(function (e) { return e !== show; }).slice(0, 3);
-    if (rest.length) {
-      var list = el('div', 'now-next');
-      rest.forEach(function (e) {
-        var b = el('button'); b.type = 'button';
-        b.appendChild(el('time', null, e.start)); b.appendChild(el('span', null, e.title));
-        b.addEventListener('click', function () { openEvent(e); }); list.appendChild(b);
-      });
-      box.appendChild(list);
-    }
     box.hidden = false;
+  }
+  function row(time, name, sub, color, fn) {
+    var b = el('button', 'day-row'); b.type = 'button';
+    b.appendChild(el('time', null, time));
+    var dot = el('i'); dot.style.background = color; b.appendChild(dot);
+    var c = el('span'); c.appendChild(el('strong', null, name)); if (sub) c.appendChild(el('small', null, sub)); b.appendChild(c);
+    b.appendChild(symbol('forward')); b.addEventListener('click', fn); return b;
+  }
+  function renderDay() {
+    var box = byId('day'), tk = todayKey(), list = eventsOn(tk), now = new Date(), m = now.getHours() * 60 + now.getMinutes();
+    box.textContent = ''; box.hidden = !byId('welcome').hidden; if (box.hidden) return;
+    var head = el('div', 'pane-head'); head.appendChild(el('h2', null, 'Ma journée'));
+    var light = state.settings.light === tk, study = list.some(function (e) { return e.kind === 'revision' && e.auto && !e.done && !e.light && hm(e.end) > m; });
+    if (light || study) { var lb = button(light ? 'Reprendre le rythme normal' : 'Pas la forme ?', 'btn-quiet', function () { setLight(!light); }); lb.id = 'light'; head.appendChild(lb); }
+    box.appendChild(head);
+    if (!list.length) { box.appendChild(el('p', 'hint', 'Rien de prévu aujourd\'hui. Profites-en.')); return; }
+    list.forEach(function (e) {
+      var g = plateEvent(e).group, r = row(e.allDay ? 'Journée' : e.start, (e.done ? '✓ ' : '') + eventName(e), [e.chapterId || e.examId ? e.course : '', e.room, e.missed && !e.done ? 'pas faite' : ''].filter(Boolean).join(' · '), palette[g], function () { openEvent(e); });
+      if (e.done || (!e.allDay && hm(e.end) <= m)) r.dataset.past = 'true';
+      box.appendChild(r);
+    });
+  }
+  function renderSoon() {
+    var box = byId('soon'), exams = upcomingExams().filter(function (e) { return daysTo(e.date) <= 90; }).slice(0, 3);
+    box.textContent = ''; box.hidden = !byId('welcome').hidden; if (box.hidden) return;
+    var head = el('div', 'pane-head'); head.appendChild(el('h2', null, 'Examens'));
+    head.appendChild(button('Ajouter', 'btn-quiet', addExam)); box.appendChild(head);
+    if (!exams.length) { box.appendChild(el('p', 'hint', 'Ajoute tes dates d\'examen : les révisions se placent toutes seules avant chacune.')); return; }
+    exams.forEach(function (e) {
+      var sc = examScore(e), o = examOutlook(e), d = daysTo(e.date), study = sc.subject && sc.chapters;
+      var r = row(d === 0 ? 'Jour J' : 'J-' + d, e.title, study ? 'Préparation ' + sc.score + ' %' + (d > 0 && o.level === 'short' && sc.score < 80 ? ' · il manque ' + hours(-o.spare) : '') : 'Importe les chapitres pour préparer cet examen', o.level === 'short' && study ? 'var(--accent)' : 'var(--exam)', function () { navigate('exams'); });
+      box.appendChild(r);
+    });
   }
   // Une séance qu'on peut commencer tout de suite : son étape est bien la prochaine du chapitre.
   function studyNow(e) {
@@ -5939,18 +6106,165 @@ input::placeholder,textarea::placeholder{color:#92939d}
     return !!t && t.task === e.task;
   }
 
+  // ---------- journée légère ----------
+  function setLight(on) {
+    var before = state.events.filter(function (e) { return e.date === todayKey() && e.kind === 'revision' && !e.done && !e.light; }).length;
+    state.settings.light = on ? todayKey() : ''; planWeek(true);
+    toast(on ? 'C\'est noté. Une seule séance de 15 minutes aujourd\'hui' + (before ? ', le reste est déplacé.' : '.') : 'Rythme normal rétabli.', 0, true);
+  }
+  function startLight(e) { if (weakCards(true).length) openWeak(e.id, true); else startFocus(e); }
+
+  // ---------- planning toujours à jour ----------
+  var PLAN_DAY = 'metanoia-plan-day';
+  function catchUp() {
+    if (editing() || state.settings.autoPlan === false) return;
+    var now = new Date(), tk = keyOf(now), m = now.getHours() * 60 + now.getMinutes(), f = readFocus(), day = '';
+    try { day = localStorage.getItem(PLAN_DAY) || ''; } catch (e) {}
+    var missed = state.events.filter(function (e) { return e.kind === 'revision' && e.auto && !e.done && !e.missed && !e.light && (e.date < tk || (e.date === tk && hm(e.end) + 20 <= m)) && !(f && f.id === e.id); });
+    if (!missed.length && (day === tk || !hasPlan())) return;
+    try { localStorage.setItem(PLAN_DAY, tk); } catch (e) {}
+    planWeek(true);
+    if (missed.length) toast(missed.length > 1 ? missed.length + ' séances pas faites : elles sont replacées dans ton planning.' : 'Une séance pas faite : elle est replacée dans ton planning.', 5000);
+  }
+
+  // ---------- bilan de la semaine ----------
+  function renderRecap() {
+    var box = byId('recap'), now = new Date(), dow = (now.getDay() + 6) % 7, tk = keyOf(now);
+    box.textContent = ''; box.hidden = true;
+    if (dow !== 6 && dow !== 0) return;
+    var from = dow === 6 ? mondayOf(now) : addDays(mondayOf(now), -7), a = keyOf(from), b = keyOf(addDays(from, 6)), c = keyOf(addDays(from, 7)), d = keyOf(addDays(from, 13));
+    var closed = ''; try { closed = localStorage.getItem('metanoia-recap') || ''; } catch (e) {}
+    if (closed === a) return;
+    var week = state.events.filter(function (e) { return e.kind === 'revision' && e.date >= a && e.date <= b; }), done = week.filter(function (e) { return e.done; });
+    var seen = {}, slipped = week.filter(function (e) { var k = (e.chapterId || e.examId || e.id) + e.task; if (!e.missed || e.done || seen[k] || done.some(function (x) { return x.chapterId === e.chapterId && x.examId === e.examId && x.task === e.task; })) return false; return seen[k] = true; }), logs = logsDone().filter(function (l) { return l.date >= a && l.date <= b; }).length;
+    if (!week.length && !logs) return;
+    var mins = done.reduce(function (t, e) { return t + (e.spent || hm(e.end) - hm(e.start)); }, 0);
+    var next = state.events.filter(function (e) { return e.date >= c && e.date <= d; }), exams = next.filter(function (e) { return e.kind === 'examen'; }), rev = next.filter(function (e) { return e.kind === 'revision' && !e.done; }).length;
+    var late = state.chapters.filter(function (x) { var t = nextTask(x); return t && !t.blocked && t.due < tk; }).length;
+    var head = el('div', 'pane-head'); head.appendChild(el('h2', null, 'Ton bilan de la semaine'));
+    var x = button('', 'icon-btn btn-quiet', function () { try { localStorage.setItem('metanoia-recap', a); } catch (e) {} renderRecap(); }); x.setAttribute('aria-label', 'Fermer le bilan'); x.appendChild(symbol('close')); head.appendChild(x);
+    box.appendChild(head);
+    var dl = el('dl');
+    [['Fait', done.length ? plural(done.length, 'séance') + ', ' + fmtMin(mins) + ' de travail' + (logs ? ' et ' + plural(logs, 'entraînement') : '') + '.' : logs ? plural(logs, 'entraînement') + '.' : 'Pas de séance cochée. La semaine qui vient repart de zéro.'],
+     ['À reprendre', slipped.length || late ? [slipped.length ? plural(slipped.length, 'séance replacée', 'séances replacées') : '', late ? plural(late, 'chapitre') + ' en retard' : ''].filter(Boolean).join(', ') + '.' : 'Rien. Tout est à jour.'],
+     ['À venir', (exams.length ? exams.map(function (e) { return e.title + ' ' + DAYS[(parseKey(e.date).getDay() + 6) % 7].toLowerCase(); }).slice(0, 2).join(', ') + ' · ' : '') + (rev ? plural(rev, 'séance prévue', 'séances prévues') : 'aucune séance prévue') + '.']
+    ].forEach(function (r) { dl.appendChild(el('dt', null, r[0])); dl.appendChild(el('dd', null, r[1])); });
+    box.appendChild(dl); box.hidden = false;
+  }
+
+  // ---------- ajouter ----------
+  function openAdd() { byId('add-text').value = ''; byId('add-error').textContent = ''; byId('add').showModal(); }
+  function closeAdd() { byId('add').close(); }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-add]'), function (b) { b.addEventListener('click', openAdd); });
+  byId('add-close').onclick = closeAdd;
+  byId('add').addEventListener('click', function (e) { if (e.target === byId('add')) closeAdd(); });
+  byId('add-file').onclick = function () { closeAdd(); openImport(); };
+  byId('add-course').onclick = function () { closeAdd(); openCourseImport(''); };
+  byId('add-exam').onclick = function () { closeAdd(); addExam(); };
+  byId('add-form').onclick = function () { closeAdd(); openForm(null, view === 'week' && narrowMq.matches && selDay !== null ? keyOf(addDays(weekStart, selDay)) : todayKey()); };
+  function guessFormation(title) { var sj = subjectByKey(skey(subjectName({ kind: 'cours', title: title }) || title)); return sj ? sj.formation : state.formations[0].id; }
+  byId('add-quick').onsubmit = function (ev) {
+    ev.preventDefault();
+    var text = byId('add-text').value.trim(), err = byId('add-error'); err.textContent = ''; if (!text) return;
+    // Plusieurs événements collés d'un coup : l'IA les lit, puis l'étudiant vérifie.
+    if (text.length > 160 || /\n/.test(text)) {
+      if (!aiOn()) { err.textContent = 'Écris un seul événement à la fois.'; return; }
+      err.textContent = 'Lecture…';
+      askClaude(text).then(function (evs) { if (!evs.length) { err.textContent = 'Aucune date trouvée dans ce texte.'; return; } closeAdd(); openImport(); showPreview(evs, 'message'); }, function (e) { err.textContent = claudeError(e); });
+      return;
+    }
+    var q = Core.parseQuick(text, todayKey());
+    if (q.weekly && q.start && q.title) {
+      state.settings.reserved = (state.settings.reserved || []).concat([{ id: uid(), day: q.day, start: q.start, end: q.end, label: q.title }]);
+      closeAdd(); replan(); toast('Chaque ' + DAYS[q.day].toLowerCase() + ', ' + q.start + '–' + q.end + ' : ' + q.title + '.', 7000, true); return;
+    }
+    var act = q.kind === 'activite' && state.formations.some(function (f) { return f.id === 'act'; });
+    var base = { title: q.title, kind: q.kind, date: q.date, start: q.start, end: q.end, room: q.room, teacher: '', formation: act ? 'act' : guessFormation(q.title) };
+    closeAdd();
+    if (!q.title || !q.date || !q.start) { openForm(null, q.date || todayKey(), { exam: q.kind === 'examen', pre: base }); return; }
+    state.events.push(Object.assign({ id: uid(), source: 'phrase' }, base)); replan();
+    toast(q.title + ' · ' + dateLabel(q.date).toLowerCase() + ', ' + q.start + '–' + q.end + (q.room ? ' · ' + q.room : '') + '.', 7000, true);
+  };
+
+  // ---------- premiers pas ----------
+  var wiz = { step: 0, resume: -1 };
+  function openWizard(step) { wiz.step = step || 0; wiz.resume = -1; renderWizard(); if (!byId('wizard').open) byId('wizard').showModal(); }
+  function leaveWizard(resume, fn) { wiz.resume = resume; byId('wizard').close(); fn(); }
+  // Après un import lancé depuis les premiers pas, on reprend où on en était.
+  function resumeWizard() { if (wiz.resume < 0) return; var s = wiz.resume; wiz.resume = -1; setTimeout(function () { if (!editing()) openWizard(s); }, 50); }
+  function field(labelText, input) { var l = el('label', 'field', labelText); l.appendChild(input); return l; }
+  function renderWizard() {
+    var b = byId('wizard-body'), acts = el('div', 'actions'); b.textContent = '';
+    byId('wizard-step').textContent = 'Étape ' + (wiz.step + 1) + ' sur 4';
+    var go = function (n) { return function () { wiz.step = n; renderWizard(); }; };
+    if (wiz.step === 0) {
+      byId('wizard-title').textContent = 'Tes études';
+      var names = state.formations.filter(function (f) { return f.id !== 'act'; }).map(function (f) { var i = el('input'); i.type = 'text'; i.value = f.name; b.appendChild(field('Formation', i)); return [f, i]; });
+      var per = byId('s-max').cloneNode(true); per.removeAttribute('id'); per.value = String(state.settings.maxPerDay); b.appendChild(field('Combien de temps veux-tu réviser par jour ?', per));
+      b.appendChild(el('p', 'hint', 'Trois heures bien tenues valent mieux que cinq prévues. Tu pourras changer.'));
+      acts.appendChild(button('Continuer', 'btn-primary', function () {
+        names.forEach(function (x) { if (x[1].value.trim()) x[0].name = x[1].value.trim(); });
+        state.settings.maxPerDay = +per.value; save(); go(1)();
+      }));
+    } else if (wiz.step === 1) {
+      byId('wizard-title').textContent = 'Ton emploi du temps';
+      var n = state.events.filter(function (e) { return e.kind !== 'examen' && e.kind !== 'revision'; }).length;
+      b.appendChild(el('p', null, n ? plural(n, 'événement') + ' dans ton planning. Tu peux continuer ou en ajouter.' : 'Un PDF ou une simple photo suffit.'));
+      acts.appendChild(button(n ? 'Ajouter un autre' : 'PDF ou photo', n ? '' : 'btn-primary', function () { leaveWizard(1, openImport); }));
+      if (remote.on) acts.appendChild(button('Lien de l\'agenda', '', function () { byId('wizard').close(); navigate('setup'); byId('feeds-card').scrollIntoView({ block: 'center' }); byId('feed-url').focus(); }));
+      acts.appendChild(button(n ? 'Continuer' : 'Plus tard', n ? 'btn-primary' : '', go(2)));
+    } else if (wiz.step === 2) {
+      byId('wizard-title').textContent = 'Tes examens';
+      var exams = upcomingExams();
+      if (exams.length) { var ul = el('ul', 'plain-list'); exams.slice(0, 8).forEach(function (e) { ul.appendChild(el('li', null, e.title + ' · ' + dateLabel(e.date).toLowerCase() + (e.start ? ', ' + e.start : ''))); }); b.appendChild(ul); }
+      var form = el('form', 'quick'), input = el('input'), err = el('div', 'error'); input.type = 'text'; input.placeholder = 'Droit public le 25 janvier à 9h'; input.setAttribute('aria-label', 'Matière et date de l\'examen'); input.autocomplete = 'off';
+      form.appendChild(input); var add = button('Ajouter', '', function () {}); add.type = 'submit'; form.appendChild(add);
+      form.onsubmit = function (ev) {
+        ev.preventDefault(); if (!input.value.trim()) return;
+        var q = Core.parseQuick(input.value, todayKey());
+        if (!q.title || !q.date) { err.textContent = 'Écris la matière et la date, par exemple « Droit public le 25 janvier à 9h ».'; return; }
+        state.events.push({ id: uid(), date: q.date, start: q.start, end: q.end, allDay: !q.start, title: q.title, kind: 'examen', formation: guessFormation(q.title), room: q.room, teacher: '', source: 'manuel' });
+        replan(); renderWizard(); byId('wizard-body').querySelector('input').focus();
+      };
+      b.appendChild(el('p', 'hint', 'Un examen par ligne. L\'heure peut attendre.')); b.appendChild(form); b.appendChild(err);
+      acts.appendChild(button('Continuer', exams.length ? 'btn-primary' : '', go(3)));
+    } else {
+      byId('wizard-title').textContent = state.chapters.length ? 'Ton plan est prêt' : 'Tes cours';
+      if (!state.chapters.length) {
+        b.appendChild(el('p', null, 'Dernière étape : importe un cours (PDF, Word ou PowerPoint). Metanoia le découpe en chapitres et place les révisions jusqu\'à l\'examen.'));
+        acts.appendChild(button('Importer un cours', 'btn-primary', function () { leaveWizard(3, function () { openCourseImport(''); }); }));
+        acts.appendChild(button('Plus tard', '', function () { byId('wizard').close(); navigate('dash'); }));
+      } else {
+        var rev = state.events.filter(function (e) { return e.kind === 'revision' && !e.done && e.date >= todayKey(); }), ex = upcomingExams();
+        b.appendChild(el('p', null, plural(rev.length, 'séance placée', 'séances placées') + ' pour ' + plural(state.chapters.length, 'chapitre') + (ex.length ? ' et ' + plural(ex.length, 'examen') : '') + '.'));
+        ex.slice(0, 3).forEach(function (e) { b.appendChild(el('p', 'hint', e.title + ' : ' + outlookText(examOutlook(e)))); });
+        b.appendChild(el('p', null, 'Le planning se met à jour tout seul. Ouvre Metanoia et fais la première chose affichée.'));
+        acts.appendChild(button('C\'est parti', 'btn-primary', function () { byId('wizard').close(); navigate('dash'); }));
+        acts.appendChild(button('Importer un autre cours', '', function () { leaveWizard(3, function () { openCourseImport(''); }); }));
+      }
+    }
+    if (wiz.step) acts.appendChild(button('Retour', 'btn-quiet', go(wiz.step - 1)));
+    b.appendChild(acts);
+  }
+  byId('wizard-close').onclick = function () { byId('wizard').close(); };
+  byId('wizard').addEventListener('close', function () { if (volet === 'etudes') render(); });
+  byId('start-wizard').onclick = function () { openWizard(0); };
+  byId('redo-wizard').onclick = function () { openWizard(0); };
+
   // ---------- minuteur ----------
   var FOCUS_KEY = 'metanoia-focus', focusTimer = 0, focusLock = null, audio = null;
   function readFocus() { try { return JSON.parse(localStorage.getItem(FOCUS_KEY)); } catch (e) { return null; } }
   function writeFocus(f) { try { if (f) localStorage.setItem(FOCUS_KEY, JSON.stringify(f)); else localStorage.removeItem(FOCUS_KEY); } catch (e) {} }
+  function focusWorked(f) { return (f.worked || 0) + (f.from ? Date.now() - f.from : 0); }
   function focusLeft(f) { return f.end ? Math.round((f.end - Date.now()) / 1000) : f.left; }
   function focusButton(e) {
     var f = readFocus(), same = f && f.id === e.id, len = hm(e.end) - hm(e.start);
     return button(same ? 'Reprendre le minuteur' : 'Commencer (' + fmtMin(len) + ')', 'btn-primary', function () { closeSession(); if (same) showFocus(); else startFocus(e); });
   }
   function startFocus(e) {
+    if (e.light && weakCards(true).length) { startLight(e); return; }
     var sec = (hm(e.end) - hm(e.start)) * 60;
-    writeFocus({ id: e.id, total: sec, end: Date.now() + sec * 1000, left: sec, rung: false });
+    writeFocus({ id: e.id, total: sec, end: Date.now() + sec * 1000, left: sec, rung: false, from: Date.now(), worked: 0 });
     try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch (x) {}
     showFocus();
   }
@@ -5986,11 +6300,14 @@ input::placeholder,textarea::placeholder{color:#92939d}
   }
   byId('focus').addEventListener('close', function () { clearInterval(focusTimer); if (focusLock) { focusLock.release().catch(function () {}); focusLock = null; } renderNow(); });
   byId('focus-close').onclick = function () { byId('focus').close(); };
-  byId('focus-pause').onclick = function () { var f = readFocus(); if (!f) return; if (f.end) { f.left = focusLeft(f); f.end = null; } else f.end = Date.now() + f.left * 1000; writeFocus(f); tickFocus(); };
+  byId('focus-pause').onclick = function () { var f = readFocus(); if (!f) return; if (f.end) { f.left = focusLeft(f); f.end = null; f.worked = focusWorked(f); f.from = null; } else { f.end = Date.now() + f.left * 1000; f.from = Date.now(); } writeFocus(f); tickFocus(); };
   byId('focus-more').onclick = function () { var f = readFocus(); if (!f) return; f.total += 300; if (f.end) f.end = Math.max(f.end, Date.now()) + 3e5; else f.left = Math.max(0, f.left) + 300; f.rung = false; writeFocus(f); tickFocus(); };
   byId('focus-quiz').onclick = function () { var f = readFocus(), e = f && eventById(f.id); byId('focus').close(); if (e) openQuiz(chapterById(e.chapterId), e.id); };
   byId('focus-done').onclick = function () {
-    var f = readFocus(), e = f && eventById(f.id); writeFocus(null); byId('focus').close();
+    var f = readFocus(), e = f && eventById(f.id), mins = f ? Math.round(focusWorked(f) / 6e4) : 0; writeFocus(null);
+    // Un minuteur oublié ouvert ne compte pas dans le rythme.
+    if (e && mins >= 3 && mins * 60 <= f.total * 2.5) { e.spent = mins; lastSaved = snapshot(); writeLocal(); }
+    byId('focus').close();
     if (!e) return;
     if (e.chapterId || e.examId) openSession(e);
     else { state.events = state.events.map(function (x) { return x.id === e.id ? Object.assign({}, x, { done: true }) : x; }); save(); toast('Séance faite.', 0, true); }
@@ -6015,6 +6332,88 @@ input::placeholder,textarea::placeholder{color:#92939d}
       lastSaved = snapshot(); writeLocal(); pushSoon();
     });
   }
+  // ---------- points faibles ----------
+  // Une question ratée revient les jours suivants, jusqu'à deux bonnes réponses, deux jours différents.
+  function isWeak(x) { return x.wk > 0 || (x.wk == null && x.last === 'ko'); }
+  function weakCards(all) {
+    var tk = todayKey(), ok = {}; state.chapters.forEach(function (c) { if (!subjectOff(c.course)) ok[c.id] = true; });
+    return state.cards.filter(function (x) { return ok[x.ch] && isWeak(x) && (all || x.wd !== tk); });
+  }
+  function renderWeak() {
+    var box = byId('weak'), n = weakCards().length, later = weakCards(true).length; box.textContent = ''; box.hidden = !n && !later; if (box.hidden) return;
+    var t = el('div'); t.appendChild(el('h2', null, 'Points faibles'));
+    t.appendChild(el('p', 'hint', n ? plural(Math.min(10, n), 'question ratée', 'questions ratées') + ' à revoir, environ ' + Math.max(1, Math.round(Math.min(10, n) / 2)) + ' min' : plural(later, 'question') + ' à revoir demain. C\'est bon pour aujourd\'hui.'));
+    box.appendChild(t); if (n) box.appendChild(button('Revoir', '', function () { openWeak(); }));
+  }
+  function openWeak(sess, all) {
+    qz = { weak: true, sess: sess || null, c: null, list: shuffle(weakCards(all)).slice(0, 10), i: 0, ok: 0, missed: [], mode: 'quiz' };
+    if (!qz.list.length) { qz = null; return; }
+    byId('quiz-eyebrow').textContent = 'Toutes matières'; byId('quiz-title').textContent = 'Points faibles';
+    if (!byId('quiz').open) byId('quiz').showModal(); quizNext();
+  }
+  function explainButton(card, chosen, after) {
+    var b = button('Explique-moi', '', function () {
+      b.disabled = true; b.textContent = 'Je relis ton cours…';
+      aiCall('explain', { chapter: card.ch, question: card.q, right: card.c[0], chosen: chosen }).then(function (r) { var p = el('p', 'quiz-why', r.text); after.parentNode.insertBefore(p, after); b.remove(); }).catch(function (e) {
+        b.disabled = false; b.textContent = 'Explique-moi';
+        toast(e.code === 'no_text' ? 'Réimporte ce cours pour avoir des explications tirées de ses pages.' : e.code === 'rate_limited' ? 'Trop de demandes. Réessaie dans une minute.' : 'L\'explication n\'est pas disponible pour l\'instant.', 5000);
+      });
+    });
+    return b;
+  }
+
+  // ---------- s'entraîner à l'écrit ----------
+  var LEVELS = { solide: 'Solide', 'a renforcer': 'À renforcer', 'a reprendre': 'À reprendre' }, essay = null;
+  function openEssay(course) {
+    var list = subjectChapters(course); if (!list.length) return;
+    essay = { course: course, id: null };
+    byId('essay-title').textContent = course;
+    var sel = byId('essay-ch'); sel.textContent = ''; list.forEach(function (c) { var o = el('option', null, c.name); o.value = c.id; sel.appendChild(o); });
+    var best = list.filter(function (c) { return c.stage >= 1; }).sort(function (a, b) { return b.stage - a.stage; })[0]; if (best) sel.value = best.id;
+    renderEssay(); if (!byId('essay').open) byId('essay').showModal();
+  }
+  function essayError(e) { return e.code === 'no_text' ? 'Le texte de ce chapitre n\'est pas enregistré. Réimporte le document : ton avancement est conservé.' : e.code === 'rate_limited' ? 'Trop de demandes. Réessaie dans une minute.' : e.code === 'offline' ? 'Tu es hors ligne. Ton texte est gardé.' : 'Goldjon n\'a pas répondu. Réessaie, ton texte est gardé.'; }
+  function setEssay(patch) { state.essays = state.essays.map(function (x) { return x.id === essay.id ? Object.assign({}, x, patch) : x; }); lastSaved = snapshot(); writeLocal(); pushSoon(); }
+  function renderEssay(note) {
+    var b = byId('essay-body'); b.textContent = '';
+    var cur = state.essays.filter(function (x) { return x.id === essay.id; })[0], acts = el('div', 'actions');
+    byId('essay-pick').hidden = !!cur;
+    if (!cur) {
+      if (note) b.appendChild(el('p', 'error', note));
+      acts.appendChild(button('Donne-moi un sujet', 'btn-primary', function () {
+        var c = chapterById(byId('essay-ch').value), kind = byId('essay-kind').value, me = this; if (!c) return;
+        var past = state.essays.filter(function (x) { return x.ch === c.id; });
+        me.disabled = true; me.textContent = 'Goldjon lit ton cours…';
+        aiCall('essay', { chapter: c.id, name: c.name, course: c.course, kind: kind, part: past.length, avoid: past.map(function (x) { return x.q; }) }).then(function (r) {
+          var x = { id: uid(), ch: c.id, course: c.course, kind: kind, q: r.question, hint: r.hint, text: '', fb: null, at: new Date().toISOString() };
+          state.essays = state.essays.slice(-29).concat([x]); essay.id = x.id; setEssay({}); renderEssay();
+        }).catch(function (e) { renderEssay(essayError(e)); });
+      }));
+      b.appendChild(acts);
+      var old = state.essays.filter(function (x) { return skey(x.course) === skey(essay.course); }).slice().reverse().slice(0, 5);
+      if (old.length) { b.appendChild(el('h3', null, 'Tes sujets')); old.forEach(function (x) { b.appendChild(row(shortDate(keyOf(new Date(x.at))), x.q, x.kind + (x.fb ? ' · ' + LEVELS[x.fb.level] : ' · en cours'), 'var(--exam)', function () { essay.id = x.id; renderEssay(); })); }); }
+      return;
+    }
+    b.appendChild(el('p', 'quiz-q', cur.q)); if (cur.hint && !cur.fb) b.appendChild(el('p', 'hint', cur.hint));
+    var ta = el('textarea'); ta.value = cur.text; ta.maxLength = 5000; ta.rows = 9; ta.placeholder = 'Problématique :\n\nI. …\n   A. …\n   B. …\n\nII. …'; ta.setAttribute('aria-label', 'Ta problématique et ton plan');
+    ta.addEventListener('change', function () { setEssay({ text: ta.value }); }); b.appendChild(ta);
+    if (note) b.appendChild(el('p', 'error', note));
+    acts.appendChild(button(cur.fb ? 'Nouvel avis' : 'Avoir un avis', 'btn-primary', function () {
+      var me = this; if (ta.value.trim().length < 20) { renderEssay('Écris au moins ta problématique ou les grandes lignes du plan.'); return; }
+      setEssay({ text: ta.value }); me.disabled = true; me.textContent = 'Lecture de ton plan…';
+      var id = cur.id; aiCall('feedback', { chapter: cur.ch, kind: cur.kind, question: cur.q, answer: ta.value }).then(function (r) { if (!essay || essay.id !== id) return; setEssay({ fb: r }); renderEssay(); byId('essay-fb').scrollIntoView({ block: 'nearest' }); }).catch(function (e) { if (essay && essay.id === id) renderEssay(essayError(e)); });
+    }));
+    acts.appendChild(button('Autre sujet', '', function () { essay.id = null; renderEssay(); })); b.appendChild(acts);
+    if (cur.fb) {
+      var f = el('div', 'feedback'); f.id = 'essay-fb'; f.appendChild(el('strong', 'level', LEVELS[cur.fb.level])); f.lastChild.dataset.level = cur.fb.level; f.appendChild(el('p', null, cur.fb.summary));
+      [['Ce qui marche', cur.fb.good], ['À améliorer', cur.fb.improve], ['Oublié dans ton cours', cur.fb.missing]].forEach(function (g) { if (!g[1].length) return; f.appendChild(el('h3', null, g[0])); var ul = el('ul'); g[1].forEach(function (t) { ul.appendChild(el('li', null, t)); }); f.appendChild(ul); });
+      if (cur.fb.next) f.appendChild(el('p', 'next', 'Maintenant : ' + cur.fb.next));
+      f.appendChild(el('p', 'hint', 'Avis écrit par l\'IA à partir de ton cours. Ton enseignant a le dernier mot.')); b.appendChild(f);
+    }
+  }
+  byId('essay-close').onclick = function () { byId('essay').close(); };
+  byId('essay').addEventListener('close', function () { essay = null; });
+
   var qz = null; // { c, sess, list, i, ok, missed, mode }
   function openQuiz(c, sess) {
     if (!c) return;
@@ -6062,13 +6461,14 @@ input::placeholder,textarea::placeholder{color:#92939d}
     quizNext();
   }
   function quizMark(card, good) {
-    state.cards = state.cards.map(function (x) { return x.id === card.id ? Object.assign({}, x, good ? { ok: (x.ok || 0) + 1, last: 'ok' } : { ko: (x.ko || 0) + 1, last: 'ko' }) : x; });
+    state.cards = state.cards.map(function (x) { return x.id === card.id ? Object.assign({}, x, good ? { ok: (x.ok || 0) + 1, last: 'ok', wk: isWeak(x) ? (x.wd === todayKey() ? x.wk : Math.max(0, (x.wk == null ? 2 : x.wk) - 1)) : 0, wd: todayKey() } : { ko: (x.ko || 0) + 1, last: 'ko', wk: 2, wd: todayKey() }) : x; });
     if (good) qz.ok++; else qz.missed.push(card);
   }
   function quizNext() {
     if (qz.i >= qz.list.length) { quizEnd(); return; }
     var card = qz.list[qz.i], b = quizBody(), last = qz.i === qz.list.length - 1;
-    b.appendChild(el('p', 'hint', 'Question ' + (qz.i + 1) + ' sur ' + qz.list.length));
+    var from = qz.weak && chapterById(card.ch);
+    b.appendChild(el('p', 'hint', 'Question ' + (qz.i + 1) + ' sur ' + qz.list.length + (from ? ' · ' + from.course : '')));
     var acts = el('div', 'actions'), next = button(last ? 'Voir mon score' : 'Suivante', 'btn-primary', function () { qz.i++; quizNext(); });
     if (qz.mode === 'cards') {
       var face = el('div', 'quiz-face', card.q); b.appendChild(face);
@@ -6086,12 +6486,21 @@ input::placeholder,textarea::placeholder{color:#92939d}
         var good = text === card.c[0]; quizMark(card, good);
         Array.prototype.forEach.call(box.children, function (x) { x.disabled = true; if (x.textContent === card.c[0]) x.dataset.r = 'ok'; else if (x.textContent === text) x.dataset.r = 'ko'; });
         b.insertBefore(el('p', 'quiz-why', (good ? 'Juste. ' : 'Non : ' + card.c[0] + '. ') + (card.w || '')), acts);
-        acts.appendChild(next); next.focus();
+        acts.appendChild(next); if (aiOn()) acts.appendChild(explainButton(card, text, acts)); next.focus();
       }));
     });
     b.appendChild(box); b.appendChild(acts);
   }
+  function weakEnd() {
+    var b = quizBody(), sess = qz.sess, left = weakCards(true).length, a = el('div', 'actions');
+    if (sess) state.events = state.events.map(function (x) { return x.id === sess ? Object.assign({}, x, { done: true }) : x; });
+    save();
+    b.appendChild(el('div', 'quiz-score', qz.ok + '/' + qz.list.length));
+    b.appendChild(el('p', null, left ? 'Les questions ratées reviennent dans les prochains jours, jusqu\'à être acquises.' : 'Plus aucun point faible en attente. Bravo.'));
+    a.appendChild(button('Terminer', 'btn-primary', function () { byId('quiz').close(); })); b.appendChild(a);
+  }
   function quizEnd() {
+    if (qz.weak) { weakEnd(); return; }
     var c = chapterById(qz.c.id), score = qz.ok / qz.list.length, b = quizBody(), sess = qz.sess;
     if (!c) { byId('quiz').close(); return; }
     state.quizzes = state.quizzes.filter(function (x) { return x.ch !== c.id; }).concat(state.quizzes.filter(function (x) { return x.ch === c.id; }).slice(-9), [{ id: uid(), ch: c.id, at: new Date().toISOString(), score: Math.round(score * 100) / 100, n: qz.list.length }]);
@@ -6197,6 +6606,7 @@ input::placeholder,textarea::placeholder{color:#92939d}
       var k = keyOf(addDays(new Date(), i));
       eventsOn(k).forEach(function (e) {
         var study = e.kind === 'revision', cls = SUBJECT_KINDS[e.kind];
+        if (st.study !== false && (parseKey(k).getDay() === 0) && !out.some(function (x) { return x.tag === 'bilan-' + k; })) { var bl = ms(k, '18:00'); if (bl > now) out.push({ at: bl, until: bl + 4 * 36e5, title: 'Ton bilan de la semaine', body: 'Ce qui est fait, ce qui reste, ce qui arrive.', url: '/#maintenant', tag: 'bilan-' + k }); }
         if (e.kind === 'examen') {
           var eve = keyOf(addDays(parseKey(k), -1)), at = ms(eve, '19:00');
           if (at > now) out.push({ at: at, until: ms(eve, '23:00'), title: 'Examen demain', body: [e.title, e.allDay ? '' : e.start, e.room].filter(Boolean).join(' · '), url: '/#exams', tag: 'veille-' + e.id });
@@ -6286,9 +6696,9 @@ input::placeholder,textarea::placeholder{color:#92939d}
     var m = /^#session=([\w:.-]+)$/.exec(hash || ''), key = (hash || '').slice(1);
     if (!hash) return;
     if (window.history.replaceState) window.history.replaceState(null, '', location.pathname);
-    if (m) { var e = eventById(m[1]); navigate('today'); if (e) openEvent(e); }
+    if (m) { var e = eventById(m[1]); navigate('dash'); if (e) openEvent(e); }
     else if (key === 'maintenant') navigate('dash');
-    else if (['week', 'exams', 'today', 'courses'].indexOf(key) >= 0) navigate(key);
+    else if (['week', 'exams', 'today', 'courses', 'images'].indexOf(key) >= 0) navigate(key);
   }
 
 
@@ -6322,7 +6732,7 @@ input::placeholder,textarea::placeholder{color:#92939d}
         else span(near(i,1),0,new Date(now.getFullYear(),i+1,0).getDate()-1);
       }));
       for(const m of q.matchAll(/\b(\d{1,2})\/(\d{1,2})\b/g))if(+m[2]>=1&&+m[2]<=12&&+m[1]>=1&&+m[1]<=31)span(near(m[2]-1,+m[1]),-1,1);
-      const shown=keyOf(view==='dash'?addDays(mondayOf(now),7*plateState.offset):weekStart);
+      const shown=keyOf(view==='progress'?addDays(mondayOf(now),7*plateState.offset):weekStart);
       const order=[...wanted];
       for(let i=0;i<=7;i++)order.push(Core.addKey(today,i));
       for(let i=0;i<7;i++)order.push(Core.addKey(shown,i));
@@ -6357,7 +6767,7 @@ input::placeholder,textarea::placeholder{color:#92939d}
       covered.sort().forEach(d=>{const last=range[range.length-1];if(last&&Core.addKey(last[1],1)===d)last[1]=d;else range.push([d,d]);});
       const open=state.chapters.filter(c=>c.stage<4&&!subjectOff(c.course));
       return {localNow:today+' '+clock(nowMinutes(now)),weekday:DAYS[(now.getDay()+6)%7],
-        displayedWeek:keyOf(view==='dash'?addDays(mondayOf(now),7*plateState.offset):weekStart),
+        displayedWeek:keyOf(view==='progress'?addDays(mondayOf(now),7*plateState.offset):weekStart),
         range:range.map(r=>r[0]===r[1]?r[0]:r[0]+' to '+r[1]),
         dayStart:st.dayStart,dayEnd:st.dayEnd,
         travelMinutes:st.travel,maxStudyMinutes:st.maxPerDay,weekly,
@@ -6484,11 +6894,13 @@ input::placeholder,textarea::placeholder{color:#92939d}
   connect();
   let lastDay=todayKey();
   function checkDay(){
+    catchUp();
     if(lastDay===todayKey()||document.querySelector('.overlay:not([hidden]), dialog[open]'))return;
     lastDay=todayKey();
-    if(volet==='etudes'&&['today','dash','week'].includes(view))render();
+    if(volet==='etudes'&&['dash','week'].includes(view))render();
+    catchUp();
   }
-  setInterval(()=>{if(volet==='etudes'&&view==='dash'&&!editing())renderNow()},30000);
+  setInterval(()=>{if(volet==='etudes'&&view==='dash'&&!editing())renderHome()},30000);
   window.addEventListener('hashchange',()=>openLink(location.hash));
   openLink(location.hash);
   window.addEventListener('focus',checkDay);

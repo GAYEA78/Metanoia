@@ -8,6 +8,7 @@ Planning, révisions et examens pour un étudiant : emploi du temps, chapitres, 
 | --- | --- |
 | `index.html` | L'application |
 | `core.js` | Logique pure : fusion entre appareils, planning à rebours, agenda universitaire |
+| `images.js` | Les 150 images : phrases et dessins, générés par l'appli |
 | `worker.mjs`, `lib/` | API : identité, données (D1), Groq, agendas ICS, notifications |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Installation, hors connexion, notifications |
 | `build.mjs` | Copie l'application dans `public/` (lancé par Wrangler) |
@@ -31,7 +32,7 @@ Ajouter `GROQ_API_KEY=…` à `.dev.vars` pour essayer l'IA en local.
 
 Un push sur `main` déploie automatiquement (Workers Builds). À la main : `npx wrangler deploy`. Les tables D1 se créent au premier appel.
 
-- `GROQ_API_KEY` : secret (`npx wrangler secret put GROQ_API_KEY`). `ASK_MODEL` remplace `openai/gpt-oss-120b` si besoin.
+- `GROQ_API_KEY` : secret (`npx wrangler secret put GROQ_API_KEY`). `ASK_MODEL` remplace `openai/gpt-oss-120b` et `VISION_MODEL` remplace `qwen/qwen3.8-27b` (photos d'emploi du temps) si besoin.
 - `ACCESS_TEAM` et `ACCESS_AUD` (`wrangler.jsonc`) désignent l'application Cloudflare Access qui protège le Worker. Si elle est recréée, mettre à jour `ACCESS_AUD`, sinon l'API répond 401 et l'appli reste en local.
 
 ## Donner l'accès à quelqu'un
@@ -42,6 +43,6 @@ Dans Cloudflare Zero Trust : ajouter la méthode de connexion **One-time PIN**, 
 
 - Chaque appareil garde une copie locale. En cas de modifications simultanées, les deux versions sont fusionnées élément par élément.
 - Le serveur garde une version par jour pendant 30 jours (Réglages, Synchronisation et sauvegarde). L'export JSON contient tout sauf les images et le texte des chapitres.
-- Groq reçoit : la question, les derniers échanges, les semaines utiles du planning (salles et enseignants inclus), les matières et l'avancement ; pour les imports, le texte de l'emploi du temps ou le plan du cours ; pour les questions, le texte du chapitre. Jamais les séances de musculation enregistrées ni les notes d'événements.
+- Groq reçoit : la question, les derniers échanges, les semaines utiles du planning (salles et enseignants inclus), les matières et l'avancement ; pour les imports, le texte de l'emploi du temps ou le plan du cours ; les photos d'emploi du temps ; pour les questions, les explications et l'écrit, le texte du chapitre et le plan rédigé. Jamais les séances de musculation enregistrées ni les notes d'événements.
 - Désactiver l'IA dans Réglages arrête ces envois.
 - Limite : 10 demandes d'IA par minute et par personne.

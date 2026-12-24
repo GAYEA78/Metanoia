@@ -1,10 +1,12 @@
-// Copie l'application dans public/ : core.js est intégré à la page, le service worker reçoit l'empreinte de la version.
+// Copie l'application dans public/ : core.js et images.js sont intégrés à la page, le service worker reçoit l'empreinte de la version.
 import fs from 'node:fs';
 import {createHash} from 'node:crypto';
-const core = fs.readFileSync('core.js', 'utf8'), tag = '<script src="core.js"></script>';
 let html = fs.readFileSync('index.html', 'utf8');
-if (!html.includes(tag)) throw new Error('core.js introuvable dans index.html');
-html = html.replace(tag, () => '<script>\n' + core + '</script>');
+for (const file of ['core.js', 'images.js']) {
+  const tag = '<script src="' + file + '"></script>';
+  if (!html.includes(tag)) throw new Error(file + ' introuvable dans index.html');
+  html = html.replace(tag, () => '<script>\n' + fs.readFileSync(file, 'utf8') + '</script>');
+}
 html = html.replace('href="icons/apple-touch-icon.png"', () => 'href="data:image/png;base64,' + fs.readFileSync('icons/apple-touch-icon.png', 'base64') + '"');
 const sw = fs.readFileSync('sw.js', 'utf8');
 const hash = createHash('sha256').update(html).update(sw).digest('hex').slice(0, 12);
