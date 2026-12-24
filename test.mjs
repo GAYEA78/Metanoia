@@ -1,51 +1,280 @@
+// Tests hors ligne : node test.mjs (Node 22.5 ou plus récent)
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import {createRequire} from 'node:module';
+import {DatabaseSync} from 'node:sqlite';
 import worker from './worker.mjs';
-const html=fs.readFileSync('index.html','utf8');
-assert.equal(html.match(/data-advisor[^>]*>Goldjon GPT<\/button>/g)?.length,2);
-assert(html.includes('id="advisor-title">Goldjon GPT</strong>'));
-const script=html.split('<script>')[1].split('</script>')[0];
-new Function(script);
-const nodes={}, log=[], requests=[];
-const document={querySelectorAll:()=>[],querySelector:key=>nodes[key]??={...document,append:p=>log.push(p)},createElement:()=>({})};
-const fragment=name=>script.split('  function '+name+'(')[1].split(/\n  (?![ }])/)[0];
-const functions=['formation','eventsOn','el','muscuSlots','mstate','dayEnd'].map(n=>'function '+n+'('+fragment(n)).join('\n');
-const init=script.slice(script.indexOf('  var DAYS'),script.indexOf('  // ---------- storage'));
-const setup=script.slice(script.indexOf('  (function setupAdvisor'),script.lastIndexOf('  connect();'));
-const fetchMock=async(_,opts)=>{requests.push(JSON.parse(opts.body));return Response.json({answer:'<b>literal</b>'})};
-const state=new Function('document','window','location','fetch',init+functions+'\n'+setup+'return state;')(document,{matchMedia:()=>({})},{protocol:'https:'},fetchMock);
-state.events=[{date:'2030-01-07',kind:'examen',title:'Droit',start:'09:00',end:'10:00',room:'B',notes:'SECRET'}];
-state.settings.reserved=[{day:0,start:'10:00',end:'11:00',label:'Sport'}];
-state.muscu.program=[{days:[0],start:'15:00',dur:60,name:'Gym'}];
-const ask=async q=>{nodes.input.value=q;await nodes.form.onsubmit({preventDefault(){}});return log.at(-1).textContent};
-assert.equal(await ask('Where is my exam?'),'<b>literal</b>');
-await ask('And when?');
-assert.equal(requests[1].recent.length,1);
-assert.equal(requests[0].calendar.weekly.Lundi[0].title,'Sport');
-assert(!JSON.stringify(requests).includes('SECRET'));
-state.settings.useAI=false;
-assert.match(await ask('Free on 2030-01-07?'),/08:00–09:00, 11:00–15:00, 16:00–21:00/);
-assert.match(await ask('Mes prochains examens ?'),/Droit · B/);
-assert.equal(requests.length,2);
-const body=JSON.stringify(requests[0]);
-const req=(origin='https://test.local')=>new Request('https://test.local/api/ask',{method:'POST',headers:{origin,'content-type':'application/json','content-length':Buffer.byteLength(body)},body});
-const env={GROQ_API_KEY:'mock',ASK_LIMIT:{limit:async()=>({success:true})}};
-assert.equal((await worker.fetch(req(),{})).status,503);
-assert.equal((await worker.fetch(req('https://other.local'),env)).status,403);
-let modelRequest;
-globalThis.fetch=async(url,opts)=>{
-  modelRequest=JSON.parse(opts.body);
-  return Response.json({choices:[{message:{content:'Droit · B'}}]});
-};
-assert.equal((await (await worker.fetch(req(),env)).json()).answer,'Droit · B');
-assert.match(modelRequest.messages.find(m=>m.role==='system').content,/You are Goldjon GPT/);
-env.ASK_LIMIT.limit=async()=>({success:false});
-assert.equal((await worker.fetch(req(),env)).status,429);
-console.log('Planner and worker tests passed');
+import {parseIcs, feedUrl} from './lib/ics.mjs';
+import {encrypt, un64, b64, deliver} from './lib/push.mjs';
+import {resetKeys} from './lib/access.mjs';
+import {writeState, open} from './lib/store.mjs';
+const Core = createRequire(import.meta.url)('./core.js');
+const test = async (name, fn) => { await fn(); console.log('ok  ' + name); };
 
-const plateCode=script.slice(script.indexOf('  function plateEvent'),script.indexOf('  function renderPlate'));
-const classify=new Function('hm',plateCode+'return plateEvent;')(t=>+t.slice(0,2)*60+ +t.slice(3));
-assert.equal(classify({kind:'td',start:'09:15',end:'11:00'}).minutes,105);
-assert.equal(classify({kind:'examen',allDay:true}).minutes,0);
-assert.deepEqual(['cours','revision','expose','activite','autre'].map((kind,i)=>classify({kind,muscu:i===3}).group),[0,1,2,3,4]);
-console.log('Dashboard checks passed');
+// ---------- page ----------
+const html = fs.readFileSync('index.html', 'utf8'), script = html.split('<script>')[1].split('</script>')[0];
+await test('page : script valide, libellés Goldjon, core.js intégrable', () => {
+  new Function(script);
+  assert.equal(html.match(/data-advisor[^>]*>Goldjon GPT<\/button>/g)?.length, 2);
+  assert(html.includes('id="advisor-title">Goldjon GPT</strong>'));
+  assert.equal(html.split('<script src="core.js"></script>').length, 2);
+  const ids = [...html.split('<script')[0].matchAll(/\sid="([^"]+)"/g)].map(m => m[1]);
+  assert.equal(new Set(ids).size, ids.length, 'identifiants en double');
+  for (const [, id] of script.matchAll(/byId\('([\w-]+)'\)/g)) assert(ids.includes(id) || ['quit-demo'].includes(id), 'élément absent : ' + id);
+});
+await test('tableau de bord : catégories et durées', () => {
+  const code = script.slice(script.indexOf('  function plateEvent'), script.indexOf('  function renderPlate'));
+  const classify = new Function('hm', code + 'return plateEvent;')(t => +t.slice(0, 2) * 60 + +t.slice(3));
+  assert.equal(classify({kind:'td', start:'09:15', end:'11:00'}).minutes, 105);
+  assert.equal(classify({kind:'examen', allDay:true}).minutes, 0);
+  assert.deepEqual(['cours', 'revision', 'expose', 'activite', 'autre'].map((kind, i) => classify({kind, muscu:i === 3}).group), [0, 1, 2, 3, 4]);
+});
+
+// ---------- fusion ----------
+await test('fusion : deux appareils modifient des éléments différents', () => {
+  const base = {events:[{id:'a', t:1}, {id:'b', t:1}, {id:'c', t:1}], settings:{x:1, y:1}};
+  const mine = {events:[{id:'a', t:2}, {id:'b', t:1}, {id:'c', t:1}, {id:'d', t:1}], settings:{x:2, y:1}};
+  const theirs = {events:[{id:'a', t:1}, {id:'c', t:1}, {id:'e', t:1}], settings:{x:1, y:3}};
+  const out = Core.merge3(base, mine, theirs);
+  assert.deepEqual(out.events.map(e => e.id + e.t), ['a2', 'c1', 'd1', 'e1']);
+  assert.deepEqual(out.settings, {x:2, y:3});
+});
+await test('fusion : supprimé ici, modifié là-bas : on garde', () => {
+  assert.deepEqual(Core.merge3([{id:'a', t:1}], [], [{id:'a', t:2}]), [{id:'a', t:2}]);
+  assert.deepEqual(Core.merge3([{id:'a', t:1}], [], [{id:'a', t:1}]), []);
+});
+await test('fusion : un nouvel appareil vide ne remplace rien', () => {
+  const blank = {events:[], settings:{max:180}}, data = {events:[{id:'a'}], settings:{max:120}};
+  assert.deepEqual(Core.merge3(blank, blank, data), data);
+});
+
+// ---------- planning ----------
+const slots = (perDay) => { const used = {}; return (j, day, min) => { const u = used[day] || 0; if (u + j.len > perDay) return null; used[day] = u + j.len; return {end:Math.max(600 + u, min) + j.len}; }; };
+await test('planning : chaque étape suit la précédente et respecte sa limite', () => {
+  const jobs = [];
+  for (let c = 0; c < 10; c++) {
+    let prev = null;
+    [['lire', 45, 8], ['resumer', 60, 8], ['exercer', 60, 3], ['reviser', 30, 1]].forEach(([task, len, cap], i) => {
+      const j = {id:c + task, c, task, len, after:prev, gap:prev ? 1 : 0, due:Core.addKey('2027-01-25', -cap), until:'2027-01-24', order:i, seq:jobs.length};
+      jobs.push(j); prev = j;
+    });
+  }
+  for (const n of [1, 2]) jobs.push({id:'annale' + n, len:120, from:'2027-01-18', due:'2027-01-22', until:'2027-01-24', order:-1, seq:99});
+  for (const d of ['2027-01-23', '2027-01-24']) jobs.push({id:'aff' + d, len:60, exact:d, due:d, order:-1, seq:99});
+  const out = Core.schedule({jobs, today:'2027-01-11', horizon:'2027-01-24', place:slots(180)});
+  assert.equal(out.missing.length, 0);
+  for (const j of jobs) {
+    if (j.after) assert(j.after.placed.date < j.placed.date, j.id);
+    if (j.exact) assert.equal(j.placed.date, j.exact);
+    assert(j.placed.date <= '2027-01-24');
+  }
+  assert(jobs.filter(j => j.task === 'resumer').every(j => j.placed.date <= '2027-01-18'), 'fiches prêtes une semaine avant');
+});
+await test('planning : ce qui ne tient pas est signalé', () => {
+  const jobs = [1, 2, 3].map(i => ({id:i, len:60, due:'2027-01-12', until:'2027-01-12', seq:i}));
+  assert.equal(Core.schedule({jobs, today:'2027-01-12', horizon:'2027-01-12', place:slots(120)}).missing.length, 1);
+});
+await test('faisabilité : les examens précédents comptent', () => {
+  const out = Core.outlook([{id:'a', date:'2027-01-13', need:200}, {id:'b', date:'2027-01-15', need:300}], '2027-01-11', () => 120);
+  assert.equal(out.a.level, 'ok'); assert.equal(out.b.free, 480); assert.equal(out.b.level, 'short'); assert.equal(out.b.spare, -20);
+});
+
+// ---------- agenda ----------
+const ics = body => 'BEGIN:VCALENDAR\r\n' + body.trim().split('\n').join('\r\n') + '\r\nEND:VCALENDAR\r\n';
+const range = {tz:'Europe/Paris', from:'2027-01-01', to:'2027-07-31'};
+await test('ICS : fuseaux, lignes repliées, salle et enseignant', () => {
+  const out = parseIcs(ics(`BEGIN:VEVENT
+UID:1
+DTSTART:20270112T080000Z
+DTEND:20270112T100000Z
+SUMMARY:Droit public\\, CM
+LOCATION:Amphi
+  B
+DESCRIPTION:\\n\\nL2 SPO\\nDURAND Marie\\n(Exporté le:01/01)
+END:VEVENT
+BEGIN:VEVENT
+UID:2
+DTSTART:20270706T080000Z
+DTEND:20270706T090000Z
+SUMMARY:Été
+END:VEVENT
+BEGIN:VEVENT
+UID:3
+DTSTART;TZID=America/New_York:20270112T090000
+DURATION:PT1H30M
+SUMMARY:Visio
+END:VEVENT`), range);
+  assert.deepEqual(out[0], {uid:'1', date:'2027-01-12', start:'09:00', end:'11:00', allDay:false, title:'Droit public, CM', room:'Amphi B', teacher:'DURAND Marie'});
+  assert.equal(out[1].start, '10:00');
+  assert.equal(out[2].start + out[2].end, '15:0016:30');
+});
+await test('ICS : répétitions, exceptions, séance déplacée, journées entières', () => {
+  const out = parseIcs(ics(`BEGIN:VEVENT
+UID:r
+DTSTART;TZID=Europe/Paris:20270322T090000
+DTEND;TZID=Europe/Paris:20270322T100000
+RRULE:FREQ=WEEKLY;COUNT=4
+EXDATE;TZID=Europe/Paris:20270405T090000
+SUMMARY:TD
+END:VEVENT
+BEGIN:VEVENT
+UID:r
+RECURRENCE-ID;TZID=Europe/Paris:20270412T090000
+DTSTART;TZID=Europe/Paris:20270413T140000
+DTEND;TZID=Europe/Paris:20270413T150000
+SUMMARY:TD
+END:VEVENT
+BEGIN:VEVENT
+UID:v
+DTSTART;VALUE=DATE:20270215
+DTEND;VALUE=DATE:20270218
+SUMMARY:Vacances
+END:VEVENT
+BEGIN:VEVENT
+UID:x
+STATUS:CANCELLED
+DTSTART:20270112T080000Z
+SUMMARY:Annulé
+END:VEVENT`), range);
+  assert.deepEqual(out.filter(e => e.title === 'TD').map(e => e.date + ' ' + e.start), ['2027-03-22 09:00', '2027-03-29 09:00', '2027-04-13 14:00']);
+  assert.deepEqual(out.filter(e => e.allDay).map(e => e.date), ['2027-02-15', '2027-02-16', '2027-02-17']);
+  assert(!out.some(e => e.title === 'Annulé'));
+  assert.equal(new Set(out.map(e => e.uid)).size, out.length);
+});
+await test('ICS : seuls les liens publics https sont acceptés', () => {
+  assert.equal(feedUrl('webcal://ade.univ.fr/x.ics'), 'https://ade.univ.fr/x.ics');
+  for (const bad of ['http://a.fr/x', 'https://127.0.0.1/', 'https://localhost/', 'https://[::1]/', 'https://u:p@a.fr/', 'https://x.internal/', 'nope']) assert.equal(feedUrl(bad), null, bad);
+});
+await test('agenda : mise à jour, modification manuelle, suppression, doublon PDF', () => {
+  const it = (uid, o = {}) => ({uid, date:'2027-01-12', start:'09:00', end:'11:00', allDay:false, title:'Droit ' + uid, room:'A', teacher:'', ...o});
+  const run = (events, items, hidden = []) => Core.mergeFeed({events, items, cal:{id:'k', hidden}, today:'2027-01-11', id:x => 'n' + x.uid, kind:() => 'cours', formation:() => 'spo'});
+  const first = run([{id:'pdf', title:'droit 1', date:'2027-01-12', start:'09:00', end:'11:00', kind:'cours'}], [it('1'), it('2')]);
+  assert.deepEqual(first.events.map(e => e.id), ['pdf', 'n2']);
+  assert.equal(first.events[0].room, 'A');
+  const edited = first.events.map(e => e.id === 'n2' ? {...e, room:'Perso'} : e);
+  const same = run(edited, [it('1'), it('2')]);
+  assert.equal(same.events[1].room, 'Perso'); assert.equal(same.changed.length, 0);
+  const moved = run(edited, [it('1', {room:'B204'})]);
+  assert.equal(moved.changed[0].to.room, 'B204'); assert.deepEqual(moved.removed.map(e => e.id), ['n2']);
+  assert.equal(run(edited, []).empty, true);
+  assert.equal(run([], [it('9')], ['9']).added.length, 0);
+});
+
+// ---------- serveur ----------
+function d1() {
+  const db = new DatabaseSync(':memory:');
+  const stmt = (sql, args = []) => ({
+    bind:(...a) => stmt(sql, a.map(x => x instanceof ArrayBuffer ? new Uint8Array(x) : x)),
+    first:async () => db.prepare(sql).get(...args) ?? null,
+    all:async () => ({results:db.prepare(sql).all(...args)}),
+    run:async () => ({meta:{changes:Number(db.prepare(sql).run(...args).changes)}})
+  });
+  return {prepare:stmt, batch:async list => { const out = []; for (const s of list) out.push(await s.run()); return out; }};
+}
+const pair = await crypto.subtle.generateKey({name:'RSASSA-PKCS1-v1_5', modulusLength:2048, publicExponent:new Uint8Array([1, 0, 1]), hash:'SHA-256'}, true, ['sign', 'verify']);
+const jwk = {...await crypto.subtle.exportKey('jwk', pair.publicKey), kid:'k1'};
+const part = o => b64(new TextEncoder().encode(JSON.stringify(o)));
+async function token(claims = {}, head = {}) {
+  const t = part({alg:'RS256', kid:'k1', ...head}) + '.' + part({aud:['aud'], iss:'https://team.test', email:'Etu@Univ.fr', exp:Date.now() / 1000 + 600, ...claims});
+  return t + '.' + b64(await crypto.subtle.sign('RSASSA-PKCS1-v1_5', pair.privateKey, new TextEncoder().encode(t)));
+}
+let model = null, groq = null, pushed = [];
+globalThis.fetch = async (url, opts) => {
+  url = String(url);
+  if (url.endsWith('/cdn-cgi/access/certs')) return Response.json({keys:[jwk]});
+  if (url.includes('api.groq.com')) { groq = JSON.parse(opts.body); return model instanceof Response ? model.clone() : Response.json({choices:[{message:{content:JSON.stringify(model)}}]}); }
+  if (url.includes('push.apple.com')) { pushed.push(opts); return new Response(null, {status:url.endsWith('gone') ? 410 : 201}); }
+  if (url.startsWith('https://ade.test/redirect')) return new Response(null, {status:302, headers:{location:'https://127.0.0.1/'}});
+  if (url.startsWith('https://ade.test/')) return new Response(ics('BEGIN:VEVENT\nUID:1\nDTSTART:' + new Date(Date.now() + 864e5).toISOString().replace(/[-:]|\.\d+/g, '') + '\nSUMMARY:CM\nEND:VEVENT'));
+  throw new Error('réseau inattendu ' + url);
+};
+const env = {DB:d1(), ACCESS_TEAM:'team.test', ACCESS_AUD:'aud', GROQ_API_KEY:'mock', ASK_LIMIT:{limit:async () => ({success:true})}, ASSETS:{fetch:async () => new Response('page')}};
+const good = await token(), other = await token({email:'autre@univ.fr'});
+const call = (path, {method = 'GET', body, jwt = good, headers = {}, e = env} = {}) => {
+  const raw = body === undefined ? undefined : typeof body === 'string' || body instanceof Uint8Array ? body : JSON.stringify(body);
+  return worker.fetch(new Request('https://app.test/api/' + path, {method, body:raw, headers:{origin:'https://app.test', ...(raw === undefined ? {} : {'content-type':'application/json', 'content-length':String(Buffer.byteLength(raw))}), ...(jwt ? {'cf-access-jwt-assertion':jwt} : {}), ...headers}}), e);
+};
+await test('identité : un jeton absent, expiré, d’une autre appli ou falsifié est refusé', async () => {
+  for (const jwt of [null, await token({exp:1}), await token({aud:['x']}), await token({iss:'https://evil'}), good.slice(0, -6) + 'AAAAAA', await token({}, {alg:'none'}), 'x.y.z']) {
+    resetKeys(); assert.equal((await call('state', {jwt})).status, 401);
+  }
+  assert.equal((await call('state', {e:{...env, DEV_USER:'x@y'}, jwt:null})).status, 401, 'DEV_USER ne sert qu’en local');
+  assert.equal((await call('state', {method:'PUT', body:{a:1}, headers:{origin:'https://evil.test'}})).status, 403);
+});
+await test('synchronisation : versions, conflit, cloisonnement, historique', async () => {
+  let r = await call('state'); assert.equal(await r.text(), 'null'); assert.equal(decodeURIComponent(r.headers.get('x-user')), 'etu@univ.fr');
+  assert.equal((await (await call('state', {method:'PUT', body:{a:1}, headers:{'x-base-version':'0'}})).json()).version, 1);
+  assert.equal((await call('state?v=1')).status, 204);
+  assert.equal((await (await call('state', {method:'PUT', body:{a:2}, headers:{'x-base-version':'1'}})).json()).version, 2);
+  r = await call('state', {method:'PUT', body:{a:9}, headers:{'x-base-version':'1'}});
+  assert.equal(r.status, 409); assert.equal(r.headers.get('x-version'), '2'); assert.deepEqual(await r.json(), {a:2});
+  assert.equal((await call('state', {method:'PUT', body:{a:9}, headers:{'x-base-version':'0'}})).status, 409);
+  assert.equal(await (await call('state', {jwt:other})).text(), 'null');
+  const {days} = await (await call('history')).json(); assert.equal(days.length, 1);
+  assert.deepEqual(await (await call('history/' + days[0])).json(), {a:1});
+  assert.equal((await call('history/' + days[0], {jwt:other})).status, 404);
+  assert.equal((await call('state', {method:'PUT', body:'"x"', headers:{'x-base-version':'2'}})).status, 400);
+});
+await test('historique : une version par jour, 30 jours', async () => {
+  const db = d1(); await open(db);
+  let v = await writeState(db, 'u', 0, '{"n":0}', new Date('2027-01-01'));
+  for (let i = 1; i <= 40; i++) v = await writeState(db, 'u', v, '{"n":' + i + '}', new Date(Date.UTC(2027, 0, 1 + i)));
+  const {results} = await db.prepare('SELECT day FROM history WHERE user = ? ORDER BY day').bind('u').all();
+  assert.equal(results.length, 31);
+});
+await test('images : privées, types vérifiés', async () => {
+  const put = type => call('images', {method:'POST', body:new Uint8Array([1, 2, 3]), headers:{'content-type':type}});
+  assert.equal((await put('image/svg+xml')).status, 415);
+  const {id} = await (await put('image/png')).json();
+  const r = await call('images/' + id); assert.equal(r.headers.get('content-type'), 'image/png'); assert.deepEqual([...new Uint8Array(await r.arrayBuffer())], [1, 2, 3]);
+  assert.equal((await call('images/' + id, {jwt:other})).status, 404);
+  await call('images/' + id, {method:'DELETE'}); assert.equal((await call('images/' + id)).status, 404);
+});
+await test('Goldjon : propose des actions valides, jamais les autres', async () => {
+  model = {answer:'Je te propose jeudi.', actions:[{type:'move', id:'e1', date:'2027-01-14', start:'14:00', end:'15:00'}, {type:'move', id:'e1', date:'2027-01-14', start:'15:00', end:'14:00'}, {type:'add', title:'x', kind:'pirate', date:'2027-01-14', start:'10:00', end:'11:00'}, {type:'drop_table'}, {type:'delete'}]};
+  const out = await (await call('ask', {method:'POST', body:{question:'Déplace', calendar:{events:[]}}})).json();
+  assert.deepEqual(out.actions.map(a => a.type + (a.kind || '')), ['move', 'addautre']);
+  assert.match(groq.messages[0].content, /You are Goldjon GPT/); assert.equal(groq.response_format.type, 'json_object');
+  assert.equal((await call('ask', {method:'POST', body:{question:'x'.repeat(801), calendar:{events:[]}}})).status, 400);
+  assert.equal((await call('ask', {method:'POST', body:{question:'x', calendar:{events:[]}}, jwt:null})).status, 401);
+  model = new Response('{}', {status:429}); assert.equal((await call('ask', {method:'POST', body:{question:'x', calendar:{events:[]}}})).status, 429);
+  assert.equal((await call('ask', {method:'POST', body:{question:'x', calendar:{events:[]}}, e:{...env, ASK_LIMIT:{limit:async () => ({success:false})}}})).status, 429);
+  assert.equal((await call('ai/constructor', {method:'POST', body:{}})).status, 404);
+});
+await test('questions : créées depuis le texte du chapitre, propositions bancales écartées', async () => {
+  assert.equal((await call('ai/cards', {method:'POST', body:{chapter:'c1'}})).status, 404);
+  const text = 'La Constitution de 1958. '.repeat(900);
+  assert.equal((await call('text/c1', {method:'PUT', body:text, headers:{'content-type':'text/plain'}})).status, 200);
+  model = {cards:[{q:'Quand ?', choices:['1958', '1946', '1875', '1962'], why:'Cours.'}, {q:'Trois choix', choices:['a', 'b', 'c']}, {q:'Doublon', choices:['a', 'A', 'b', 'c']}]};
+  const out = await (await call('ai/cards', {method:'POST', body:{chapter:'c1', part:1}})).json();
+  assert.deepEqual(out.cards, [{q:'Quand ?', c:['1958', '1946', '1875', '1962'], w:'Cours.'}]);
+  assert.equal(JSON.parse(groq.messages[1].content).texte, text.trim().length && text.slice(11000, 22000));
+  assert.equal((await call('ai/cards', {method:'POST', body:{chapter:'c1'}, jwt:other})).status, 404);
+});
+await test('agenda distant : lecture et redirection interdite', async () => {
+  assert.equal((await (await call('ics', {method:'POST', body:{url:'https://ade.test/a', tz:'Europe/Paris'}})).json()).items.length, 1);
+  const r = await call('ics', {method:'POST', body:{url:'https://ade.test/redirect'}}); assert.equal(r.status, 422); assert.equal((await r.json()).error, 'url');
+});
+await test('chiffrement des notifications : exemple officiel de la RFC 8291', async () => {
+  const pub = 'BP4z9KsN6nGRTbVYI_c7VJSPQTBtkgcy27mlmlMoZIIgDll6e3vCYLocInmYWAmS6TlzAC8wEqKK6PBru3jl7A8', d = 'yfWPiYE-n46HLnH0KqZOF1fJJU3MYrct3AELtAQ-oRw';
+  const raw = un64(pub), key = {kty:'EC', crv:'P-256', x:b64(raw.slice(1, 33)), y:b64(raw.slice(33))};
+  const pair = {publicKey:await crypto.subtle.importKey('jwk', key, {name:'ECDH', namedCurve:'P-256'}, true, []), privateKey:await crypto.subtle.importKey('jwk', {...key, d}, {name:'ECDH', namedCurve:'P-256'}, true, ['deriveBits'])};
+  const out = await encrypt('When I grow up, I want to be a watermelon', 'BCVxsr7N_eNgVRqvHtD0zTZsEc6-VV-JvLexhqUzORcxaOzi6-AYWXvTBHm4bjyPjs7Vd8pZGH6SRpkNtoIAiw4', 'BTBZMqHH6r4Tts7J_aSIgg', {pair, salt:un64('DGv6ra1nlYgDCS1FRnbzlw')});
+  assert.equal(b64(out), 'DGv6ra1nlYgDCS1FRnbzlwAAEABBBP4z9KsN6nGRTbVYI_c7VJSPQTBtkgcy27mlmlMoZIIgDll6e3vCYLocInmYWAmS6TlzAC8wEqKK6PBru3jl7A_yl95bQpu6cVPTpK4Mqgkf1CXztLVBSt2Ks3oZwbuwXPXLWyouBWLVWGNWQexSgSxsj_Qulcy4a-fN');
+});
+await test('rappels : envoyés une fois, périmés ignorés, abonnement mort retiré', async () => {
+  const now = Date.now(), keys = {p256dh:'BCVxsr7N_eNgVRqvHtD0zTZsEc6-VV-JvLexhqUzORcxaOzi6-AYWXvTBHm4bjyPjs7Vd8pZGH6SRpkNtoIAiw4', auth:'BTBZMqHH6r4Tts7J_aSIgg'};
+  assert.equal((await call('push/subscribe', {method:'POST', body:{endpoint:'https://evil.test/x', keys}})).status, 400);
+  for (const x of ['ok', 'gone']) assert.equal((await call('push/subscribe', {method:'POST', body:{endpoint:'https://web.push.apple.com/' + x, keys}})).status, 200);
+  await call('reminders', {method:'PUT', body:{list:[{at:now - 6e4, until:now + 6e5, title:'Lire', url:'/#session=s-1'}, {at:now - 9e6, until:now - 6e6, title:'Vieux'}, {at:now + 9e6, until:now + 9.1e6, title:'Plus tard', url:'https://evil.test'}]}});
+  await deliver(env.DB, env, now); assert.equal(pushed.length, 2);
+  assert.match(pushed[0].headers.Authorization, /^vapid t=[\w-]+\.[\w-]+\.[\w-]+, k=B/);
+  await deliver(env.DB, env, now); assert.equal(pushed.length, 2);
+  await deliver(env.DB, env, now + 9.05e6); assert.equal(pushed.length, 3);
+});
+await test('sans base ni clé : l’appli le dit au lieu de casser', async () => {
+  assert.equal((await call('state', {e:{...env, DB:undefined}})).status, 503);
+  assert.equal((await call('ask', {method:'POST', body:{}, e:{...env, GROQ_API_KEY:''}})).status, 503);
+  assert.equal(await (await worker.fetch(new Request('https://app.test/'), env)).text(), 'page');
+});
+console.log('\nTous les tests passent.');

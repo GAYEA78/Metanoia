@@ -3,6 +3,11 @@
 <meta name="theme-color" content="#101115">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2315161a'/%3E%3Cpath fill='white' d='M3 26 16 4l13 22h-6L16 14 9 26z'/%3E%3Ccircle cx='16' cy='23' r='3' fill='%23ff7065'/%3E%3C/svg%3E">
 <meta name="claude:viewport-fit-sides" content="cover">
+<link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=JetBrains+Mono:wght@500;700&display=swap">
 <style>
@@ -530,10 +535,10 @@ button.course-name:hover { color: var(--accent); }
 .card h2 { margin: 0; font-family: var(--font-display); font-size: 18px; }
 .card p { margin: 0; color: var(--fg-2); font-size: 14px; }
 .formation-row { display: flex; gap: 10px; align-items: center; }
-.formation-row input[type="text"] { flex: 1 1 auto; min-width: 0; }
+.formation-row input[type="text"], .formation-row input[type="url"], .formation-row input[type="number"] { flex: 1 1 auto; min-width: 0; }
 
 label.field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--muted); min-width: 0; }
-input[type="text"], input[type="date"], input[type="time"], select { background: var(--bg); border: 1px solid var(--line); padding: 10px 12px; min-height: 44px; color: var(--fg); border-radius: 0; width: 100%; }
+input[type="text"], input[type="date"], input[type="time"], select, input[type="url"], input[type="number"] { background: var(--bg); border: 1px solid var(--line); padding: 10px 12px; min-height: 44px; color: var(--fg); border-radius: 0; width: 100%; }
 input:focus, select:focus { border-color: var(--accent); outline: none; }
 .check { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--fg-2); min-height: 44px; }
 .check input { width: 18px; height: 18px; accent-color: var(--accent); }
@@ -822,7 +827,7 @@ div.shortcut{cursor:default}
 .muscu .m-section-h h2{font-size:19px}
 .m-livebtn{margin-bottom:14px}
 .muscu .m-routines:empty{display:none}
-:is(input[type=text],input[type=date],input[type=time],input[type=number],select,textarea,.inline-edit){border-radius:8px;border-color:var(--border);background-color:#131418;min-width:0;max-width:100%}
+:is(input[type=text],input[type=url],input[type=date],input[type=time],input[type=number],select,textarea,.inline-edit){border-radius:8px;border-color:var(--border);background-color:#131418;min-width:0;max-width:100%}
 input:is([type=text],[type=date],[type=time]),select,textarea{font:450 15px var(--font-body);padding:10px 12px}
 :is(input,textarea,select):focus-visible,.drop:focus-within{outline:2px solid var(--ink-coral);outline-offset:1px}
 label.field,.when-head{font-size:13px;font-weight:500;color:#cdcdd5}
@@ -1016,8 +1021,59 @@ input::placeholder,textarea::placeholder{color:#92939d}
   .pl-day,.pl-key,.btn,.shortcut,button[data-go],.pl-item summary{transition:background-color .14s,color .14s,box-shadow .14s}
 }
 
-</style>
-</head><body>
+/* Maintenant, minuteur, questions, propositions */
+.now{background:linear-gradient(135deg,#2a1f24,var(--surface) 62%);border:1px solid #4a3034;border-radius:var(--r);padding:20px 23px;margin-bottom:var(--gap);display:grid;gap:14px}
+.now-top{display:flex;gap:16px;align-items:center;justify-content:space-between}
+.now-copy{min-width:0;display:grid;gap:3px}
+.now-when{color:var(--ink-coral);font-size:13px;font-weight:600}
+.now h2{margin:0;font-size:21px;line-height:1.25;letter-spacing:-.02em;overflow-wrap:anywhere}
+.now-sub{color:var(--muted);font-size:14px}
+.now-top .btn{flex:none}
+.now-next{border-top:1px solid var(--line);padding-top:10px;display:grid}
+.now-next button{display:flex;gap:12px;align-items:center;background:none;border:0;color:var(--fg-2);text-align:left;padding:8px 0;min-height:40px;font-size:14px;cursor:pointer}
+.now-next time{color:var(--muted);flex:0 0 44px;font-variant-numeric:tabular-nums}
+.now-next span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sheet{color:var(--fg);background:#1b1c21;border:1px solid var(--border);border-radius:18px;width:min(560px,94vw);max-height:90dvh;padding:24px;overflow:auto}
+.sheet header{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.sheet h2{margin:0;font-size:20px;letter-spacing:-.02em;overflow-wrap:anywhere}
+.sheet .actions{margin-top:20px}
+#focus{text-align:center}
+#focus header{text-align:left}
+#focus-time{font-size:clamp(64px,20vw,104px);font-weight:650;letter-spacing:-.05em;line-height:1;font-variant-numeric:tabular-nums;margin:26px 0 18px}
+#focus[data-over="true"] #focus-time{color:var(--accent)}
+#focus progress{width:100%;height:6px;accent-color:var(--accent)}
+#focus .actions{justify-content:center}
+#focus-todo{color:var(--fg-2);margin:20px 0 0;line-height:1.55}
+.quiz-q{font-size:18px;line-height:1.45;margin:0 0 16px;font-weight:560}
+.quiz-c{display:grid;gap:9px}
+.quiz-c button{text-align:left;justify-content:flex-start;line-height:1.4;padding:13px 15px;white-space:normal}
+.quiz-c button[data-r="ok"]{border-color:#66c6ab;background:#1d332d}
+.quiz-c button[data-r="ko"]{border-color:var(--accent);background:#3a2023}
+.quiz-c button:disabled{opacity:1;color:var(--fg)}
+.quiz-why{margin:14px 0 0;padding:13px 15px;background:var(--surface-2);border-radius:10px;color:var(--fg-2);line-height:1.5}
+.quiz-score{font-size:54px;font-weight:650;letter-spacing:-.04em;line-height:1}
+.quiz-miss{display:grid;gap:12px;margin:18px 0 0;padding:0;list-style:none}
+.quiz-miss li{border-top:1px solid var(--line);padding-top:12px;line-height:1.45}
+.quiz-miss small{display:block;color:var(--muted);margin-top:4px;font-size:13px}
+.quiz-face{min-height:120px;display:grid;align-content:center;padding:18px;background:var(--surface-2);border-radius:12px;line-height:1.5}
+.proposal{border:1px solid var(--border);border-radius:12px;padding:13px 15px;margin:8px 0;display:grid;gap:8px}
+.proposal ul{margin:0;padding-left:18px;line-height:1.5}
+.proposal small{margin:0!important}
+.set-list{display:grid;gap:10px}
+.set-row{display:flex;gap:10px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:10px;min-width:0}
+.set-row>span{min-width:0;overflow-wrap:anywhere;font-size:14px}
+.set-row small{display:block;color:var(--muted)}
+.exam-notes{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.exam-notes input{width:86px;min-height:36px;padding:5px 8px;font-size:16px}
+.exam-verdict[data-level="short"]{color:var(--ink-coral)}
+.exam-verdict[data-level="tight"]{color:var(--exam)}
+@media(max-width:640px){
+  .now{padding:16px 17px}
+  .now-top{flex-wrap:wrap}
+  .now-top .btn{width:100%;min-height:46px;font-size:15px}
+  .sheet{padding:18px}
+}
+</style><body>
 <dialog class="entry" id="entry" aria-label="Inspiration">
     <section class="entry-page entry-hero" id="entry-hero" aria-labelledby="entry-motto">
       <div class="entry-bg" id="entry-bg" aria-hidden="true"></div>
@@ -1139,6 +1195,7 @@ input::placeholder,textarea::placeholder{color:#92939d}
         </div>
       </div>
     </div>
+    <section id="now" class="now" aria-label="Maintenant" hidden></section>
     <section id="plate" aria-label="Charge de travail"></section>
   </section>
   <section id="view-week" aria-labelledby="week-title">
@@ -1245,6 +1302,7 @@ input::placeholder,textarea::placeholder{color:#92939d}
           </label>
         </div>
         <p class="hint">La durée de chaque séance dépend de la taille du chapitre : environ 130 mots par minute pour lire, un tiers de plus pour résumer.</p>
+        <label class="check-line" for="s-allday"><input type="checkbox" id="s-allday"><span>Pas de révisions les jours marqués « toute la journée » (fériés, vacances)</span></label>
         <button class="btn btn-primary" id="save-day" style="align-self: flex-start">Enregistrer</button>
       </div>
       <div class="card" id="mot-card">
@@ -1259,7 +1317,7 @@ input::placeholder,textarea::placeholder{color:#92939d}
       <div class="card">
         <h2>Goldjon GPT</h2>
         <label class="check-line" for="s-ai"><input type="checkbox" id="s-ai"><span>Activer les réponses IA et les imports assistés</span></label>
-        <p class="hint">Goldjon GPT utilise Groq. Les imports avancés nécessitent Claude. Désactive l’IA pour garder tes questions sur cet appareil.</p>
+        <p class="hint">Goldjon GPT, les imports et les questions d’entraînement passent par Groq. Le texte des chapitres importés est gardé dans ton espace pour créer ces questions. Désactive l’IA pour ne plus rien envoyer.</p>
       </div>
       <div class="card">
         <h2>Créneaux réservés</h2>
@@ -1273,10 +1331,33 @@ input::placeholder,textarea::placeholder{color:#92939d}
         <div id="formations"></div>
         <button class="btn" id="save-formations" style="align-self: flex-start">Enregistrer</button>
       </div>
+      <div class="card" id="feeds-card" hidden>
+        <h2>Agenda de l’université</h2>
+        <p>Colle le lien d’abonnement (ICS) de ton emploi du temps. Les changements de salle et d’horaire arrivent ici tout seuls.</p>
+        <div class="set-list" id="feeds"></div>
+        <label class="field" for="feed-url">Lien de l’agenda<input type="url" id="feed-url" placeholder="https://…" autocomplete="off" inputmode="url"></label>
+        <label class="field" for="feed-formation">Formation<select id="feed-formation"></select></label>
+        <div class="error" id="feed-error" role="alert"></div>
+        <button class="btn" id="feed-add" style="align-self: flex-start">Ajouter cet agenda</button>
+      </div>
+      <div class="card" id="remind-card" hidden>
+        <h2>Rappels</h2>
+        <p id="remind-help">Reçois une notification avant tes cours et tes séances, et la veille d’un examen.</p>
+        <label class="field" for="rm-lead">Combien de temps avant<select id="rm-lead"><option value="10">10 min</option><option value="20">20 min</option><option value="30">30 min</option><option value="60">1 h</option></select></label>
+        <label class="check-line" for="rm-study"><input type="checkbox" id="rm-study"><span>Séances de révision</span></label>
+        <label class="check-line" for="rm-class"><input type="checkbox" id="rm-class"><span>Cours, TD et examens</span></label>
+        <div class="actions"><button class="btn btn-primary" id="rm-on">Activer sur cet appareil</button><button class="btn" id="rm-test" hidden>Tester</button><button class="btn" id="rm-off" hidden>Désactiver</button></div>
+      </div>
       <div class="card">
-        <h2>Synchronisation</h2>
-        <p id="sync-help">Tes cours sont enregistrés en ligne : ouvre ce même lien sur ton téléphone et tu retrouves tout.</p>
+        <h2>Synchronisation et sauvegarde</h2>
+        <p id="sync-help">Tes données sont enregistrées en ligne : ouvre ce même lien sur ton téléphone et tu retrouves tout.</p>
         <p id="count-line"></p>
+        <div class="actions"><button class="btn" id="data-export">Exporter mes données</button><button class="btn" id="data-import">Restaurer un fichier</button><button class="btn" id="app-install" hidden>Installer l’appli</button></div>
+        <input type="file" id="data-file" accept="application/json,.json" hidden>
+        <div id="versions" hidden>
+          <label class="field" for="version-day">Versions des 30 derniers jours<select id="version-day"></select></label>
+          <button class="btn" id="version-restore" style="margin-top:10px">Restaurer cette version</button>
+        </div>
       </div>
     </div>
   </section>
@@ -1395,7 +1476,7 @@ input::placeholder,textarea::placeholder{color:#92939d}
     </label>
     <label class="drop" for="c-file" id="c-drop" style="padding: 18px">
       <span class="drop-title" id="c-file-title">Joindre le fichier du chapitre</span>
-      <span class="drop-sub" id="c-file-sub">Facultatif : sert seulement à compter les pages.</span>
+      <span class="drop-sub" id="c-file-sub">Facultatif : compte les pages et permet de créer des questions.</span>
       <input type="file" id="c-file" accept=".pdf,.docx,.pptx">
     </label>
     <div class="grid-2">
@@ -1437,7 +1518,7 @@ input::placeholder,textarea::placeholder{color:#92939d}
       </label>
       <label class="drop" for="ci-file" id="ci-drop">
         <span class="drop-title">Dépose le cours ici ou clique pour le choisir</span>
-        <span class="drop-sub">PDF, Word (.docx) ou PowerPoint (.pptx). Le fichier est lu sur ton appareil et n'est pas conservé ; l'IA reçoit les titres et le début de chaque page pour proposer le découpage.</span>
+        <span class="drop-sub">PDF, Word (.docx) ou PowerPoint (.pptx). Le fichier est lu sur ton appareil. L'IA reçoit les titres et le début de chaque page pour le découper, et le texte des chapitres est gardé dans ton espace pour créer des questions.</span>
         <input type="file" id="ci-file" accept=".pdf,.docx,.pptx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.presentationml.presentation">
       </label>
       <p class="hint">Cours incomplet ? Importe ce que tu as. Quand la suite arrive, réimporte le document complet : les chapitres déjà suivis gardent leur avancement et les nouveaux s'ajoutent à la suite.</p>
@@ -1510,6 +1591,17 @@ input::placeholder,textarea::placeholder{color:#92939d}
   </div>
 </div>
 
+<dialog class="sheet" id="focus" aria-labelledby="focus-title">
+  <header><div><div class="eyebrow" id="focus-eyebrow"></div><h2 id="focus-title"></h2></div><button type="button" class="btn icon-btn" id="focus-close" aria-label="Réduire le minuteur" data-symbol="close"></button></header>
+  <div id="focus-time" role="timer" aria-live="off">00:00</div>
+  <progress id="focus-bar" max="1" value="0" aria-label="Avancement de la séance"></progress>
+  <p id="focus-todo"></p>
+  <div class="actions"><button type="button" class="btn" id="focus-pause">Pause</button><button type="button" class="btn" id="focus-more">+5 min</button><button type="button" class="btn" id="focus-quiz" hidden>Questions</button><button type="button" class="btn btn-primary" id="focus-done">Terminer</button></div>
+</dialog>
+<dialog class="sheet" id="quiz" aria-labelledby="quiz-title">
+  <header><div><div class="eyebrow" id="quiz-eyebrow"></div><h2 id="quiz-title"></h2></div><button type="button" class="btn icon-btn" id="quiz-close" aria-label="Fermer" data-symbol="close"></button></header>
+  <div id="quiz-body" aria-live="polite"></div>
+</dialog>
 <div class="toast" id="toast" role="status" hidden></div>
 <div class="m-restbar" id="m-restbar" role="timer" aria-label="Temps de repos" hidden>
   <div class="m-rest-fill" id="m-rest-fill"></div>
@@ -1522,11 +1614,12 @@ input::placeholder,textarea::placeholder{color:#92939d}
 <dialog id="advisor" aria-labelledby="advisor-title">
 <header><strong data-symbol="spark" id="advisor-title">Goldjon GPT</strong><button class="btn" id="clear-chat">Effacer</button><button class="btn icon-btn" id="end-chat" aria-label="Fermer" data-symbol="close"></button></header>
 <small id="privacy"></small>
-<div class="prompts"><button class="btn">Mon planning demain ?</button><button class="btn">Mes prochains examens ?</button><button class="btn">Quand suis-je libre aujourd’hui ?</button></div>
+<div class="prompts"><button class="btn">Mon planning demain ?</button><button class="btn">Mes prochains examens ?</button><button class="btn">Quand suis-je libre aujourd’hui ?</button><button class="btn">Déplace ma prochaine révision à demain</button></div>
 <div id="answers" role="log" aria-live="polite"></div>
 <form><input aria-label="Ta question" placeholder="Pose ta question…" maxlength="800" autocomplete="off" required autofocus><button class="btn btn-primary">Envoyer</button></form>
 </dialog>
 
+<script src="core.js"></script>
 <script>
 (function () {
   'use strict';
@@ -1543,7 +1636,7 @@ input::placeholder,textarea::placeholder{color:#92939d}
     { id: 'act', name: 'Activités', color: '#8A929C' }
   ];
   var LOCAL_KEY = 'planning-etudes-state-v1';
-  var DEFAULT_SETTINGS = { dayStart: '08:00', dayEnd: '21:00', travel: 30, maxPerDay: 180, reserved: [], useAI: true };
+  var DEFAULT_SETTINGS = { dayStart: '08:00', dayEnd: '21:00', travel: 30, maxPerDay: 180, reserved: [], useAI: true, skipAllDay: true, calendars: [], remind: { on: false, lead: 10, study: true, classes: true } };
   // Parcours d'un chapitre : stage 0 Reçu, 1 Lu, 2 Résumé, 3 Exercé (rappels en cours), 4 Maîtrisé.
   var STAGE_NAMES = ['Reçu', 'Lu', 'Résumé', 'Exercé', 'Maîtrisé'];
   var TASKS = {
@@ -1560,7 +1653,7 @@ input::placeholder,textarea::placeholder{color:#92939d}
   var MONTHS_SHORT = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
   var SAMPLE_WEEK = '2026-10-26';
 
-  var state = { v: 1, formations: DEFAULT_FORMATIONS.slice(), events: [], chapters: [], subjects: [], exams: {}, profile: { why: DEFAULT_WHY, goals: {} }, motivation: { motto: DEFAULT_MOTTO, images: [] }, muscu: { program: [], logs: [], body: [] }, settings: Object.assign({}, DEFAULT_SETTINGS) };
+  var state = { v: 1, formations: DEFAULT_FORMATIONS.slice(), events: [], chapters: [], subjects: [], exams: {}, cards: [], quizzes: [], profile: { why: DEFAULT_WHY, goals: {} }, motivation: { motto: DEFAULT_MOTTO, images: [] }, muscu: { program: [], logs: [], body: [] }, settings: Object.assign({}, DEFAULT_SETTINGS) };
   var docRef = null;
   var weekStart = mondayOf(new Date());
   var view = 'dash';
@@ -1598,6 +1691,8 @@ input::placeholder,textarea::placeholder{color:#92939d}
       chapters: Array.isArray(data.chapters) ? data.chapters : [],
       subjects: Array.isArray(data.subjects) ? data.subjects : [],
       exams: data.exams && typeof data.exams === 'object' && !Array.isArray(data.exams) ? data.exams : {},
+      cards: Array.isArray(data.cards) ? data.cards : [],
+      quizzes: Array.isArray(data.quizzes) ? data.quizzes : [],
       profile: Object.assign({ why: DEFAULT_WHY, goals: {} }, data.profile || {}),
       motivation: Object.assign({ motto: DEFAULT_MOTTO, images: [] }, data.motivation || {}),
       muscu: Object.assign({}, data.muscu || {}, { program: Array.isArray((data.muscu || {}).program) ? data.muscu.program : [], logs: Array.isArray((data.muscu || {}).logs) ? data.muscu.logs : [], body: Array.isArray((data.muscu || {}).body) ? data.muscu.body : [], custom: Array.isArray((data.muscu || {}).custom) ? data.muscu.custom : [] }),
@@ -1605,7 +1700,11 @@ input::placeholder,textarea::placeholder{color:#92939d}
     };
   }
   function readLocal() { try { return normalize(JSON.parse(localStorage.getItem(LOCAL_KEY))); } catch (e) { return null; } }
-  function writeLocal() { try { localStorage.setItem(LOCAL_KEY, JSON.stringify(state)); } catch (e) {} }
+  var storageFull = false;
+  function writeLocal() {
+    try { localStorage.setItem(LOCAL_KEY, JSON.stringify(state)); storageFull = false; }
+    catch (e) { if (!storageFull) { storageFull = true; toast('Le stockage de ce navigateur est plein. Exporte tes données depuis Réglages.', 9000); } }
+  }
   function setSync(s, text) { var el = document.getElementById('sync'); el.dataset.state = s; document.getElementById('sync-label').textContent = text; }
 
   // Historique pour « Retour » : l'état d'avant chaque enregistrement (30 pas max, le temps de la session).
@@ -1621,6 +1720,7 @@ input::placeholder,textarea::placeholder{color:#92939d}
     toast('Dernière action annulée.', 2600);
   }
   function save(isUndo) {
+    memo = {};
     syncSubjects();
     var now = snapshot();
     if (!isUndo && lastSaved && lastSaved !== now) { history.push(lastSaved); if (history.length > 30) history.shift(); }
@@ -1629,7 +1729,7 @@ input::placeholder,textarea::placeholder{color:#92939d}
     state.updatedAt = new Date().toISOString();
     writeLocal();
     if (!quietRender) render();
-    if (!docRef) return Promise.resolve();
+    if (!docRef) { pushSoon(); return Promise.resolve(); }
     setSync('wait', 'Enregistrement…');
     return docRef.set(JSON.parse(JSON.stringify(state))).then(function () {
       setSync('ok', 'Synchronisé');
@@ -1644,7 +1744,7 @@ input::placeholder,textarea::placeholder{color:#92939d}
     if (local) state = local;
     lastSaved = snapshot();
     render();
-    if (!window.claude || typeof window.claude.use !== 'function') { offline(); return; }
+    if (!window.claude || typeof window.claude.use !== 'function') { startRemote(); return; }
     window.claude.use('db').then(function (db) {
       if (!db) { offline(); return; }
       docRef = db.doc('app/state');
@@ -1665,6 +1765,134 @@ input::placeholder,textarea::placeholder{color:#92939d}
   function offline() {
     setSync('local', 'Sur cet appareil');
     document.getElementById('sync-help').textContent = "La synchronisation n'est pas disponible ici : tes cours restent enregistrés dans ce navigateur uniquement.";
+  }
+
+  // ---------- synchronisation (Cloudflare) ----------
+  // Chaque appareil garde sa copie et la dernière version reçue du serveur. Si deux appareils ont
+  // changé, les deux séries de modifications sont fusionnées élément par élément.
+  var Core = window.MetaCore, memo = {};
+  var SYNC_KEY = 'metanoia-sync-v1';
+  var remote = { on: false, version: 0, base: null, user: '', busy: false, timer: 0, problem: '' };
+  function pristine() { return normalize({ formations: DEFAULT_FORMATIONS, settings: {} }); }
+  function sameState(a, b) { return Core.eq(Object.assign({}, a, { updatedAt: 0 }), Object.assign({}, b, { updatedAt: 0 })); }
+  function editing() {
+    var a = document.activeElement;
+    return !!document.querySelector('.overlay:not([hidden]), dialog[open]') || !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName));
+  }
+  function api(path, opts) {
+    return fetch('/api/' + path, Object.assign({ redirect: 'manual', credentials: 'same-origin', signal: AbortSignal.timeout(35000) }, opts || {})).then(function (r) {
+      if (r.type === 'opaqueredirect' || r.status === 401) throw { code: 'login' };
+      return r;
+    }, function () { throw { code: 'offline' }; });
+  }
+  function apiJson(path, body, method) {
+    return api(path, { method: method || 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  }
+  function aiCall(name, body) {
+    return apiJson('ai/' + name, body).then(function (r) {
+      if (r.status === 429) throw { code: 'rate_limited' };
+      if (r.status === 404) throw { code: 'no_text' };
+      if (!r.ok) throw { code: r.status === 503 ? 'not_granted' : 'error' };
+      return r.json();
+    });
+  }
+  function aiOn() { return !!(state.settings.useAI && remote.on); }
+  function loadSync() {
+    try { var x = JSON.parse(localStorage.getItem(SYNC_KEY)); if (x) { remote.version = x.version || 0; remote.base = x.base || null; remote.user = x.user || ''; } } catch (e) {}
+  }
+  function saveSync() { try { localStorage.setItem(SYNC_KEY, JSON.stringify({ version: remote.version, base: remote.base, user: remote.user })); } catch (e) {} }
+
+  function startRemote() {
+    offline();
+    if (!/^https?:$/.test(location.protocol)) return;
+    loadSync();
+    setSync('wait', 'Connexion…');
+    pull(true);
+    window.addEventListener('online', function () { pull(); });
+    window.addEventListener('focus', function () { pull(); });
+    document.addEventListener('visibilitychange', function () { if (document.hidden) { if (remote.timer) pushNow(); } else pull(); });
+    setInterval(function () { if (!document.hidden) pull(); }, 60000);
+  }
+  function remoteReady() {
+    if (remote.on) return;
+    remote.on = true;
+    byId('sync-help').textContent = 'Tes données sont enregistrées en ligne. Ouvre ce même lien sur ton téléphone et connecte-toi avec la même adresse : tu retrouves tout.';
+    assetsNs = {
+      upload: function (blob, o) { return api('images', { method: 'POST', headers: { 'Content-Type': o.type }, body: blob }).then(function (r) { if (!r.ok) throw r; return r.json(); }); },
+      delete: function (id) { return api('images/' + id, { method: 'DELETE' }); }
+    };
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
+    render(); refreshFeeds();
+  }
+  function trouble(e) {
+    var code = e && e.code;
+    if (code === 'login') {
+      setSync('local', 'Reconnecte-toi');
+      if (remote.problem !== 'login') toast('Ta session a expiré. Recharge la page pour te reconnecter : tes changements sont gardés sur cet appareil.', 8000);
+    } else setSync('local', code === 'offline' ? 'Hors ligne' : 'Non synchronisé');
+    remote.problem = code || 'error';
+  }
+  function synced() { remote.problem = ''; setSync('ok', 'Synchronisé'); sendReminders(); }
+
+  function pull(first) {
+    if (remote.busy || (!first && !remote.on && remote.problem === 'none') || (!first && editing())) return Promise.resolve();
+    remote.busy = true;
+    return api('state' + (remote.version ? '?v=' + remote.version : '')).then(function (r) {
+      // Hébergement sans base de données : l'appli reste locale.
+      if (r.status === 404 || r.status === 503 || (r.ok && r.status !== 204 && !r.headers.get('X-User'))) { remote.problem = 'none'; offline(); return; }
+      if (!r.ok && r.status !== 204) throw { code: r.status };
+      var user = decodeURIComponent(r.headers.get('X-User') || ''), version = +r.headers.get('X-Version') || 0;
+      if (r.status === 204 && user === remote.user) { remoteReady(); return 'check'; }
+      return (r.status === 204 ? api('state').then(function (x) { return x.json(); }) : r.json()).then(function (data) { adopt(data, version, user); return 'check'; });
+    }).then(function (next) {
+      remote.busy = false;
+      if (next === 'check') { if (remote.base && sameState(state, normalize(JSON.parse(remote.base)))) synced(); else pushSoon(50); }
+    }).catch(function (e) { remote.busy = false; trouble(e); });
+  }
+
+  function adopt(data, version, user) {
+    if (remote.user && user && remote.user !== user) {
+      // Une autre personne s'est connectée ici : ses données ne se mélangent pas aux précédentes.
+      try { localStorage.setItem(LOCAL_KEY + '@' + remote.user, JSON.stringify(state)); } catch (e) {}
+      state = pristine(); remote.base = null;
+    }
+    remote.user = user; remote.version = version;
+    if (data) {
+      var theirs = normalize(data), base = remote.base ? normalize(JSON.parse(remote.base)) : pristine();
+      var mineChanged = !sameState(state, base), theirsChanged = !sameState(theirs, base);
+      var merged = normalize(Core.merge3(base, state, theirs));
+      remote.base = JSON.stringify(theirs);
+      if (!sameState(merged, state)) {
+        state = merged; history = []; lastSaved = snapshot(); memo = {}; writeLocal(); updateUndo();
+        if (mineChanged && theirsChanged) replan(); else render();
+      }
+    } else remote.base = JSON.stringify(pristine());
+    saveSync(); remoteReady();
+  }
+
+  function pushSoon(ms) {
+    if (!remote.on) return;
+    setSync('wait', 'Enregistrement…');
+    clearTimeout(remote.timer); remote.timer = setTimeout(pushNow, ms || 900);
+  }
+  function pushNow() {
+    clearTimeout(remote.timer); remote.timer = 0;
+    if (!remote.on) return;
+    if (remote.busy) { pushSoon(600); return; }
+    if (remote.base && sameState(state, normalize(JSON.parse(remote.base))) && remote.version) { synced(); return; }
+    remote.busy = true;
+    var body = JSON.stringify(state);
+    api('state', { method: 'PUT', headers: { 'Content-Type': 'application/json', 'X-Base-Version': String(remote.version) }, body: body }).then(function (r) {
+      if (r.status === 409) {
+        // Un autre appareil a écrit entre-temps. On attend la fin de la saisie avant de fusionner.
+        if (editing()) { remote.busy = false; pushSoon(4000); return; }
+        return r.json().then(function (data) { adopt(data, +r.headers.get('X-Version') || 0, decodeURIComponent(r.headers.get('X-User') || '')); remote.busy = false; pushSoon(50); });
+      }
+      remote.busy = false;
+      if (r.status === 413) { setSync('local', 'Non synchronisé'); toast('Tes données dépassent la taille autorisée en ligne. Exporte-les depuis Réglages.', 9000); return; }
+      if (!r.ok) throw { code: r.status };
+      return r.json().then(function (x) { remote.version = x.version; remote.base = body; saveSync(); if (!remote.timer) synced(); });
+    }).catch(function (e) { remote.busy = false; trouble(e); });
   }
 
   // ---------- helpers ----------
@@ -1827,7 +2055,7 @@ input::placeholder,textarea::placeholder{color:#92939d}
   byId('start-import').onclick=byId('dash-import').onclick=openImport;
   byId('start-demo').onclick=()=>{
     Object.assign(plateState,{demo:true,day:-1,group:-1});
-    renderPlate();
+    renderNow();renderPlate();
     byId('quit-demo').focus({preventScroll:true});
   };
   byId('dash-add').onclick=()=>{
@@ -1873,6 +2101,7 @@ input::placeholder,textarea::placeholder{color:#92939d}
 
   // ---------- render ----------
   function render() {
+    memo = {};
     document.body.dataset.volet = volet;
     document.getElementById('view-muscu').hidden = volet !== 'muscu';
     ['dash','week','today','courses','exams','progress','setup'].forEach(function (v) {
@@ -1880,7 +2109,7 @@ input::placeholder,textarea::placeholder{color:#92939d}
     });
     activeNavigation();
     if (volet === 'muscu') { renderMuscu(); renderEntry(); return; }
-    if (view === 'dash') renderPlate();
+    if (view === 'dash') { renderNow(); renderPlate(); }
     if (view === 'week') renderWeek();
     if (view === 'today') renderToday();
     if (view === 'setup') renderSetup();
@@ -2039,6 +2268,8 @@ input::placeholder,textarea::placeholder{color:#92939d}
     document.getElementById('s-travel').value = String(st.travel);
     document.getElementById('s-ai').checked = !!st.useAI;
     document.getElementById('s-max').value = String(st.maxPerDay);
+    byId('s-allday').checked = st.skipAllDay !== false;
+    renderFeeds(); renderRemind(); renderVersions();
     renderReserved();
     var box = document.getElementById('formations'); box.textContent = '';
     state.formations.forEach(function (f, i) {
@@ -2381,6 +2612,12 @@ input::placeholder,textarea::placeholder{color:#92939d}
       gl.appendChild(gb); row.appendChild(gl);
     }
     row.appendChild(stepper(c));
+    if (canQuiz(c)) {
+      var qa = el('div', 'chap-actions'), qs = quizScore(c.id);
+      var qb = el('button', 'btn', 'Questions' + (qs === null ? '' : ' · ' + Math.round(qs * 100) + ' %')); qb.type = 'button';
+      qb.setAttribute('aria-label', 'Questions sur ' + c.name); qb.addEventListener('click', function () { openQuiz(c); });
+      qa.appendChild(qb); row.appendChild(qa);
+    }
     if (t && !t.blocked) {
       var acts = el('div', 'chap-actions');
       if (t.task === 'lire' || t.task === 'resumer') {
@@ -2404,6 +2641,12 @@ input::placeholder,textarea::placeholder{color:#92939d}
   function completeChapter(c, rating, sessionId) {
     var wasReview = c.stage === 3;
     advance(c, rating);
+    // Étape cochée depuis Cours : la séance prévue aujourd'hui compte comme faite.
+    if (!sessionId) {
+      var step = Object.keys(STEP)[c.stage === 0 ? 0 : Math.min(3, wasReview ? 3 : c.stage - 1)];
+      var same = state.events.filter(function (e) { return e.chapterId === c.id && e.task === step && !e.done && e.date === todayKey(); })[0];
+      if (same) sessionId = same.id;
+    }
     state.events = state.events.map(function (e) {
       if (e.id === sessionId) return Object.assign({}, e, { done: true, rating: rating || null });
       return e;
@@ -2497,9 +2740,9 @@ input::placeholder,textarea::placeholder{color:#92939d}
     document.getElementById('c-name').value = c ? c.name : (course ? 'Chapitre ' + n : '');
     document.getElementById('c-pages').value = c && c.pages ? String(c.pages) : '';
     document.getElementById('c-date').value = c ? c.received : todayKey();
-    document.getElementById('c-file').value = ''; chapExtra = null;
+    document.getElementById('c-file').value = ''; chapExtra = null; chapText = '';
     document.getElementById('c-file-title').textContent = 'Joindre le fichier du chapitre';
-    document.getElementById('c-file-sub').textContent = 'Facultatif : sert seulement à compter les pages.';
+    document.getElementById('c-file-sub').textContent = 'Facultatif : compte les pages et permet de créer des questions.';
     document.getElementById('chap-error').textContent = '';
     document.getElementById('chap-overlay').hidden = false;
     document.getElementById(course || c ? 'c-name' : 'c-course').focus();
@@ -2519,17 +2762,20 @@ input::placeholder,textarea::placeholder{color:#92939d}
     if (editingChap) {
       var c = chapterById(editingChap);
       c.course = known ? known.name : course; c.name = name; c.pages = isNaN(pages) ? null : pages; c.received = date; c.formation = fid;
+      if (chapExtra) Object.assign(c, chapExtra);
+      if (chapText) storeTexts([{ id: c.id, text: chapText }]);
       closeChapter(); planWeek(true); toast('Chapitre modifié.');
       return;
     }
     var ord = subjectChapters(known ? known.name : course).reduce(function (m, x) { return Math.max(m, x.order || 0); }, 0) + 1;
     state.chapters.push(Object.assign({ id: uid(), course: known ? known.name : course, formation: fid, name: name, pages: isNaN(pages) ? null : pages, received: date, stage: 0, stamps: { recu: date }, reviews: 0, order: ord }, chapExtra || {}));
+    if (chapText) storeTexts([{ id: state.chapters[state.chapters.length - 1].id, text: chapText }]);
     closeChapter();
     view = 'courses';
     planWeek(true);
     toast('Chapitre ajouté.');
   }
-  var jszipReady = null;
+  var jszipReady = null, chapText = '';
   function countPages(file) {
     if (/\.pdf$/i.test(file.name) || /pdf$/i.test(file.type)) {
       return loadPdfJs().then(function (lib) { return file.arrayBuffer().then(function (buf) { return lib.getDocument({ data: new Uint8Array(buf) }).promise; }); })
@@ -2564,6 +2810,7 @@ input::placeholder,textarea::placeholder{color:#92939d}
     readCourseFile(file).then(function (doc) {
       var n = doc.declaredPages || doc.pages.length, words = doc.pages.reduce(function (t, p) { return t + p.words; }, 0);
       chapExtra = { words: words, unit: doc.unit, doc: file.name };
+      chapText = doc.pages.map(function (p) { return p.text; }).join('\n\n');
       document.getElementById('c-pages').value = String(n);
       sub.textContent = n + ' ' + doc.unit + (n > 1 ? 's' : '') + (doc.estimated ? ' (estimation)' : '') + ' · ' + fmtWords(words) + ' · ~' + fmtMin(readMinutes(words, n, doc.unit)) + ' de lecture.';
     }, function () {
@@ -2755,14 +3002,15 @@ input::placeholder,textarea::placeholder{color:#92939d}
 
   function aiSplit(doc, existing) {
     if (!state.settings.useAI) return Promise.reject({ code: 'off' });
-    if (!window.claude || typeof window.claude.use !== 'function') return Promise.reject({ code: 'not_granted' });
+    var claude = window.claude && typeof window.claude.use === 'function';
+    if (!claude && !remote.on) return Promise.reject({ code: 'not_granted' });
     var unit = doc.unit === 'diapo' ? 'diapo' : 'page';
-    var budget = 26000, per = Math.max(120, Math.floor(budget / Math.max(1, doc.pages.length)) - 40);
+    var budget = claude ? 26000 : 12000, per = Math.max(claude ? 120 : 60, Math.floor(budget / Math.max(1, doc.pages.length)) - 40);
     var outline = doc.pages.map(function (p) {
       var hs = p.heads.filter(function (h) { return !h.weak || true; }).map(function (h) { return 'T' + h.level + ': ' + h.text; }).join(' | ');
       return '[' + unit + ' ' + p.n + '] ' + (hs ? hs + ' || ' : '') + p.text.replace(/\s+/g, ' ').slice(0, per);
-    }).join('\n').slice(0, budget + 4000);
-    return window.claude.use('sample').then(function (sample) {
+    }).join('\n').slice(0, budget + 3000);
+    return (!claude ? aiCall('split', { unit: unit, total: doc.pages.length, existing: existing, outline: outline }) : window.claude.use('sample').then(function (sample) {
       if (!sample) throw { code: 'not_granted' };
       var prompt = [
         "Tu découpes un support de cours universitaire en chapitres pour planifier des révisions. Réponds en français.",
@@ -2773,7 +3021,7 @@ input::placeholder,textarea::placeholder{color:#92939d}
         '', 'Document (' + doc.pages.length + ' ' + unit + 's, T1/T2/T3 = titres repérés par taille ou style) :', outline
       ].filter(Boolean).join('\n');
       return sample.json(prompt, { modelTier: 'default' });
-    }).then(function (res) {
+    })).then(function (res) {
       var list = res && Array.isArray(res.chapters) ? res.chapters : [];
       var starts = [], last = 0;
       list.forEach(function (c) {
@@ -2907,7 +3155,7 @@ input::placeholder,textarea::placeholder{color:#92939d}
     var count = doc.declaredPages && doc.unit === 'page' ? doc.declaredPages : doc.pages.length;
     document.getElementById('ci-summary').textContent = doc.file + ' · ' + count + ' ' + doc.unit + (count > 1 ? 's' : '') + (doc.estimated ? ' (estimé)' : '') + ' · ' + fmtWords(doc.words) + ' · environ ' + fmtMin(totalMin) + ' de lecture';
     var methods = { ia: 'Découpage proposé par l\'IA, d\'après le plan du cours.', titres: 'Découpage d\'après les titres du document.', taille: 'Aucun titre clair trouvé : cours coupé en parties de taille égale.', entier: 'Cours court : gardé en un seul chapitre.' };
-    var why = cimp.aiError === 'off' ? '' : cimp.method !== 'ia' && cimp.aiError === 'not_granted' ? ' L\'IA n\'est pas autorisée sur cette page : accepte la demande d\'accès pour un découpage plus fin.' : cimp.method !== 'ia' && cimp.aiError ? ' (L\'IA n\'a pas répondu.)' : '';
+    var why = cimp.aiError === 'off' ? '' : cimp.method !== 'ia' && cimp.aiError === 'not_granted' ? ' L\'IA n\'est pas disponible ici.' : cimp.method !== 'ia' && cimp.aiError ? ' (L\'IA n\'a pas répondu.)' : '';
     document.getElementById('ci-method').textContent = methods[cimp.method] + why;
     document.getElementById('ci-redo').hidden = cimp.method === 'ia' || !state.settings.useAI;
     var box = document.getElementById('ci-parts'); box.textContent = '';
@@ -2980,7 +3228,8 @@ input::placeholder,textarea::placeholder{color:#92939d}
     sj.partial = document.getElementById('ci-partial').checked;
     sj.lastDoc = { file: doc.file, kind: doc.kind, pages: doc.pages.length, words: doc.words, at: todayKey() };
     var maxOrder = cimp.existing.reduce(function (m, c) { return Math.max(m, c.order || 0); }, 0);
-    var added = 0, updated = 0, today = todayKey();
+    var added = 0, updated = 0, today = todayKey(), texts = [];
+    var textOf = function (p) { return doc.pages.slice(p.from - 1, p.to).map(function (x) { return x.text; }).join('\n\n'); };
     cimp.parts.forEach(function (p) {
       if (!p.keep) return;
       var sz = { pages: p.pages, words: p.words, from: p.from, to: p.to, doc: doc.file, unit: doc.unit };
@@ -2988,14 +3237,16 @@ input::placeholder,textarea::placeholder{color:#92939d}
         var c = chapterById(p.match.id);
         if (c.words && p.words > c.words * 1.15 && c.stage >= 1) c.grew = (c.grew || 0) + (p.words - c.words);
         Object.assign(c, sz); c.name = p.title.trim() || c.name;
+        texts.push({ id: c.id, text: textOf(p) });
         updated++; return;
       }
       var ch = Object.assign({ id: uid(), course: sj.name, formation: sj.formation, name: p.title.trim() || 'Chapitre', received: date, stage: p.stage, stamps: { recu: date }, reviews: 0, order: ++maxOrder }, sz);
       if (p.stage >= 1) ch.stamps.lu = today;
       if (p.stage >= 2) ch.stamps.resume = today;
       if (p.stage >= 3) { ch.stamps.exerce = today; ch.interval = 4; ch.nextReview = keyOf(addDays(new Date(), 2)); }
-      state.chapters.push(ch); added++;
+      state.chapters.push(ch); texts.push({ id: ch.id, text: textOf(p) }); added++;
     });
+    storeTexts(texts);
     closeCourseImport();
     view = 'courses';
     planWeek(true);
@@ -3030,12 +3281,12 @@ input::placeholder,textarea::placeholder{color:#92939d}
     var list = upcomingExams();
     for (var i = 0; i < list.length; i++) {
       var sj = examSubject(list[i]);
-      if (sj && (skey(sj.name) === k || (sj.aliases || []).map(skey).indexOf(k) >= 0) && daysTo(list[i].date) <= EXAM_WINDOW) return list[i];
+      if (sj && (skey(sj.name) === k || (sj.aliases || []).map(skey).indexOf(k) >= 0) && daysTo(list[i].date) <= examWindow(list[i])) return list[i];
     }
     return null;
   }
-  function examPhase(d) {
-    if (d > EXAM_WINDOW) return -1;
+  function examPhase(d, active) {
+    if (d > EXAM_WINDOW) return active ? 0 : -1;
     for (var i = 0; i < PHASES.length; i++) if (d >= PHASES[i].to) return i;
     return 4;
   }
@@ -3048,16 +3299,25 @@ input::placeholder,textarea::placeholder{color:#92939d}
     var frac = function (f) { return n ? ch.filter(f).length / n : 0; };
     var cnt = function (f) { return ch.filter(f).length; };
     var rev = n ? ch.reduce(function (s, c) { return s + (c.stage >= 4 ? 1 : c.stage === 3 ? (1 + Math.min(c.reviews || 0, MASTERY_REVIEWS)) / (MASTERY_REVIEWS + 1) : 0); }, 0) / n : 0;
-    var ann = Math.min(2, x.annales || 0);
+    var ann = Math.min(2, x.annales || 0), notes = x.notes || [];
+    // Un sujet blanc sans note compte pour moitié ; avec une note, 14/20 ou plus vaut le maximum.
+    var annVal = 0; for (var a = 0; a < ann; a++) annVal += notes[a] == null ? 0.5 : Math.min(1, notes[a] / 14);
+    var tested = ch.filter(function (c) { return quizScore(c.id) !== null; });
+    var quiz = n ? tested.reduce(function (t, c) { return t + quizScore(c.id); }, 0) / n : 0;
     var items = [
-      { key: 'lu', title: 'Comprendre tous les chapitres', sub: n ? cnt(function (c) { return c.stage >= 1; }) + '/' + n + ' chapitres lus' : 'Aucun chapitre suivi pour cette matière', w: 25, val: frac(function (c) { return c.stage >= 1; }), auto: true },
-      { key: 'fiche', title: 'Une fiche par chapitre', sub: n ? cnt(function (c) { return c.stage >= 2; }) + '/' + n + ' fiches faites' : 'Se remplit avec tes résumés', w: 20, val: frac(function (c) { return c.stage >= 2; }), auto: true },
-      { key: 'rappels', title: 'Révisions espacées tenues', sub: n ? cnt(function (c) { return c.stage >= 4; }) + '/' + n + ' chapitres maîtrisés' : 'Se remplit avec tes rappels', w: 20, val: rev, auto: true },
-      { key: 'annales', title: '2 sujets en conditions réelles', sub: ann + '/2 faits · chronométrés, corrigés avec le cours', w: 20, val: ann / 2, counter: true },
-      { key: 'faibles', title: 'Points faibles retravaillés', sub: 'Ce que tu as raté sur les sujets blancs', w: 10, val: x.faibles ? 1 : 0, check: true },
+      { key: 'quiz', title: 'Questions réussies', sub: tested.length ? tested.length + '/' + n + ' chapitres testés · ' + Math.round(quiz * n / tested.length * 100) + ' % de bonnes réponses' : 'Réponds aux questions de chaque chapitre', w: 25, val: quiz, auto: true },
+      { key: 'annales', title: '2 sujets en conditions réelles', sub: ann + '/2 faits' + (ann ? ' · ajoute ta note, elle compte' : ' · chronométrés, corrigés avec le cours'), w: 20, val: annVal / 2, counter: true },
+      { key: 'lu', title: 'Comprendre tous les chapitres', sub: n ? cnt(function (c) { return c.stage >= 1; }) + '/' + n + ' chapitres lus' : 'Aucun chapitre suivi pour cette matière', w: 15, val: frac(function (c) { return c.stage >= 1; }), auto: true },
+      { key: 'fiche', title: 'Une fiche par chapitre', sub: n ? cnt(function (c) { return c.stage >= 2; }) + '/' + n + ' fiches faites' : 'Se remplit avec tes résumés', w: 15, val: frac(function (c) { return c.stage >= 2; }), auto: true },
+      { key: 'rappels', title: 'Révisions espacées tenues', sub: n ? cnt(function (c) { return c.stage >= 4; }) + '/' + n + ' chapitres maîtrisés' : 'Se remplit avec tes rappels', w: 15, val: rev, auto: true },
+      { key: 'faibles', title: 'Points faibles retravaillés', sub: 'Ce que tu as raté sur les sujets blancs', w: 5, val: x.faibles ? 1 : 0, check: true },
       { key: 'veille', title: 'Veille : sommeil et matériel', sub: 'Couché tôt, convocation et stylos prêts', w: 5, val: x.veille ? 1 : 0, check: true }
     ];
-    var score = Math.round(items.reduce(function (s, it) { return s + it.w * it.val; }, 0));
+    // Sans IA ni question existante, l'indice se calcule sur le reste.
+    if (!tested.length && !aiOn() && !ch.some(function (c) { return cardsOf(c.id).length; })) items.shift();
+    var total = items.reduce(function (t, it) { return t + it.w; }, 0);
+    items.forEach(function (it) { it.w = Math.round(it.w / total * 100); });
+    var score = Math.min(100, Math.round(items.reduce(function (t, it) { return t + it.w * it.val; }, 0)));
     return { score: score, items: items, subject: sj, chapters: n };
   }
 
@@ -3065,7 +3325,7 @@ input::placeholder,textarea::placeholder{color:#92939d}
   function examTasks(tk, endKey) {
     var out = [];
     upcomingExams().forEach(function (e) {
-      var d = daysTo(e.date); if (d > EXAM_WINDOW) return;
+      var d = daysTo(e.date); if (d > examWindow(e)) return;
       var sj = examSubject(e), x = state.exams[e.id] || {};
       var name = sj ? sj.name : e.title;
       var fid = sj ? sj.formation : e.formation;
@@ -3083,9 +3343,14 @@ input::placeholder,textarea::placeholder{color:#92939d}
     });
     return out.filter(function (x) { return x.from <= endKey; });
   }
-  function completeExamTask(e) {
+  function setMockNote(id, i, value) {
+    var x = examData({ id: id }), v = parseFloat(String(value).replace(',', '.'));
+    x.notes = (x.notes || []).slice(); while (x.notes.length <= i) x.notes.push(null);
+    x.notes[i] = v >= 0 && v <= 20 ? v : null;
+  }
+  function completeExamTask(e, note) {
     var x = examData({ id: e.examId });
-    if (e.task === 'annale') x.annales = (x.annales || 0) + 1;
+    if (e.task === 'annale') { x.annales = (x.annales || 0) + 1; if (note) setMockNote(e.examId, x.annales - 1, note); }
     state.events = state.events.map(function (s) { return s.id === e.id ? Object.assign({}, s, { done: true }) : s; });
     planWeek(true);
     toast(e.task === 'annale' ? 'Sujet blanc noté (' + Math.min(2, x.annales) + '/2). Pense à corriger tes points faibles.' : 'Affûtage fait.');
@@ -3107,11 +3372,11 @@ input::placeholder,textarea::placeholder{color:#92939d}
   function addExam() { openForm(null, null, { exam: true }); }
 
   function examCard(e) {
-    var d = daysTo(e.date), ph = examPhase(d), sc = examScore(e), x = examData(e);
+    var d = daysTo(e.date), ph = examPhase(d, d <= examWindow(e)), sc = examScore(e), x = examData(e);
     var card = el('article', 'exam'); if (ph >= 0) card.dataset.active = 'true';
     var head = el('div', 'exam-head');
     var left = el('div', 'exam-id');
-    left.appendChild(el('span', 'eyebrow exam-eyebrow', ph >= 0 ? 'Mode examen actif' : 'Démarre à J-21, le ' + shortDate(keyOf(addDays(parseKey(e.date), -EXAM_WINDOW)))));
+    left.appendChild(el('span', 'eyebrow exam-eyebrow', ph >= 0 ? 'Mode examen actif' : 'Démarre à J-' + examWindow(e) + ', le ' + shortDate(keyOf(addDays(parseKey(e.date), -examWindow(e))))));
     var tb = el('button', 'exam-title', e.title); tb.type = 'button';
     tb.addEventListener('click', function () { openForm(e); });
     left.appendChild(tb);
@@ -3137,12 +3402,12 @@ input::placeholder,textarea::placeholder{color:#92939d}
     var cells = el('div', 'exam-cells');
     for (var i = 0; i < 20; i++) { var c = el('i'); if (i < Math.round(sc.score / 5)) c.dataset.on = sc.score >= 80 ? 'good' : 'on'; cells.appendChild(c); }
     idx.appendChild(cells);
-    var verdict = sc.score >= 80 ? 'Tu es prêt. Les derniers jours, on affûte, on ne bourre pas.' : sc.score >= 45 ? 'Bonne base. Les sujets blancs feront la différence.' : d > 7 ? 'Il reste du travail, mais ' + d + ' jours suffisent si tu suis le plan.' : 'Concentre-toi sur les chapitres pas encore lus et un sujet blanc.';
+    var look = examOutlook(e), verdict = sc.score >= 80 ? 'Tu es prêt. Les derniers jours, on affûte, on ne bourre pas.' : d <= 0 ? 'C\'est aujourd\'hui. Fais-toi confiance.' : outlookText(look);
     if (!sc.subject) verdict = 'Lie une matière à cet examen pour suivre sa préparation.';
     else if (!sc.chapters) verdict = 'Importe les chapitres de ' + sc.subject.name + ' dans Cours : l\'indice se calcule à partir de leur avancement.';
-    idx.appendChild(el('p', 'exam-verdict', verdict));
+    var vd = el('p', 'exam-verdict', verdict); if (sc.subject && sc.chapters && sc.score < 80 && d > 0) vd.dataset.level = look.level; idx.appendChild(vd);
     idx.appendChild(subj);
-    idx.appendChild(el('p', 'hint', 'Calculé uniquement à partir de ce que tu coches.'));
+    idx.appendChild(el('p', 'hint', 'Calculé d\'après tes questions, tes sujets blancs et tes chapitres.'));
     grid.appendChild(idx);
 
     var chk = el('section', 'exam-checks');
@@ -3161,12 +3426,23 @@ input::placeholder,textarea::placeholder{color:#92939d}
       var txt = el('div', 'exam-check-txt');
       txt.appendChild(el('span', 'exam-check-title', it.title));
       txt.appendChild(el('span', 'exam-check-sub', it.sub + (it.auto ? ' · automatique' : '')));
+      if (it.counter && x.annales) {
+        var nb = el('div', 'exam-notes');
+        for (var q = 0; q < Math.min(2, x.annales); q++) (function (q) {
+          var ni = el('input'); ni.type = 'number'; ni.min = 0; ni.max = 20; ni.step = 0.5; ni.inputMode = 'decimal'; ni.placeholder = '… /20';
+          ni.setAttribute('aria-label', 'Note du sujet blanc ' + (q + 1) + ' sur 20');
+          if ((x.notes || [])[q] != null) ni.value = x.notes[q];
+          ni.addEventListener('change', function () { setMockNote(e.id, q, ni.value); save(); });
+          nb.appendChild(ni);
+        })(q);
+        txt.appendChild(nb);
+      }
       row.appendChild(txt);
       var right = el('span', 'exam-check-w', '+' + it.w + ' %');
       if (it.counter) {
         var wrap = el('span', 'exam-counter');
         var minus = el('button', 'btn', '−'); minus.type = 'button'; minus.setAttribute('aria-label', 'Retirer un sujet blanc'); minus.disabled = !(x.annales > 0);
-        minus.addEventListener('click', function () { examData(e).annales = Math.max(0, (x.annales || 0) - 1); planWeek(true); });
+        minus.addEventListener('click', function () { examData(e).annales = Math.max(0, (x.annales || 0) - 1); if (x.notes) x.notes = x.notes.slice(0, x.annales); planWeek(true); });
         var plus = el('button', 'btn', '+'); plus.type = 'button'; plus.setAttribute('aria-label', 'Ajouter un sujet blanc fait');
         plus.addEventListener('click', function () { examData(e).annales = (x.annales || 0) + 1; planWeek(true); });
         wrap.appendChild(minus); wrap.appendChild(plus); wrap.appendChild(right);
@@ -3385,7 +3661,7 @@ input::placeholder,textarea::placeholder{color:#92939d}
   var openSess = null;
   function openSession(e) {
     if (e.examId) return openExamSession(e);
-    var c = chapterById(e.chapterId);
+    var c = chapterById(e.chapterId), nt = c && nextTask(c);
     openSess = e.id;
     var task = TASKS[e.task] || TASKS.reviser, d = parseKey(e.date);
     document.getElementById('sess-eyebrow').textContent = task.label + ' · ' + DAYS[(d.getDay() + 6) % 7] + ' ' + d.getDate() + ' · ' + e.start + '-' + e.end;
@@ -3395,22 +3671,30 @@ input::placeholder,textarea::placeholder{color:#92939d}
     if (c) sp.appendChild(stepper(c));
     var acts = document.getElementById('sess-actions'); acts.textContent = '';
     var ask = document.getElementById('sess-ask');
-    var current = c && nextTask(c) && nextTask(c).task === e.task;
+    var current = nt && nt.task === e.task, later = nt && STEP[e.task] > STEP[nt.task];
     document.getElementById('sess-missed').hidden = !!e.done || !current;
     if (e.done) { ask.textContent = 'Séance faite' + (e.rating ? ', notée « ' + e.rating + ' »' : '') + '.'; }
+    else if (later) { ask.textContent = 'Séance prévue après l\'étape « ' + TASKS[nt.task].label + ' » de ce chapitre.'; }
     else if (!current) { ask.textContent = 'Cette étape du chapitre est déjà faite ou n\'existe plus.'; }
     else if (e.task === 'lire' || e.task === 'resumer') {
       ask.textContent = '';
-      var b = el('button', 'btn btn-primary', 'C\'est fait'); b.type = 'button';
+      acts.appendChild(focusButton(e));
+      var b = el('button', 'btn', 'C\'est fait'); b.type = 'button';
       b.addEventListener('click', function () { closeSession(); completeChapter(c, null, e.id); });
       acts.appendChild(b);
     } else {
       ask.textContent = 'Fait ? Dis comment ça s\'est passé : la date du prochain rappel en dépend.';
-      RATINGS.forEach(function (r, i) {
-        var b = el('button', i === 1 ? 'btn btn-primary' : 'btn', r.label); b.type = 'button';
+      acts.appendChild(focusButton(e));
+      RATINGS.forEach(function (r) {
+        var b = el('button', 'btn', r.label); b.type = 'button';
         b.addEventListener('click', function () { closeSession(); completeChapter(c, r.key, e.id); });
         acts.appendChild(b);
       });
+    }
+    if (c && canQuiz(c)) {
+      var q = el('button', 'btn', 'Questions sur ce chapitre'); q.type = 'button';
+      q.addEventListener('click', function () { closeSession(); openQuiz(c, e.id); });
+      acts.appendChild(q);
     }
     document.getElementById('sess-overlay').hidden = false;
   }
@@ -3431,7 +3715,14 @@ input::placeholder,textarea::placeholder{color:#92939d}
     else {
       ask.textContent = exam ? 'Examen dans ' + daysTo(exam.date) + ' jour' + (daysTo(exam.date) > 1 ? 's' : '') + '.' : '';
       var b = el('button', 'btn btn-primary', 'C\'est fait'); b.type = 'button';
-      b.addEventListener('click', function () { closeSession(); completeExamTask(e); });
+      var note = null;
+      if (e.task === 'annale') {
+        var nl = el('label', 'field', 'Note sur 20 (facultatif)'); note = el('input'); note.type = 'number'; note.min = 0; note.max = 20; note.step = 0.5; note.inputMode = 'decimal';
+        nl.appendChild(note); acts.appendChild(nl);
+      }
+      b.addEventListener('click', function () { var v = note && note.value; closeSession(); completeExamTask(e, v); });
+      if (!e.done) acts.appendChild(focusButton(e));
+      b.className = 'btn';
       acts.appendChild(b);
       var g = el('button', 'btn', 'Voir l\'examen'); g.type = 'button';
       g.addEventListener('click', function () { closeSession(); view = 'exams'; render(); });
@@ -3445,64 +3736,157 @@ input::placeholder,textarea::placeholder{color:#92939d}
   // Chaque chapitre non maîtrisé reçoit sa prochaine étape, dès que possible et avant sa date limite,
   // dans les trous de la journée de travail (hors cours, trajets et créneaux réservés).
   var planHabits = null;
+  var STEP = { lire: 0, resumer: 1, exercer: 2, reviser: 3 };
+  function stepLen(c, task) {
+    var mins = chapterMinutes(c);
+    var len = task === 'lire' ? (mins ? clamp(round15(mins), 15, 120) : 45) : task === 'resumer' ? (mins ? clamp(round15(mins * 1.3), 30, 150) : 60) : task === 'exercer' ? 60 : 30;
+    return Math.min(len, state.settings.maxPerDay);
+  }
+  function blockedDay(k) { return state.settings.skipAllDay !== false && state.events.some(function (e) { return e.allDay && e.date === k; }); }
+  function replan() { if (state.events.some(function (e) { return e.auto && !e.done && e.date >= todayKey(); })) planWeek(true); else save(); }
+
+  // Temps libre d'une journée pour réviser, sans dépasser le maximum choisi.
+  function freeMinutes(k) {
+    var st = state.settings, now = new Date();
+    if (blockedDay(k)) return 0;
+    var at = Math.max(hm(st.dayStart), k === todayKey() ? now.getHours() * 60 + now.getMinutes() : 0), end = hm(st.dayEnd), free = 0, used = 0;
+    var busy = [];
+    eventsOn(k).forEach(function (e) {
+      if (e.allDay) return;
+      if (e.kind === 'revision') { if (!e.done) return; used += hm(e.end) - hm(e.start); }
+      var p = e.kind === 'revision' || e.reserved ? 10 : st.travel;
+      busy.push([hm(e.start) - p, hm(e.end) + p]);
+    });
+    busy.sort(function (a, b) { return a[0] - b[0]; }).concat([[end, end]]).forEach(function (b) {
+      var gap = Math.min(b[0], end) - at; if (gap >= 30) free += gap; at = Math.max(at, b[1]);
+    });
+    return Math.max(0, Math.min(free, st.maxPerDay - used));
+  }
+  function chapterNeed(c) {
+    if (c.stage >= 4) return 0;
+    return ['lire', 'resumer', 'exercer', 'reviser'].reduce(function (n, t) { return n + (STEP[t] >= c.stage ? stepLen(c, t) : 0); }, 0);
+  }
+  function examNeed(e) {
+    var sj = examSubject(e), x = state.exams[e.id] || {}, d = daysTo(e.date);
+    return (sj ? subjectChapters(sj.name) : []).reduce(function (n, c) { return n + chapterNeed(c); }, 0) + (2 - Math.min(2, x.annales || 0)) * Math.min(120, state.settings.maxPerDay) + Math.min(2, Math.max(0, d)) * Math.min(60, state.settings.maxPerDay);
+  }
+  function freeOn(k) { memo.free = memo.free || {}; if (!(k in memo.free)) memo.free[k] = freeMinutes(k); return memo.free[k]; }
+  // La préparation commence à J-21, ou plus tôt quand trois semaines ne suffisent pas.
+  function examWindow(e) {
+    memo.win = memo.win || {};
+    if (memo.win[e.id]) return memo.win[e.id];
+    var w = EXAM_WINDOW, d = daysTo(e.date);
+    if (d > EXAM_WINDOW && d <= 120) {
+      var need = examNeed(e), cap = 0;
+      for (var i = 1; i <= 60 && i <= d; i++) { cap += freeOn(keyOf(addDays(parseKey(e.date), -i))); w = Math.max(EXAM_WINDOW, i); if (i >= EXAM_WINDOW && need <= cap * 0.8) break; }
+    }
+    return memo.win[e.id] = w;
+  }
+  function examOutlook(e) {
+    if (!memo.look) memo.look = Core.outlook(upcomingExams().map(function (x) { return { id: x.id, date: x.date, need: examNeed(x) }; }), todayKey(), freeOn);
+    return memo.look[e.id];
+  }
+  function hours(m) { return m < 60 ? '~' + Math.round(m) + ' min' : '~' + Math.round(m / 60) + ' h'; }
+  function outlookText(o) {
+    var total = o.need + o.before, work = hours(total) + ' de travail' + (o.before ? ' (examens précédents compris)' : '') + ' pour ' + hours(o.free) + ' libres d\'ici là';
+    if (o.level === 'short') return 'Il manque ' + hours(-o.spare) + ' : ' + work + '. Augmente « Révisions par jour » dans Réglages, libère un créneau ou choisis les chapitres prioritaires.';
+    if (o.level === 'tight') return 'Ça passe, mais c\'est serré : ' + work + '. Ne saute pas de séance.';
+    return 'C\'est faisable : ' + work + '.';
+  }
+
+  // Toutes les étapes restantes d'un chapitre, chacune après la précédente. Avec un examen, chaque
+  // étape a une date limite : lu et résumé à J-8, exercé à J-3, rappels jusqu'à J-1.
+  function chapterJobs(c, ex) {
+    var t = nextTask(c); if (!t || t.blocked) return [];
+    var jobs = [], names = ['lire', 'resumer', 'exercer', 'reviser'], close = ex ? daysTo(ex.date) : 99;
+    var at = function (n) { return keyOf(addDays(parseKey(ex.date), -n)); };
+    var caps = { lire: 8, resumer: 8, exercer: 3, reviser: 1 }, soft = { resumer: 3, exercer: 5, reviser: 4 };
+    var add = function (task, o) {
+      jobs.push(Object.assign({ c: c, task: task, len: stepLen(c, task), after: jobs[jobs.length - 1] || null, order: STEP[task], due: ex ? at(caps[task]) : null, until: ex ? at(1) : null }, o));
+    };
+    add(t.task, { from: t.from, due: t.due });
+    for (var i = STEP[t.task] + 1; i < 4; i++) add(names[i], { gap: names[i] === 'reviser' ? (ex ? (close >= 10 ? 2 : 1) : 4) : close >= 6 ? 1 : 0, soft: soft[names[i]] });
+    if (ex && close >= 8 && (c.reviews || 0) + 1 < MASTERY_REVIEWS) add('reviser', { gap: 3, optional: true });
+    return jobs;
+  }
+
   function planWeek(silent) {
-    syncSubjects();
+    syncSubjects(); memo = {};
     planHabits = habits();
-    var wkKey = keyOf(weekStart), endKey = keyOf(addDays(weekStart, 6));
-    var now = new Date(), tk = keyOf(now), nowM = now.getHours() * 60 + now.getMinutes();
-    // Séances passées non faites : marquées « non faites ». Séances à venir non faites : recalculées.
+    var now = new Date(), tk = keyOf(now), nowM = now.getHours() * 60 + now.getMinutes(), kept = [];
     state.events = state.events.filter(function (e) {
-      if (e.kind !== 'revision' || !e.auto || e.done) return true;
-      var future = e.date > tk || (e.date === tk && hm(e.start) >= nowM);
-      if (!future) { e.missed = true; return true; }
-      return false;
+      if (e.kind !== 'revision' || e.done || !(e.chapterId || e.examId)) return true;
+      if (e.date < tk || (e.date === tk && hm(e.end) <= nowM)) { if (e.auto) e.missed = true; return true; }
+      // Séance en cours ou déplacée à la main : on n'y touche pas, tant que son étape reste à faire.
+      if (!(e.pinned || !e.auto || (e.date === tk && hm(e.start) <= nowM))) return false;
+      var c = e.chapterId && chapterById(e.chapterId);
+      if (e.chapterId && (!c || !nextTask(c) || STEP[e.task] < c.stage)) return false;
+      kept.push(e); return true;
     });
-    var tasks = [];
-    state.chapters.forEach(function (c) {
-      var t = nextTask(c);
-      if (!t || t.blocked) return;
-      var from = t.from > tk ? t.from : tk;
-      if (from > endKey || from < wkKey && endKey < tk) return;
-      tasks.push({ c: c, t: t, from: from < wkKey ? wkKey : from });
+    memo = {};
+    var exams = upcomingExams(), active = exams.filter(function (e) { return daysTo(e.date) <= examWindow(e); });
+    var weekEnd = [keyOf(addDays(mondayOf(now), 6)), keyOf(addDays(weekStart, 6))].sort()[1];
+    var horizon = [weekEnd, keyOf(addDays(now, 42))].sort()[0];
+    active.forEach(function (e) { var last = keyOf(addDays(parseKey(e.date), -1)); if (last > horizon) horizon = last; });
+
+    var jobs = [], seq = 0;
+    state.chapters.slice().sort(chapterOrder).forEach(function (c) {
+      var ex = examForChapter(c), list = chapterJobs(c, ex);
+      // seq garde l'ordre des chapitres sans bloquer les suivants quand une lecture est déplacée.
+      list.forEach(function (j) { j.seq = seq++; j.ex = ex; jobs.push(j); });
     });
-    examTasks(tk, endKey).forEach(function (x) { if (x.from < wkKey) x.from = wkKey; tasks.push(x); });
-    tasks.sort(function (a, b) { return a.t.due < b.t.due ? -1 : a.t.due > b.t.due ? 1 : a.t.len - b.t.len; });
-    var placed = 0, missing = [];
-    tasks.forEach(function (x) {
-      for (var d = parseKey(x.from); keyOf(d) <= endKey; d = addDays(d, 1)) {
-        var k = keyOf(d);
-        if (k < tk) continue;
-        if (x.exact && k !== x.from) break;
-        var slot = findSlot(k, x.t.len, k === tk ? nowM : 0);
-        if (slot && x.exam) {
-          state.events.push({ id: uid(), date: k, start: slot.start, end: slot.end, title: TASKS[x.t.task].verb + ' · ' + x.name, course: x.name, chapterName: x.label, examId: x.exam.id, task: x.t.task, kind: 'revision', formation: x.fid, room: '', teacher: '', auto: true, source: 'planning', due: x.t.due });
-          placed++; return;
-        }
-        if (slot) {
-          state.events.push({ id: uid(), date: k, start: slot.start, end: slot.end, title: TASKS[x.t.task].verb + ' ' + x.c.course + ' · ' + x.c.name, course: x.c.course, chapterName: x.c.name, chapterId: x.c.id, task: x.t.task, pages: x.c.pages || null, kind: 'revision', formation: x.c.formation, room: '', teacher: '', auto: true, source: 'planning', due: x.t.due });
-          placed++; return;
-        }
-      }
-      missing.push(x);
+    examTasks(tk, horizon).forEach(function (x) {
+      jobs.push({ x: x, ex: x.exam, task: x.t.task, len: Math.min(x.t.len, state.settings.maxPerDay), from: x.from, due: x.t.due, exact: x.exact ? x.from : null, until: keyOf(addDays(parseKey(x.exam.date), -1)), order: -1, seq: seq++ });
     });
+    kept.forEach(function (e) {
+      var j = jobs.filter(function (j) { return !j.placed && j.task === e.task && (e.chapterId ? j.c && j.c.id === e.chapterId : j.x && j.ex.id === e.examId && (!j.exact || j.exact === e.date)); })[0];
+      if (j) { j.placed = { date: e.date, end: hm(e.end) }; j.fixed = true; }
+    });
+
+    var fail = {}, ids = {}; state.events.forEach(function (e) { ids[e.id] = true; });
+    var res = Core.schedule({ jobs: jobs, today: tk, horizon: horizon, place: function (j, day, min) {
+      var from = Math.max(day === tk ? nowM : 0, min ? min + 10 : 0), f = fail[day];
+      if (f && j.len >= f.len && from >= f.from) return null;
+      var slot = findSlot(day, j.len, from);
+      if (!slot) { if (!f || j.len < f.len) fail[day] = { len: j.len, from: from }; return null; }
+      // Même séance, même identifiant sur tous les appareils.
+      var ref = j.c ? j.c.id : j.ex.id, id = ['s', ref, j.task, day].join('-'), n = 2;
+      while (ids[id]) id = ['s', ref, j.task, day, n++].join('-');
+      ids[id] = true;
+      var ev = { id: id, date: day, start: slot.start, end: slot.end, task: j.task, kind: 'revision', room: '', teacher: '', auto: true, source: 'planning' };
+      state.events.push(Object.assign(ev, j.c
+        ? { title: TASKS[j.task].verb + ' ' + j.c.course + ' · ' + j.c.name, course: j.c.course, chapterName: j.c.name, chapterId: j.c.id, pages: j.c.pages || null, formation: j.c.formation }
+        : { title: TASKS[j.task].verb + ' · ' + j.x.name, course: j.x.name, chapterName: j.x.label, examId: j.ex.id, formation: j.x.fid }));
+      return { end: hm(slot.end) };
+    } });
+    // Sans examen, seule la prochaine étape doit absolument tenir dans la période.
+    var missing = res.missing.filter(function (j) { return j.ex || (!j.after && (!j.from || j.from <= horizon) && j.due <= horizon); });
     save();
-    if (silent && !missing.length) return;
-    var banner = document.getElementById('plan-banner');
+    var banner = document.getElementById('plan-banner'), placed = res.placed.length;
+    if (silent && !missing.length) { banner.hidden = true; return; }
     banner.textContent = '';
     banner.appendChild(el('span', missing.length ? 'pill pill-warn' : 'pill', missing.length ? 'INCOMPLET' : 'PLANIFIÉ'));
-    var msg = el('span');
-    if (!state.chapters.length && !placed && !missing.length) msg.textContent = 'Ajoute d\'abord les chapitres que tu as reçus, dans l\'onglet Cours : le planning place ensuite chaque étape (lire, résumer, s\'exercer, rappels).';
-    else if (!placed && !missing.length) msg.textContent = 'Rien à placer cette semaine : tous tes chapitres sont à jour ou leur prochaine étape tombe plus tard.';
+    var msg = el('span'), text = '';
+    if (!state.chapters.length && !placed && !missing.length) text = 'Ajoute d\'abord les chapitres que tu as reçus, dans l\'onglet Cours : le planning place ensuite chaque étape (lire, résumer, s\'exercer, rappels).';
+    else if (!placed && !missing.length) text = 'Rien à placer : tous tes chapitres sont à jour ou leur prochaine étape tombe plus tard.';
     else {
-      msg.appendChild(document.createTextNode(placed + ' séance' + (placed > 1 ? 's' : '') + ' de travail placée' + (placed > 1 ? 's' : '') + '.'));
-      if (missing.length) msg.appendChild(document.createTextNode(' Pas de place pour : ' + missing.map(function (x) { return TASKS[x.t.task].label.toLowerCase() + ' ' + (x.c ? x.c.course + ' (' + x.c.name + ')' : x.name); }).join(', ') + '. Augmente le maximum par jour ou élargis ta journée dans Réglages.'));
+      text = placed + ' séance' + (placed > 1 ? 's' : '') + ' placée' + (placed > 1 ? 's' : '') + ' jusqu\'au ' + dateLabel(horizon).toLowerCase() + '.';
+      active.forEach(function (e) {
+        var list = missing.filter(function (j) { return j.ex && j.ex.id === e.id; }); if (!list.length) return;
+        text += ' Il manque ' + hours(list.reduce(function (n, j) { return n + j.len; }, 0)) + ' avant ' + e.title + ' (' + shortDate(e.date) + ').';
+      });
+      var other = missing.filter(function (j) { return !j.ex; });
+      if (other.length) text += ' Pas de place pour : ' + other.slice(0, 4).map(function (j) { return TASKS[j.task].label.toLowerCase() + ' ' + j.c.course + ' (' + j.c.name + ')'; }).join(', ') + (other.length > 4 ? '…' : '') + '.';
+      if (missing.length) text += ' Augmente le maximum par jour ou élargis ta journée dans Réglages.';
     }
+    msg.textContent = text;
     banner.appendChild(msg);
     banner.hidden = false;
   }
 
   function findSlot(k, len, notBefore) {
     var st = state.settings, gap = 10;
+    if (blockedDay(k)) return null;
     var busy = [];
     eventsOn(k).forEach(function (e) {
       if (e.allDay) return;
@@ -3630,15 +4014,15 @@ input::placeholder,textarea::placeholder{color:#92939d}
     };
     syncEditedWeek(date);
     if (editingId) {
-      state.events = state.events.map(function (e) { return e.id === editingId ? Object.assign({}, e, base, { date: date, auto: false }) : e; });
-      closeForm(); save(); toast('Modifié.');
+      state.events = state.events.map(function (e) { return e.id === editingId ? Object.assign({}, e, base, { date: date }, e.chapterId || e.examId ? { pinned: true, missed: false, kind: 'revision' } : { auto: false }) : e; });
+      closeForm(); replan(); toast('Modifié.');
       return;
     }
     state.events.push(Object.assign({ id: uid(), date: date, source: 'manuel' }, base));
     closeForm();
     weekStart = mondayOf(parseKey(date));
     selDay = (parseKey(date).getDay() + 6) % 7;
-    save();
+    replan();
     toast(base.kind==='examen'?'Examen ajouté.':'Événement ajouté.');
   }
 
@@ -3697,6 +4081,8 @@ input::placeholder,textarea::placeholder{color:#92939d}
     var id = editingChap;
     state.chapters = state.chapters.filter(function (c) { return c.id !== id; });
     state.events = state.events.filter(function (e) { return e.chapterId !== id || e.done; });
+    state.cards = state.cards.filter(function (x) { return x.ch !== id; }); state.quizzes = state.quizzes.filter(function (x) { return x.ch !== id; });
+    if (remote.on) api('text/' + id, { method: 'DELETE' }).catch(function () {});
     closeChapter(); save(); toast('Chapitre supprimé.', 0, true);
   });
   document.getElementById('sess-close').addEventListener('click', closeSession);
@@ -3728,7 +4114,8 @@ input::placeholder,textarea::placeholder{color:#92939d}
     state.settings.travel = +document.getElementById('s-travel').value;
     state.settings.maxPerDay = +document.getElementById('s-max').value;
     state.settings.useAI = document.getElementById('s-ai').checked;
-    save(); toast('Réglages enregistrés. Relance « Planifier mes révisions » pour les appliquer.');
+    state.settings.skipAllDay = byId('s-allday').checked;
+    replan(); toast('Réglages enregistrés.');
   });
   document.getElementById('add-reserved').addEventListener('click', function () {
     state.settings.reserved = (state.settings.reserved || []).concat([{ id: uid(), day: 0, start: '18:00', end: '19:30', label: '' }]);
@@ -4148,8 +4535,9 @@ input::placeholder,textarea::placeholder{color:#92939d}
 
   function askClaude(text) {
     if (!state.settings.useAI) return Promise.reject({ code: 'off' });
-    if (!window.claude || typeof window.claude.use !== 'function') return Promise.reject({ code: 'not_granted' });
-    return window.claude.use('sample').then(function (sample) {
+    var claude = window.claude && typeof window.claude.use === 'function', today = new Date();
+    if (!claude && !remote.on) return Promise.reject({ code: 'not_granted' });
+    return (!claude ? aiCall('timetable', { today: keyOf(today) + ' (' + DAYS[(today.getDay() + 6) % 7] + ')', text: text.slice(0, 12000) }) : window.claude.use('sample').then(function (sample) {
       if (!sample) throw { code: 'not_granted' };
       var now = new Date();
       var prompt = [
@@ -4160,7 +4548,7 @@ input::placeholder,textarea::placeholder{color:#92939d}
         '', 'Texte :', text.slice(0, 12000)
       ].join('\n');
       return sample.json(prompt, { modelTier: 'default' });
-    }).then(function (res) {
+    })).then(function (res) {
       var list = res && Array.isArray(res.events) ? res.events : [];
       return list.filter(function (e) { return e && /^\d{4}-\d{2}-\d{2}$/.test(e.date || '') && e.title && (e.allDay || (/^\d{2}:\d{2}$/.test(e.start || '') && /^\d{2}:\d{2}$/.test(e.end || ''))); })
         .map(function (e) { return { date: e.date, start: e.start, end: e.end, title: String(e.title), kind: KINDS[e.kind] ? e.kind : null, room: e.room || '', teacher: e.teacher || '', allDay: !!e.allDay }; });
@@ -4178,7 +4566,7 @@ input::placeholder,textarea::placeholder{color:#92939d}
   function claudeError(e) {
     var c = e && e.code;
     if (c === 'off') return "Format d'emploi du temps non reconnu. Ajoute les cours avec « Ajouter », ou active l'IA dans Réglages pour lire les formats inconnus.";
-    if (c === 'not_granted') return "Ce PDF a un format inconnu et sa lecture par l'IA n'est pas autorisée. Accepte la demande d'accès quand elle s'affiche, ou ajoute les cours avec « Ajouter ».";
+    if (c === 'not_granted') return "Ce PDF a un format inconnu et l'IA n'est pas disponible ici. Vérifie ta connexion, ou ajoute les cours avec « Ajouter ».";
     if (c === 'rate_limited') return "Trop de demandes d'un coup. Réessaie dans une minute.";
     return "L'analyse n'a pas abouti. Réessaie, ou ajoute le cours avec « Ajouter ».";
   }
@@ -4281,7 +4669,7 @@ input::placeholder,textarea::placeholder{color:#92939d}
     selDay = null;
     view = 'week';
     var fresh = syncSubjects();
-    closeImport(); save();
+    closeImport(); replan();
     toast(added + ' élément' + (added > 1 ? 's' : '') + ' ajouté' + (added > 1 ? 's' : '') + ' à ton planning.' + (fresh.length ? ' Nouvelle' + (fresh.length > 1 ? 's matières' : ' matière') + ' : ' + fresh.map(function (x) { return x.name; }).join(', ') + '.' : ''), fresh.length ? 6000 : undefined);
   }
 
@@ -4304,8 +4692,8 @@ input::placeholder,textarea::placeholder{color:#92939d}
     var btn = document.getElementById('delete-event');
     if (btn.dataset.confirm !== '1') { btn.dataset.confirm = '1'; btn.textContent = 'Confirmer la suppression'; return; }
     btn.dataset.confirm = ''; btn.textContent = 'Supprimer';
-    state.events = state.events.filter(function (e) { return e.id !== editingId; });
-    closeForm(); save(); toast('Supprimé.', 0, true);
+    dropEvent(editingId);
+    closeForm(); replan(); toast('Supprimé.', 0, true);
   });
   document.getElementById('save-formations').addEventListener('click', function () {
     state.formations = state.formations.map(function (f) {
@@ -5170,7 +5558,7 @@ input::placeholder,textarea::placeholder{color:#92939d}
   var assetsNs = null, entryPick = null;
   var LAST_IMG_KEY = 'metanoia-last-image';
   function motImages() { return (state.motivation && state.motivation.images) || []; }
-  function imgUrl(id) { return '/_blob/' + id; }
+  function imgUrl(id) { return (remote.on ? '/api/images/' : '/_blob/') + id; }
   function pickEntryImage() {
     var list = motImages();
     if (!list.length) return null;
@@ -5221,7 +5609,7 @@ input::placeholder,textarea::placeholder{color:#92939d}
 
   // Les grosses photos sont réduites (1600 px, JPEG) pour s'afficher vite sur téléphone.
   function shrink(file) {
-    if (file.size < 1200000 || file.type === 'image/gif') return Promise.resolve(file);
+    if (file.size < 900000 || file.type === 'image/gif') return Promise.resolve(file);
     return new Promise(function (resolve) {
       var url = URL.createObjectURL(file), im = new Image();
       im.onload = function () {
@@ -5324,7 +5712,7 @@ input::placeholder,textarea::placeholder{color:#92939d}
     if(s.demo){
       const notice=put(root,'div','sample-note');
       put(notice,'span','','Semaine d’exemple · Ton planning reste inchangé.');
-      action(notice,'quit','Quitter l’exemple',()=>{s.demo=false;change(s.offset);byId('start-demo').focus()},'text-link','close').id='quit-demo';
+      action(notice,'quit','Quitter l’exemple',()=>{s.demo=false;renderNow();change(s.offset);byId('start-demo').focus()},'text-link','close').id='quit-demo';
     }
     const top=put(root,'div','week-tools');
     top.toggleAttribute('data-away',s.offset!==0);
@@ -5485,6 +5873,425 @@ input::placeholder,textarea::placeholder{color:#92939d}
     window.claude.use('assets').then(function (a) { assetsNs = a || null; renderEntry(); renderMotivation(); }).catch(function () {});
   }
 
+  function button(text, cls, fn) { var b = el('button', 'btn' + (cls ? ' ' + cls : ''), text); b.type = 'button'; b.addEventListener('click', fn); return b; }
+  function dropEvent(id) {
+    var e = state.events.filter(function (x) { return x.id === id; })[0]; if (!e) return;
+    // Supprimé ici : l'agenda de l'université ne le fait pas revenir.
+    if (e.cal) state.settings.calendars = state.settings.calendars.map(function (c) { return c.id === e.cal ? Object.assign({}, c, { hidden: (c.hidden || []).concat([e.uid]) }) : c; });
+    state.events = state.events.filter(function (x) { return x.id !== id && !(x.examId === id && !x.done); });
+  }
+  function eventById(id) { return state.events.filter(function (e) { return e.id === id; })[0] || null; }
+  function openEvent(e) {
+    if (e.muscu) openVolet('muscu', 'entrainement');
+    else if (e.reserved) navigate('setup');
+    else if (e.chapterId || e.examId) openSession(e);
+    else openForm(e);
+  }
+
+  // ---------- maintenant ----------
+  function renderNow() {
+    var box = byId('now'), now = new Date(), tk = keyOf(now), m = now.getHours() * 60 + now.getMinutes();
+    box.textContent = ''; box.hidden = true;
+    if (plateState.demo) return;
+    var today = eventsOn(tk).filter(function (e) { return !e.allDay && e.start && e.end; });
+    var open = today.filter(function (e) { return !e.done; });
+    var running = readFocus(), live = running && eventById(running.id);
+    var cur = open.filter(function (e) { return hm(e.start) <= m && hm(e.end) > m; }).sort(function (a, b) { return (PRIORITY[b.kind] || 0) - (PRIORITY[a.kind] || 0); })[0];
+    var next = open.filter(function (e) { return hm(e.start) > m; });
+    var late = open.filter(function (e) { return e.kind === 'revision' && hm(e.end) <= m && studyNow(e); })[0];
+    var show = live || cur || next[0] || late, when = '', act = null;
+    if (show) {
+      if (live) { when = 'Séance en cours'; act = button('Reprendre', 'btn-primary', function () { showFocus(); }); }
+      else if (show === cur) when = 'Maintenant · jusqu\'à ' + show.end;
+      else if (show === late) when = 'À rattraper';
+      else { var left = hm(show.start) - m; when = 'À suivre · ' + show.start + (left <= 90 ? ' (dans ' + left + ' min)' : ''); }
+      if (!act) act = studyNow(show) ? button('Commencer', 'btn-primary', function () { startFocus(show); }) : button('Voir', '', function () { openEvent(show); });
+    } else {
+      var soon = null;
+      for (var i = 1; i <= 7 && !soon; i++) soon = eventsOn(keyOf(addDays(now, i))).filter(function (e) { return !e.done && !e.allDay; })[0];
+      if (!soon) return;
+      show = soon; when = (daysTo(soon.date) === 1 ? 'Demain' : dateLabel(soon.date)) + ' · ' + soon.start;
+      act = button('Voir', '', function () { openEvent(soon); });
+    }
+    var top = el('div', 'now-top'), copy = el('div', 'now-copy');
+    copy.appendChild(el('span', 'now-when', when));
+    copy.appendChild(el('h2', null, show.chapterId || show.examId ? (TASKS[show.task] || TASKS.reviser).label + ' · ' + (show.chapterName || show.course) : show.title));
+    var sub = [show.chapterId || show.examId ? show.course : KINDS[show.kind], show.room, show.teacher].filter(Boolean).join(' · ');
+    if (sub) copy.appendChild(el('span', 'now-sub', sub));
+    top.appendChild(copy); top.appendChild(act); box.appendChild(top);
+    var rest = next.filter(function (e) { return e !== show; }).slice(0, 3);
+    if (rest.length) {
+      var list = el('div', 'now-next');
+      rest.forEach(function (e) {
+        var b = el('button'); b.type = 'button';
+        b.appendChild(el('time', null, e.start)); b.appendChild(el('span', null, e.title));
+        b.addEventListener('click', function () { openEvent(e); }); list.appendChild(b);
+      });
+      box.appendChild(list);
+    }
+    box.hidden = false;
+  }
+  // Une séance qu'on peut commencer tout de suite : son étape est bien la prochaine du chapitre.
+  function studyNow(e) {
+    if (e.kind !== 'revision' || e.done) return false;
+    if (!e.chapterId) return true;
+    var c = chapterById(e.chapterId), t = c && nextTask(c);
+    return !!t && t.task === e.task;
+  }
+
+  // ---------- minuteur ----------
+  var FOCUS_KEY = 'metanoia-focus', focusTimer = 0, focusLock = null, audio = null;
+  function readFocus() { try { return JSON.parse(localStorage.getItem(FOCUS_KEY)); } catch (e) { return null; } }
+  function writeFocus(f) { try { if (f) localStorage.setItem(FOCUS_KEY, JSON.stringify(f)); else localStorage.removeItem(FOCUS_KEY); } catch (e) {} }
+  function focusLeft(f) { return f.end ? Math.round((f.end - Date.now()) / 1000) : f.left; }
+  function focusButton(e) {
+    var f = readFocus(), same = f && f.id === e.id, len = hm(e.end) - hm(e.start);
+    return button(same ? 'Reprendre le minuteur' : 'Commencer (' + fmtMin(len) + ')', 'btn-primary', function () { closeSession(); if (same) showFocus(); else startFocus(e); });
+  }
+  function startFocus(e) {
+    var sec = (hm(e.end) - hm(e.start)) * 60;
+    writeFocus({ id: e.id, total: sec, end: Date.now() + sec * 1000, left: sec, rung: false });
+    try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch (x) {}
+    showFocus();
+  }
+  function showFocus() {
+    var f = readFocus(), e = f && eventById(f.id); if (!e) { writeFocus(null); renderNow(); return; }
+    var task = TASKS[e.task], c = e.chapterId && chapterById(e.chapterId);
+    byId('focus-eyebrow').textContent = task ? task.label + ' · ' + (e.course || '') : KINDS[e.kind];
+    byId('focus-title').textContent = e.chapterName || e.title;
+    byId('focus-todo').textContent = task ? task.consigne : '';
+    byId('focus-quiz').hidden = !(c && (e.task === 'exercer' || e.task === 'reviser') && canQuiz(c));
+    if (!byId('focus').open) byId('focus').showModal();
+    clearInterval(focusTimer); focusTimer = setInterval(tickFocus, 500); tickFocus();
+    if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (l) { focusLock = l; }).catch(function () {});
+  }
+  function tickFocus() {
+    var f = readFocus(); if (!f) return;
+    var left = focusLeft(f), t = Math.abs(left);
+    byId('focus-time').textContent = (left < 0 ? '+' : '') + pad(Math.floor(t / 60)) + ':' + pad(t % 60);
+    byId('focus-bar').value = clamp(1 - left / f.total, 0, 1);
+    byId('focus').dataset.over = String(left <= 0);
+    byId('focus-pause').textContent = f.end ? 'Pause' : 'Reprendre';
+    if (left <= 0 && !f.rung) { f.rung = true; writeFocus(f); ring(); }
+  }
+  function ring() {
+    if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+    try {
+      [0, 0.35, 0.7].forEach(function (d) {
+        var o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + d;
+        o.frequency.value = 740; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.25, t + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
+        o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t + 0.32);
+      });
+    } catch (e) {}
+  }
+  byId('focus').addEventListener('close', function () { clearInterval(focusTimer); if (focusLock) { focusLock.release().catch(function () {}); focusLock = null; } renderNow(); });
+  byId('focus-close').onclick = function () { byId('focus').close(); };
+  byId('focus-pause').onclick = function () { var f = readFocus(); if (!f) return; if (f.end) { f.left = focusLeft(f); f.end = null; } else f.end = Date.now() + f.left * 1000; writeFocus(f); tickFocus(); };
+  byId('focus-more').onclick = function () { var f = readFocus(); if (!f) return; f.total += 300; if (f.end) f.end = Math.max(f.end, Date.now()) + 3e5; else f.left = Math.max(0, f.left) + 300; f.rung = false; writeFocus(f); tickFocus(); };
+  byId('focus-quiz').onclick = function () { var f = readFocus(), e = f && eventById(f.id); byId('focus').close(); if (e) openQuiz(chapterById(e.chapterId), e.id); };
+  byId('focus-done').onclick = function () {
+    var f = readFocus(), e = f && eventById(f.id); writeFocus(null); byId('focus').close();
+    if (!e) return;
+    if (e.chapterId || e.examId) openSession(e);
+    else { state.events = state.events.map(function (x) { return x.id === e.id ? Object.assign({}, x, { done: true }) : x; }); save(); toast('Séance faite.', 0, true); }
+  };
+
+  // ---------- questions ----------
+  function cardsOf(id) { return state.cards.filter(function (x) { return x.ch === id; }); }
+  function canQuiz(c) { return cardsOf(c.id).length > 0 || aiOn(); }
+  function quizScore(id) {
+    var list = state.quizzes.filter(function (x) { return x.ch === id; }).sort(function (a, b) { return a.at < b.at ? -1 : 1; });
+    return list.length ? list[list.length - 1].score : null;
+  }
+  // Le texte des chapitres reste côté serveur, hors de la copie synchronisée.
+  function storeTexts(list) {
+    if (!aiOn()) return;
+    var ok = [];
+    list.filter(function (x) { return x.text && x.text.trim().length >= 200; }).reduce(function (p, x) {
+      return p.then(function () { return api('text/' + x.id, { method: 'PUT', headers: { 'Content-Type': 'text/plain' }, body: x.text.slice(0, 100000) }); }).then(function (r) { if (r.ok) ok.push(x.id); }, function () {});
+    }, Promise.resolve()).then(function () {
+      if (!ok.length) return;
+      state.chapters.forEach(function (c) { if (ok.indexOf(c.id) >= 0) c.txt = true; });
+      lastSaved = snapshot(); writeLocal(); pushSoon();
+    });
+  }
+  var qz = null; // { c, sess, list, i, ok, missed, mode }
+  function openQuiz(c, sess) {
+    if (!c) return;
+    qz = { c: c, sess: sess || null };
+    byId('quiz-eyebrow').textContent = c.course; byId('quiz-title').textContent = c.name;
+    if (!byId('quiz').open) byId('quiz').showModal();
+    if (cardsOf(c.id).length) quizHome(); else makeCards();
+  }
+  function quizBody() { var b = byId('quiz-body'); b.textContent = ''; return b; }
+  function quizHome(note) {
+    var b = quizBody(), n = cardsOf(qz.c.id).length, s = quizScore(qz.c.id);
+    b.appendChild(el('p', null, n + ' question' + (n > 1 ? 's' : '') + ' sur ce chapitre.' + (s === null ? '' : ' Dernier score : ' + Math.round(s * 100) + ' %.')));
+    if (note) b.appendChild(el('p', 'hint', note));
+    var a = el('div', 'actions');
+    a.appendChild(button('Me tester', 'btn-primary', function () { startQuiz('quiz'); }));
+    a.appendChild(button('Cartes', '', function () { startQuiz('cards'); }));
+    if (aiOn() && n < 40) a.appendChild(button('Créer d\'autres questions', '', makeCards));
+    b.appendChild(a);
+  }
+  function makeCards() {
+    var c = qz.c, have = cardsOf(c.id), b = quizBody();
+    b.appendChild(el('p', null, 'Création des questions à partir de ton cours…'));
+    aiCall('cards', { chapter: c.id, name: c.name, course: c.course, part: Math.floor(have.length / 8), avoid: have.map(function (x) { return x.q; }) }).then(function (r) {
+      var known = {}; have.forEach(function (x) { known[fold(x.q)] = true; });
+      var fresh = r.cards.filter(function (x) { return !known[fold(x.q)]; }).map(function (x) { return { id: uid(), ch: c.id, q: x.q, c: x.c, w: x.w, ok: 0, ko: 0 }; });
+      if (!fresh.length) throw { code: 'error' };
+      state.cards = state.cards.concat(fresh); lastSaved = snapshot(); writeLocal(); pushSoon();
+      if (qz && qz.c.id === c.id) quizHome('Questions écrites par l\'IA à partir de ton cours : en cas de doute, ton cours a raison.');
+    }).catch(function (e) {
+      if (!qz || qz.c.id !== c.id) return;
+      if (have.length) { quizHome(e.code === 'rate_limited' ? 'Trop de demandes. Réessaie dans une minute.' : 'Pas de nouvelle question cette fois.'); return; }
+      var x = quizBody(), noText = e.code === 'no_text';
+      x.appendChild(el('p', null, noText ? 'Le texte de ce chapitre n\'est pas encore enregistré. Réimporte le document : ton avancement est conservé.' : e.code === 'rate_limited' ? 'Trop de demandes d\'un coup. Réessaie dans une minute.' : e.code === 'offline' ? 'Tu es hors ligne. Les questions se créent avec une connexion.' : 'Les questions n\'ont pas pu être créées.'));
+      var a = el('div', 'actions');
+      a.appendChild(noText ? button('Réimporter le cours', 'btn-primary', function () { byId('quiz').close(); openCourseImport(c.course); }) : button('Réessayer', 'btn-primary', makeCards));
+      x.appendChild(a);
+    });
+  }
+  function shuffle(list) { list = list.slice(); for (var i = list.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = list[i]; list[i] = list[j]; list[j] = t; } return list; }
+  function startQuiz(mode) {
+    // D'abord ce qui a été raté, puis ce qui n'a jamais été vu.
+    var rank = function (x) { return x.last === 'ko' ? 0 : !x.last ? 1 : 2 + (x.ok || 0); };
+    qz.list = shuffle(cardsOf(qz.c.id)).sort(function (a, b) { return rank(a) - rank(b); }).slice(0, 10);
+    qz.i = 0; qz.ok = 0; qz.missed = []; qz.mode = mode;
+    quizNext();
+  }
+  function quizMark(card, good) {
+    state.cards = state.cards.map(function (x) { return x.id === card.id ? Object.assign({}, x, good ? { ok: (x.ok || 0) + 1, last: 'ok' } : { ko: (x.ko || 0) + 1, last: 'ko' }) : x; });
+    if (good) qz.ok++; else qz.missed.push(card);
+  }
+  function quizNext() {
+    if (qz.i >= qz.list.length) { quizEnd(); return; }
+    var card = qz.list[qz.i], b = quizBody(), last = qz.i === qz.list.length - 1;
+    b.appendChild(el('p', 'hint', 'Question ' + (qz.i + 1) + ' sur ' + qz.list.length));
+    var acts = el('div', 'actions'), next = button(last ? 'Voir mon score' : 'Suivante', 'btn-primary', function () { qz.i++; quizNext(); });
+    if (qz.mode === 'cards') {
+      var face = el('div', 'quiz-face', card.q); b.appendChild(face);
+      acts.appendChild(button('Voir la réponse', 'btn-primary', function () {
+        face.textContent = ''; face.appendChild(el('strong', null, card.c[0])); if (card.w) face.appendChild(el('span', 'hint', card.w));
+        acts.textContent = '';
+        [['Je ne savais pas', false], ['Je savais', true]].forEach(function (x) { acts.appendChild(button(x[0], x[1] ? 'btn-primary' : '', function () { quizMark(card, x[1]); qz.i++; quizNext(); })); });
+      }));
+      b.appendChild(acts); return;
+    }
+    b.appendChild(el('p', 'quiz-q', card.q));
+    var box = el('div', 'quiz-c');
+    shuffle(card.c).forEach(function (text) {
+      box.appendChild(button(text, '', function () {
+        var good = text === card.c[0]; quizMark(card, good);
+        Array.prototype.forEach.call(box.children, function (x) { x.disabled = true; if (x.textContent === card.c[0]) x.dataset.r = 'ok'; else if (x.textContent === text) x.dataset.r = 'ko'; });
+        b.insertBefore(el('p', 'quiz-why', (good ? 'Juste. ' : 'Non : ' + card.c[0] + '. ') + (card.w || '')), acts);
+        acts.appendChild(next); next.focus();
+      }));
+    });
+    b.appendChild(box); b.appendChild(acts);
+  }
+  function quizEnd() {
+    var c = chapterById(qz.c.id), score = qz.ok / qz.list.length, b = quizBody(), sess = qz.sess;
+    if (!c) { byId('quiz').close(); return; }
+    state.quizzes = state.quizzes.filter(function (x) { return x.ch !== c.id; }).concat(state.quizzes.filter(function (x) { return x.ch === c.id; }).slice(-9), [{ id: uid(), ch: c.id, at: new Date().toISOString(), score: Math.round(score * 100) / 100, n: qz.list.length }]);
+    save();
+    b.appendChild(el('div', 'quiz-score', Math.round(score * 100) + ' %'));
+    b.appendChild(el('p', null, qz.ok + ' bonne' + (qz.ok > 1 ? 's' : '') + ' réponse' + (qz.ok > 1 ? 's' : '') + ' sur ' + qz.list.length + '.'));
+    var a = el('div', 'actions'), t = nextTask(c), key = score >= 0.85 ? 'facile' : score >= 0.6 ? 'moyen' : 'difficile';
+    if (t && (t.task === 'exercer' || t.task === 'reviser')) {
+      b.appendChild(el('p', 'hint', 'D\'après ton score, cette étape vaut « ' + key + ' ». Valide-la pour fixer le prochain rappel.'));
+      a.appendChild(button('Valider : ' + key, 'btn-primary', function () { byId('quiz').close(); writeFocus(null); completeChapter(chapterById(c.id), key, sess); }));
+    }
+    a.appendChild(button('Recommencer', '', function () { startQuiz(qz.mode); }));
+    a.appendChild(button('Fermer', '', function () { byId('quiz').close(); }));
+    b.appendChild(a);
+    if (qz.missed.length) {
+      var ul = el('ul', 'quiz-miss');
+      qz.missed.forEach(function (x) { var li = el('li', null, x.q); li.appendChild(el('small', null, x.c[0] + (x.w ? ' · ' + x.w : ''))); ul.appendChild(li); });
+      b.appendChild(el('h3', null, 'À revoir')); b.appendChild(ul);
+    }
+  }
+  byId('quiz-close').onclick = function () { byId('quiz').close(); };
+  byId('quiz').addEventListener('close', function () { if (qz && qz.list) { lastSaved = snapshot(); writeLocal(); pushSoon(); } qz = null; if (volet === 'etudes') render(); });
+
+  // ---------- agenda de l'université ----------
+  var FEED_KEY = 'metanoia-feeds';
+  function feedTimes() { try { return JSON.parse(localStorage.getItem(FEED_KEY)) || {}; } catch (e) { return {}; } }
+  function feedId(cal, x) { var h = 5381, h2 = 52711, t = cal + '|' + x.uid; for (var i = 0; i < t.length; i++) { h = (h * 33 ^ t.charCodeAt(i)) >>> 0; h2 = (h2 * 31 + t.charCodeAt(i)) >>> 0; } return 'cal-' + h.toString(36) + h2.toString(36); }
+  var FEED_ERRORS = { url: 'Ce lien n\'est pas un lien d\'agenda valide (https://…).', format: 'Ce lien ne renvoie pas un agenda ICS. Cherche « exporter » ou « s\'abonner » dans ton emploi du temps en ligne.', size: 'Cet agenda est trop volumineux.', fetch: 'L\'agenda ne répond pas. Vérifie le lien ou réessaie plus tard.', many: 'Trop de demandes. Réessaie dans une minute.' };
+  function readFeed(cal) {
+    return apiJson('ics', { url: cal.url, tz: Intl.DateTimeFormat().resolvedOptions().timeZone }).then(function (r) {
+      if (r.status === 429) throw { code: 'many' };
+      return r.json().then(function (x) { if (!r.ok) throw { code: x.error || 'fetch' }; return x.items; });
+    });
+  }
+  function applyFeed(cal, items, first) {
+    var res = Core.mergeFeed({ events: state.events, items: items, cal: cal, today: todayKey(), id: function (x) { return feedId(cal.id, x); }, kind: function (x) { return guessKind(x); },
+      formation: function (x) { return guessKind(x) === 'activite' && state.formations.some(function (f) { return f.id === 'act'; }) ? 'act' : cal.formation; } });
+    var times = feedTimes(); times[cal.id] = Date.now(); try { localStorage.setItem(FEED_KEY, JSON.stringify(times)); } catch (e) {}
+    if (res.empty) { toast('L\'agenda de l\'université est vide pour l\'instant : tes cours sont conservés.', 6000); return; }
+    var coming = res.changed.filter(function (x) { return x.to.date >= todayKey(); });
+    if (!first && Core.eq(res.events, state.events)) return;
+    state.events = res.events; replan();
+    if (first) { toast(res.added.length + ' cours ajouté' + (res.added.length > 1 ? 's' : '') + ' depuis l\'agenda.', 5000); return; }
+    var c = coming[0], parts = [];
+    if (coming.length === 1) parts.push(c.to.title + ' : ' + (c.from.date !== c.to.date || c.from.start !== c.to.start ? 'maintenant ' + shortDate(c.to.date) + ' à ' + c.to.start : c.from.room !== c.to.room ? 'salle ' + (c.to.room || 'à confirmer') : 'mis à jour'));
+    else if (coming.length) parts.push(coming.length + ' cours modifiés');
+    if (res.added.length) parts.push(res.added.length + ' ajouté' + (res.added.length > 1 ? 's' : ''));
+    if (res.removed.length) parts.push(res.removed.length + ' annulé' + (res.removed.length > 1 ? 's' : ''));
+    if (parts.length) toast('Agenda : ' + parts.join(', ') + '.', 8000);
+  }
+  function refreshFeeds(force) {
+    if (!remote.on) return;
+    var times = feedTimes();
+    (state.settings.calendars || []).filter(function (c) { return force || !(Date.now() - (times[c.id] || 0) < 36e5); }).reduce(function (p, cal) {
+      return p.then(function () { return readFeed(cal); }).then(function (items) {
+        if (!force && editing()) return; // Repris au prochain passage.
+        var now = state.settings.calendars.filter(function (c) { return c.id === cal.id; })[0]; if (now) applyFeed(now, items);
+        if (force) { toast('Agenda à jour.', 2500); render(); }
+      }).catch(function (e) { if (force) toast(FEED_ERRORS[e && e.code] || FEED_ERRORS.fetch, 6000); });
+    }, Promise.resolve());
+  }
+  setInterval(function () { if (!document.hidden && !editing()) refreshFeeds(); }, 10 * 60000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) refreshFeeds(); });
+  function renderFeeds() {
+    byId('feeds-card').hidden = !remote.on;
+    var box = byId('feeds'), times = feedTimes(); box.textContent = '';
+    (state.settings.calendars || []).forEach(function (c) {
+      var row = el('div', 'set-row'), name = el('span', null, formation(c.formation).name), t = times[c.id] && new Date(times[c.id]);
+      name.appendChild(el('small', null, c.host + (t ? ' · vérifié ' + (keyOf(t) === todayKey() ? 'à ' : 'le ' + shortDate(keyOf(t)) + ' à ') + pad(t.getHours()) + ':' + pad(t.getMinutes()) : '')));
+      var acts = el('div', 'actions'), del = button('Retirer', '', function () {
+        if (del.dataset.confirm !== '1') { del.dataset.confirm = '1'; del.textContent = 'Confirmer'; return; }
+        state.settings.calendars = state.settings.calendars.filter(function (x) { return x.id !== c.id; });
+        state.events = state.events.filter(function (e) { return !(e.cal === c.id && e.date >= todayKey()); });
+        replan(); toast('Agenda retiré, avec ses cours à venir.', 0, true);
+      });
+      acts.appendChild(button('Actualiser', '', function () { refreshFeeds(true); })); acts.appendChild(del);
+      row.appendChild(name); row.appendChild(acts); box.appendChild(row);
+    });
+    var sel = byId('feed-formation'), was = sel.value; sel.textContent = '';
+    state.formations.filter(function (f) { return f.id !== 'act'; }).forEach(function (f) { var o = el('option', null, f.name); o.value = f.id; sel.appendChild(o); });
+    if (was) sel.value = was;
+  }
+  byId('feed-add').onclick = function () {
+    var url = byId('feed-url').value.trim(), err = byId('feed-error'), b = byId('feed-add'); err.textContent = '';
+    if (!url) { err.textContent = 'Colle le lien de ton agenda.'; return; }
+    var host = ''; try { host = new URL(url.replace(/^webcals?:/i, 'https:')).hostname; } catch (e) { err.textContent = FEED_ERRORS.url; return; }
+    var cal = { id: uid(), url: url, host: host, formation: byId('feed-formation').value, hidden: [] };
+    b.disabled = true; b.textContent = 'Lecture de l\'agenda…';
+    readFeed(cal).then(function (items) {
+      if (!items.length) { err.textContent = 'Cet agenda ne contient aucun cours sur les prochains mois.'; return; }
+      byId('feed-url').value = '';
+      state.settings.calendars = (state.settings.calendars || []).concat([cal]);
+      applyFeed(cal, items, true);
+    }).catch(function (e) { err.textContent = FEED_ERRORS[e && e.code] || FEED_ERRORS.fetch; }).then(function () { b.disabled = false; b.textContent = 'Ajouter cet agenda'; });
+  };
+
+  // ---------- rappels ----------
+  var sentReminders = '';
+  function reminders() {
+    var st = state.settings.remind || {}, out = [], now = Date.now();
+    var ms = function (k, t) { var d = parseKey(k); d.setHours(0, hm(t), 0, 0); return +d; };
+    for (var i = 0; i < 14 && out.length < 110; i++) {
+      var k = keyOf(addDays(new Date(), i));
+      eventsOn(k).forEach(function (e) {
+        var study = e.kind === 'revision', cls = SUBJECT_KINDS[e.kind];
+        if (e.kind === 'examen') {
+          var eve = keyOf(addDays(parseKey(k), -1)), at = ms(eve, '19:00');
+          if (at > now) out.push({ at: at, until: ms(eve, '23:00'), title: 'Examen demain', body: [e.title, e.allDay ? '' : e.start, e.room].filter(Boolean).join(' · '), url: '/#exams', tag: 'veille-' + e.id });
+        }
+        if (e.allDay || e.done || e.reserved || !(study ? st.study !== false : cls && st.classes !== false)) return;
+        var start = ms(k, e.start), when = start - (st.lead || 10) * 6e4;
+        if (when > now) out.push({ at: when, until: start + 3e5, title: e.start + ' · ' + (study && TASKS[e.task] ? TASKS[e.task].label : e.title), body: study ? [e.course, e.chapterName].filter(Boolean).join(' · ') : [e.room, e.teacher].filter(Boolean).join(' · '), url: '/#session=' + e.id, tag: e.id });
+      });
+    }
+    return out;
+  }
+  function sendReminders() {
+    if (!remote.on || !(state.settings.remind || {}).on) return;
+    var list = reminders(), key = JSON.stringify(list); if (key === sentReminders) return;
+    sentReminders = key;
+    apiJson('reminders', { list: list }, 'PUT').then(function (r) { if (!r.ok) sentReminders = ''; }, function () { sentReminders = ''; });
+  }
+  var pushOk = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+  function subscription() { return pushOk && remote.on ? navigator.serviceWorker.getRegistration().then(function (r) { return r ? r.pushManager.getSubscription() : null; }).catch(function () { return null; }) : Promise.resolve(null); }
+  function renderRemind() {
+    byId('remind-card').hidden = !remote.on;
+    var st = Object.assign({ lead: 10, study: true, classes: true }, state.settings.remind);
+    byId('rm-lead').value = String(st.lead); byId('rm-study').checked = !!st.study; byId('rm-class').checked = !!st.classes;
+    var ios = /iPhone|iPad/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (!pushOk) byId('remind-help').textContent = ios ? 'Sur iPhone et iPad, ajoute d\'abord Metanoia à l\'écran d\'accueil (Partager, puis « Sur l\'écran d\'accueil »), ouvre-la depuis son icône et reviens ici.' : 'Ce navigateur ne prend pas en charge les notifications.';
+    byId('rm-on').hidden = !pushOk;
+    subscription().then(function (s) { var on = !!s && st.on; byId('rm-on').hidden = !pushOk || on; byId('rm-test').hidden = byId('rm-off').hidden = !on; });
+  }
+  function setRemind(patch) { state.settings.remind = Object.assign({ on: false, lead: 10, study: true, classes: true }, state.settings.remind, patch); save(); }
+  byId('rm-lead').onchange = function () { setRemind({ lead: +this.value }); };
+  byId('rm-study').onchange = function () { setRemind({ study: this.checked }); };
+  byId('rm-class').onchange = function () { setRemind({ classes: this.checked }); };
+  byId('rm-on').onclick = function () {
+    Notification.requestPermission().then(function (p) {
+      if (p !== 'granted') throw { code: 'denied' };
+      return Promise.all([navigator.serviceWorker.ready, api('push/key').then(function (r) { if (!r.ok) throw r; return r.json(); })]);
+    }).then(function (x) {
+      var raw = atob(x[1].key.replace(/-/g, '+').replace(/_/g, '/')), key = Uint8Array.from(raw, function (c) { return c.charCodeAt(0); });
+      return x[0].pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+    }).then(function (s) { return apiJson('push/subscribe', s.toJSON()); }).then(function (r) {
+      if (!r.ok) throw r;
+      setRemind({ on: true }); toast('Rappels activés sur cet appareil.');
+    }).catch(function (e) { toast(e && e.code === 'denied' ? 'Les notifications sont bloquées. Autorise-les dans les réglages du navigateur.' : 'Les rappels n\'ont pas pu être activés. Réessaie.', 7000); });
+  };
+  byId('rm-off').onclick = function () {
+    subscription().then(function (s) { if (!s) return; return apiJson('push/unsubscribe', { endpoint: s.endpoint }).then(function () { return s.unsubscribe(); }); }).then(function () { renderRemind(); toast('Rappels désactivés sur cet appareil.'); }, function () { toast('Impossible pour l\'instant. Réessaie.'); });
+  };
+  byId('rm-test').onclick = function () { apiJson('push/test', {}).then(function (r) { return r.json(); }).then(function (x) { toast(x.sent ? 'Notification envoyée.' : 'Aucun appareil n\'a reçu la notification. Désactive puis réactive les rappels.', 5000); }, function () { toast('Impossible pour l\'instant. Réessaie.'); }); };
+
+  // ---------- sauvegarde ----------
+  byId('data-export').onclick = function () {
+    var a = document.createElement('a'), url = URL.createObjectURL(new Blob([JSON.stringify({ app: 'metanoia', exported: new Date().toISOString(), state: state })], { type: 'application/json' }));
+    a.href = url; a.download = 'metanoia-' + todayKey() + '.json'; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 30000);
+  };
+  function restore(data, label) {
+    var next = data && normalize(data.app === 'metanoia' ? data.state : data);
+    if (!next || !(data.state || Array.isArray(data.events))) { toast('Ce fichier n\'est pas une sauvegarde Metanoia.', 5000); return; }
+    state = next; save(); toast(label + ' : ' + state.events.length + ' événements, ' + state.chapters.length + ' chapitres.', 9000, true);
+  }
+  byId('data-import').onclick = function () { byId('data-file').click(); };
+  byId('data-file').onchange = function () {
+    var f = this.files[0]; this.value = ''; if (!f) return;
+    f.text().then(function (t) { restore(JSON.parse(t), 'Sauvegarde restaurée'); }).catch(function () { toast('Ce fichier n\'est pas une sauvegarde Metanoia.', 5000); });
+  };
+  var versionsAt = 0;
+  function renderVersions() {
+    if (!remote.on || Date.now() - versionsAt < 60000) return;
+    versionsAt = Date.now();
+    api('history').then(function (r) { return r.json(); }).then(function (x) {
+      var sel = byId('version-day'); sel.textContent = '';
+      (x.days || []).forEach(function (d) { var o = el('option', null, 'Avant les changements du ' + shortDate(d)); o.value = d; sel.appendChild(o); });
+      byId('versions').hidden = !sel.children.length;
+    }).catch(function () {});
+  }
+  byId('version-restore').onclick = function () {
+    api('history/' + byId('version-day').value).then(function (r) { if (!r.ok) throw r; return r.json(); }).then(function (x) { restore(x, 'Version restaurée'); }).catch(function () { toast('Cette version n\'a pas pu être lue.'); });
+  };
+  var installer = null;
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); installer = e; byId('app-install').hidden = false; });
+  byId('app-install').onclick = function () { if (installer) { installer.prompt(); installer = null; byId('app-install').hidden = true; } };
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !window.claude) {
+    navigator.serviceWorker.register('/sw.js').catch(function () {});
+    navigator.serviceWorker.addEventListener('message', function (e) { if (e.data && e.data.go !== undefined) openLink(e.data.go); });
+  }
+  function openLink(hash) {
+    var m = /^#session=([\w:.-]+)$/.exec(hash || ''), key = (hash || '').slice(1);
+    if (!hash) return;
+    if (window.history.replaceState) window.history.replaceState(null, '', location.pathname);
+    if (m) { var e = eventById(m[1]); navigate('today'); if (e) openEvent(e); }
+    else if (key === 'maintenant') navigate('dash');
+    else if (['week', 'exams', 'today', 'courses'].indexOf(key) >= 0) navigate(key);
+  }
+
+
   // Planner questions. Keep the conversation in memory only.
   (function setupAdvisor(){
     const dialog = document.querySelector('#advisor');
@@ -5494,23 +6301,109 @@ input::placeholder,textarea::placeholder{color:#92939d}
     const online = () => state.settings.useAI && /^https?:$/.test(location.protocol);
     const clock = n => pad(Math.floor(n/60))+':'+pad(n%60);
     const nowMinutes = d => d.getHours()*60+d.getMinutes();
-    function details(e){
-      return {date:e.date,title:e.title,kind:e.kind,program:formation(e.formation).name,
-        start:e.start,end:e.end,allDay:!!e.allDay,room:e.room,teacher:e.teacher,done:e.done};
+    // Seuls les jours utiles partent avec la question : le reste du calendrier reste ici.
+    let refs = {};
+    const MAX_EVENTS=9000;
+    function wantedDays(q,now){
+      const today=keyOf(now), wanted=new Set(), text=fold(q);
+      const span=(k,a,b)=>{for(let i=a;i<=b;i++)wanted.add(Core.addKey(k,i));};
+      for(const m of q.matchAll(/\b(\d{4}-\d\d-\d\d)\b/g))if(keyOf(parseKey(m[1]))===m[1])span(m[1],-1,1);
+      const near=(month,day)=>{
+        let y=now.getFullYear();
+        if(month<now.getMonth()-5)y++; else if(month>now.getMonth()+8)y--;
+        return keyOf(new Date(y,month,day));
+      };
+      const names=MONTHS.map(fold), en=['january','february','march','april','may','june','july','august','september','october','november','december'];
+      [names,en].forEach(list=>list.forEach((name,i)=>{
+        const m=new RegExp('(?:(\\d{1,2})(?:er|st|nd|rd|th)? (?:of )?)?\\b'+name+'\\b(?: (\\d{1,2})\\b)?').exec(text);
+        if(!m || (name==='may' && !m[1] && !m[2]))return;
+        const day=+(m[1]||m[2]);
+        if(day>=1&&day<=31)span(near(i,day),-1,1);
+        else span(near(i,1),0,new Date(now.getFullYear(),i+1,0).getDate()-1);
+      }));
+      for(const m of q.matchAll(/\b(\d{1,2})\/(\d{1,2})\b/g))if(+m[2]>=1&&+m[2]<=12&&+m[1]>=1&&+m[1]<=31)span(near(m[2]-1,+m[1]),-1,1);
+      const shown=keyOf(view==='dash'?addDays(mondayOf(now),7*plateState.offset):weekStart);
+      const order=[...wanted];
+      for(let i=0;i<=7;i++)order.push(Core.addKey(today,i));
+      for(let i=0;i<7;i++)order.push(Core.addKey(shown,i));
+      for(let i=8;i<=28;i++)order.push(Core.addKey(today,i));
+      for(let i=1;i<=7;i++)order.push(Core.addKey(today,-i));
+      return [...new Set(order)];
     }
-    function calendar(now){
-      const st = state.settings;
-      const weekly = {};
+    function calendar(now,q){
+      const st = state.settings, weekly = {}, today=keyOf(now);
       DAYS.forEach((day,i)=>{
         weekly[day] = eventsOn(keyOf(addDays(mondayOf(now),i))).filter(e=>e.reserved)
           .map(e=>({title:e.title,start:e.start,end:e.end}));
       });
-      return {localNow:keyOf(now)+' '+clock(nowMinutes(now)),weekday:DAYS[(now.getDay()+6)%7],
+      refs={};let n=0,size=0;
+      const byDay={};state.events.forEach(e=>(byDay[e.date]=byDay[e.date]||[]).push(e));
+      const events=[],covered=[],taken=new Set();
+      const details=e=>{
+        const id='e'+(++n);refs[id]=e.id;taken.add(e.id);
+        const out={id,date:e.date,title:e.title,kind:e.kind,program:formation(e.formation).name};
+        if(e.allDay)out.allDay=true;else Object.assign(out,{start:e.start,end:e.end});
+        if(e.room)out.room=e.room;if(e.teacher)out.teacher=e.teacher;if(e.done)out.done=true;
+        size+=JSON.stringify(out).length+1;return out;
+      };
+      upcomingExams().slice(0,15).forEach(e=>events.push(details(e)));
+      for(const day of wantedDays(q||'',now)){
+        if(size>MAX_EVENTS)break;
+        (byDay[day]||[]).forEach(e=>{if(!taken.has(e.id))events.push(details(e));});
+        covered.push(day);
+      }
+      events.sort((a,b)=>(a.date+(a.start||''))<(b.date+(b.start||''))?-1:1);
+      const range=[];
+      covered.sort().forEach(d=>{const last=range[range.length-1];if(last&&Core.addKey(last[1],1)===d)last[1]=d;else range.push([d,d]);});
+      const open=state.chapters.filter(c=>c.stage<4&&!subjectOff(c.course));
+      return {localNow:today+' '+clock(nowMinutes(now)),weekday:DAYS[(now.getDay()+6)%7],
         displayedWeek:keyOf(view==='dash'?addDays(mondayOf(now),7*plateState.offset):weekStart),
+        range:range.map(r=>r[0]===r[1]?r[0]:r[0]+' to '+r[1]),
         dayStart:st.dayStart,dayEnd:st.dayEnd,
         travelMinutes:st.travel,maxStudyMinutes:st.maxPerDay,weekly,
-        events:state.events.map(details),subjects:state.subjects.map(s=>s.name),
-        chapters:state.chapters.map(c=>({course:c.course,name:c.name,stage:STAGE_NAMES[c.stage],next:nextTask(c)}))};
+        events,subjects:state.subjects.filter(s=>!s.hidden).slice(0,40).map(s=>s.name),
+        chapterCount:{open:open.length,mastered:state.chapters.length-open.length},
+        chapters:open.map(c=>({c,t:nextTask(c)})).filter(x=>x.t&&!x.t.blocked).sort((a,b)=>a.t.due<b.t.due?-1:1).slice(0,20)
+          .map(x=>({course:x.c.course,name:x.c.name,stage:STAGE_NAMES[x.c.stage],next:x.t.task,due:x.t.due}))};
+    }
+    // Goldjon propose, l'étudiant décide. Rien ne change avant « Appliquer ».
+    const day=k=>dateLabel(k).toLowerCase();
+    function propose(actions){
+      const list=(Array.isArray(actions)?actions:[]).map(a=>{
+        if(a.type==='replan')return {a,text:'Replanifier toutes les révisions à venir'};
+        const e=a.id&&eventById(refs[a.id]);
+        if(a.type!=='add'&&!e)return null;
+        const name=e?(e.chapterId?TASKS[e.task].label+' '+e.chapterName:e.title):a.title;
+        if(a.type==='delete')return {a,e,text:'Supprimer « '+name+' » ('+day(e.date)+(e.start?' à '+e.start:'')+')',bold:e.kind==='examen'};
+        const clash=eventsOn(a.date).filter(x=>(!e||x.id!==e.id)&&!x.done&&!x.allDay&&!(x.auto&&!x.pinned)&&hm(x.start)<hm(a.end)&&hm(x.end)>hm(a.start));
+        const past=a.date<todayKey();
+        return {a,e,text:(e?'Déplacer « ':'Ajouter « ')+name+' » '+(e?'de '+day(e.date)+(e.start?' '+e.start:'')+' à ':'le ')+day(a.date)+', '+a.start+'–'+a.end,
+          warn:past?'Cette date est passée.':clash.length?'Chevauche '+clash.map(x=>x.title+' ('+x.start+'–'+x.end+')').join(', ')+'.':''};
+      }).filter(Boolean);
+      if(!list.length)return false;
+      setTimeout(()=>{
+        const box=el('div','proposal'),ul=el('ul');
+        box.append(el('strong',null,'Proposition'),ul);
+        list.forEach(x=>{const li=el('li',null,x.text);if(x.warn||x.bold)li.append(el('small','hint',x.warn||'C’est un examen.'));ul.append(li);});
+        const acts=el('div','actions');
+        const done=text=>{acts.remove();box.append(el('small',null,text));};
+        acts.append(button('Appliquer','btn-primary',()=>{const n=apply(list);done(n?'Appliqué. Le bouton Annuler revient en arrière.':'Rien à changer : le planning a bougé entre-temps.');}),button('Ignorer','',()=>done('Ignoré.')));
+        box.append(acts);log.append(box);log.scrollTop=log.scrollHeight;
+      });
+      return true;
+    }
+    function apply(list){
+      let n=0,plan=false;
+      list.forEach(({a,e})=>{
+        if(a.type==='replan'){plan=true;n++;return;}
+        if(a.type==='add'){state.events.push({id:uid(),date:a.date,start:a.start,end:a.end,title:a.title,kind:a.kind,formation:a.kind==='activite'&&state.formations.some(f=>f.id==='act')?'act':state.formations[0].id,room:'',teacher:'',source:'goldjon'});n++;return;}
+        const now=eventById(e.id);if(!now)return;
+        if(a.type==='delete')dropEvent(now.id);
+        else state.events=state.events.map(x=>x.id===now.id?Object.assign({},x,{date:a.date,start:a.start,end:a.end,allDay:false,missed:false},x.chapterId||x.examId?{pinned:true}:{}):x);
+        n++;
+      });
+      if(plan)planWeek(true);else if(n)replan();
+      return n;
     }
     function local(q,now){
       const en=/\b(what|when|where|today|tomorrow|my|free|next|schedule|exams|do i)\b/i.test(q);
@@ -5544,7 +6437,7 @@ input::placeholder,textarea::placeholder{color:#92939d}
     }
     document.querySelectorAll('[data-advisor]').forEach(b=>b.onclick=()=>{
       dialog.querySelector('small').textContent=online()?
-        'Groq reçoit ta question, les derniers échanges, ton planning (salles et enseignants inclus), tes matières et ta progression. Tu peux désactiver l’IA dans Réglages.':
+        'Groq reçoit ta question, les derniers échanges, les semaines utiles de ton planning (salles et enseignants inclus), tes matières et ta progression. Tu peux désactiver l’IA dans Réglages.':
         'Mode local · Planning par date, disponibilités et prochains examens. Aucune donnée envoyée.';
       dialog.showModal();input.focus();
     });
@@ -5563,16 +6456,17 @@ input::placeholder,textarea::placeholder{color:#92939d}
       let prefix='Mode local';
       try{
         if(online()){
-          const res=await fetch('/api/ask',{method:'POST',headers:{'Content-Type':'application/json'},
-            body:JSON.stringify({question,recent,calendar:calendar(now)}),signal:AbortSignal.timeout(30000)});
+          const res=await fetch('/api/ask',{method:'POST',redirect:'manual',headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({question,recent,calendar:calendar(now,question)}),signal:AbortSignal.timeout(30000)});
           if(res.status===429)prefix+=' · Limite atteinte';
           else if(res.status===413)prefix+=' · Planning trop volumineux';
           else prefix+=' · IA indisponible';
           if(res.ok){
-            const {answer}=await res.json();
-            if(typeof answer==='string' && answer.trim()){
-              output.textContent=answer;
-              recent=recent.concat({question,answer:answer.slice(0,1800)}).slice(-4);
+            const {answer,actions}=await res.json();
+            const offered=propose(actions);
+            if(typeof answer==='string' && answer.trim() || offered){
+              output.textContent=answer||'Voici ce que je te propose :';
+              recent=recent.concat({question,answer:String(answer).slice(0,900)}).slice(-4);
               return;
             }
           }
@@ -5594,6 +6488,9 @@ input::placeholder,textarea::placeholder{color:#92939d}
     lastDay=todayKey();
     if(volet==='etudes'&&['today','dash','week'].includes(view))render();
   }
+  setInterval(()=>{if(volet==='etudes'&&view==='dash'&&!editing())renderNow()},30000);
+  window.addEventListener('hashchange',()=>openLink(location.hash));
+  openLink(location.hash);
   window.addEventListener('focus',checkDay);
   setInterval(checkDay,60000);
 })();
