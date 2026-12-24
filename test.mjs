@@ -34,3 +34,10 @@ assert.equal((await (await worker.fetch(req(),env)).json()).answer,'Droit · B')
 env.ASK_LIMIT.limit=async()=>({success:false});
 assert.equal((await worker.fetch(req(),env)).status,429);
 console.log('Planner and worker tests passed');
+
+const plateCode=script.slice(script.indexOf('  function plateEvent'),script.indexOf('  function renderPlate'));
+const classify=new Function('hm',plateCode+'return plateEvent;')(t=>+t.slice(0,2)*60+ +t.slice(3));
+assert.equal(classify({kind:'td',start:'09:15',end:'11:00'}).minutes,105);
+assert.equal(classify({kind:'examen',allDay:true}).minutes,0);
+assert.deepEqual(['cours','revision','expose','activite','autre'].map((kind,i)=>classify({kind,muscu:i===3}).group),[0,1,2,3,4]);
+console.log('Dashboard checks passed');

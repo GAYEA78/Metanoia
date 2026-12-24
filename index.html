@@ -686,9 +686,9 @@ textarea:focus { border-color: var(--accent); outline: none; }
           <span class="eyebrow" id="dash-date"></span>
         </div>
         <h2 class="dash-title" id="dash-title">Tableau de bord</h2>
-        <div class="dash-streak" id="dash-streak"></div>
+        <section id="plate" aria-label="Charge de travail"></section>
         <button class="btn" type="button" data-advisor>Interroger Metanoia</button>
-    <div class="dash-cards" id="dash-cards"></div>
+    <div class="dash-cards" id="dash-cards"></div><div class="dash-streak" id="dash-streak"></div>
       </div>
     </section>
   </div>
@@ -1098,6 +1098,45 @@ textarea:focus { border-color: var(--accent); outline: none; }
 </div>
 
 <style>
+#plate{background:#111;border:1px solid #303030;--soft:#bcbcbc;font-size:14px;font-variant-numeric:tabular-nums}
+#plate button{font:inherit;color:inherit;background:none;border:1px solid transparent;cursor:pointer;padding:7px 10px;border-radius:6px;line-height:1.3}
+#plate button:hover,#plate button[aria-pressed=true]{background:#282828;border-color:#535353}
+#plate button:focus-visible{outline:2px solid white;outline-offset:1px}
+#plate .pl-top,#plate .pl-nav,#plate .pl-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+#plate .pl-top{padding:14px 18px;border-bottom:1px solid #303030;justify-content:space-between}
+#plate .pl-nav{font-size:13px}
+#plate .pl-nav button{border-color:#383838}
+#plate .pl-top strong{font-size:18px}
+#plate .pl-demo{color:#ffbe76}
+.pl-grid{display:grid;grid-template-columns:1.35fr 1fr}
+.pl-panel{min-width:0;padding:20px}
+.pl-panel+.pl-panel{border-left:1px solid #303030}
+#plate h3{font:600 12px var(--font-mono);letter-spacing:.09em;text-transform:uppercase;color:var(--soft);margin:0}
+#plate .pl-bars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin-top:14px;background:repeating-linear-gradient(to top,transparent 0 31px,#252525 31px 32px) 0 28px/100% 128px no-repeat}
+#plate .pl-day{display:flex;flex-direction:column;align-items:center;gap:8px;padding:4px 0;font-size:12px;min-width:0}
+#plate .pl-day[aria-pressed=true]{border-color:#ff5454;background:#ffffff0a}
+.pl-stack{display:flex;flex-direction:column-reverse;height:128px;width:55%;max-width:36px;background:#ffffff06;border-radius:4px;overflow:hidden}
+.pl-stack i{display:block;flex:none}
+.pl-stack:empty{border-bottom:2px solid #444}
+.pl-day b{font-size:12px;white-space:nowrap}
+.pl-day span:last-child{color:var(--soft)}
+.pl-day[aria-current=date] span:last-child{color:#ff7373;font-weight:bold}
+.pl-split{display:grid;grid-template-columns:40% 1fr;align-items:center;gap:10px;margin-top:16px}
+.pl-ring{width:100%;max-width:166px;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;justify-self:center}
+.pl-ring>div{width:77%;aspect-ratio:1;background:#111;border-radius:50%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px}
+.pl-ring b{font-size:clamp(16px,2vw,24px);letter-spacing:-.04em}
+#plate small{color:var(--soft);font-size:12px}
+#plate .pl-key{display:flex;align-items:center;width:100%;gap:8px;padding:9px 5px;font-size:13px}
+.pl-dot{height:9px;width:9px;border-radius:50%;flex:none}
+.pl-key b{margin-left:auto;white-space:nowrap}
+.pl-items{max-height:240px;overflow-y:auto;overscroll-behavior:contain;padding:0 18px}
+.pl-item{display:grid;grid-template-columns:75px 105px 10px 1fr;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #292929;overflow-wrap:anywhere}
+#plate summary{cursor:pointer}
+#plate details small{display:block;margin-top:7px}
+#plate .pl-foot{margin:14px 18px;color:#bcbcbc;font-size:12px;line-height:1.5}
+@media(max-width:850px){.pl-grid{grid-template-columns:1fr}.pl-panel+.pl-panel{border:0;border-top:1px solid #303030}.pl-panel{padding:14px}.pl-split{margin-top:6px}}
+@media(max-width:520px){#plate .pl-top{padding:12px}.pl-item{grid-template-columns:64px 10px 1fr;font-size:13px}.pl-item time{grid-column:1;grid-row:2;font-size:11px}.pl-item details{grid-column:3;grid-row:1/3}.pl-item .pl-dot{grid-column:2;grid-row:1/3}.pl-items{padding:0 12px}#plate .pl-day,#plate .pl-day b{font-size:10px}#plate .pl-key{font-size:12px;gap:5px}.pl-split{grid-template-columns:36% 1fr}.pl-panel{padding:10px}.pl-ring small{font-size:10px!important}}
+
 #advisor{color:var(--fg);background:#111;border:1px solid #373737;border-radius:20px;width:min(540px,94vw);padding:20px;max-height:90dvh;box-sizing:border-box}
 #advisor::backdrop{background:#000a;backdrop-filter:blur(5px)}
 #advisor header,#advisor form,.prompts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -4832,7 +4871,104 @@ textarea:focus { border-color: var(--accent); outline: none; }
     c.setAttribute('aria-label', o.name + (o.soon ? ', bientôt disponible' : ', ouvrir'));
     return c;
   }
+  const plateState={offset:0,day:-1,group:-1,demo:false};
+  function plateEvent(e){
+    const a=e.allDay||!e.start||!e.end?0:hm(e.end)-hm(e.start);
+    const group=e.muscu?3:['cours','td'].includes(e.kind)?0:e.kind==='revision'?1:['examen','expose'].includes(e.kind)?2:4;
+    return {e,group,minutes:Number.isFinite(a)?Math.max(0,a):0};
+  }
+  function renderPlate(){
+    const root=document.getElementById('plate'), s=plateState;
+    const labels=['Cours et TD','Révisions','Évaluations','Musculation','Autres'];
+    const palette=['#739fff','#b595ff','#ff645e','#5cd6ae','#e4bc71'];
+    const monday=addDays(mondayOf(new Date()),7*s.offset);
+    const dates=DAYS.map((_,i)=>keyOf(addDays(monday,i)));
+    const sample=[
+      [0,9,11,'cours','Droit public'],[0,14,16,'revision','Institutions'],
+      [1,8,11,'td','Statistiques'],[1,13,15,'cours','Psychologie'],[1,18,19,'gym','Haut du corps'],
+      [2,10,12,'revision','Méthodologie'],[2,15,16,'activite','Rendez-vous'],
+      [3,8,12,'cours','Science politique'],[3,14,16,'examen','Droit public'],[3,17,18,'revision','Analyse'],
+      [4,9,11,'cours','Psychologie'],[4,14,16,'expose','Présentation'],[5,10,11,'gym','Jambes'],[5,14,15,'revision','Fiches']
+    ];
+    const days=dates.map((date,i)=>(s.demo?sample.filter(x=>x[0]===i).map(([_,a,b,kind,title])=>({date,start:pad(a)+':00',end:pad(b)+':00',kind,title,muscu:kind==='gym'})):eventsOn(date)).map(plateEvent));
+    const all=days.flat(), matches=x=>s.group<0||s.group===x.group;
+    const scope=s.day<0?all:days[s.day], rows=scope.filter(matches);
+    const sum=list=>list.reduce((a,x)=>a+x.minutes,0);
+    const fmt=m=>m<60?m+' min':Math.floor(m/60)+'h'+(m%60?pad(m%60):'');
+    const totals=days.map(d=>sum(d.filter(matches))), high=Math.max(1,...totals);
+    const total=sum(rows);
+    const focus=root.contains(document.activeElement)?document.activeElement.dataset.control:null;
+    root.replaceChildren();
+    function put(parent,tag,cls,text){const n=el(tag,cls,text);parent.append(n);return n;}
+    function button(parent,text,fn,cls,pressed){
+      const b=put(parent,'button',cls,text);b.type='button';
+      b.dataset.control=String(root.querySelectorAll('button').length);
+      if(pressed!==undefined)b.setAttribute('aria-pressed',String(pressed));
+      b.onclick=()=>{fn();renderPlate()};return b;
+    }
+    function reset(){s.group=s.day=-1;}
+    const top=put(root,'div','pl-top');
+    put(top,'strong',s.demo?'pl-demo':'',(s.demo?'Exemple · ':'')+shortDate(dates[0])+' – '+shortDate(dates[6])+' '+parseKey(dates[6]).getFullYear());
+    const nav=put(top,'div','pl-nav');
+    if(!all.length||s.demo)button(nav,s.demo?'Quitter l’exemple':'Voir un exemple',()=>{s.demo=!s.demo;reset()},'pl-demo');
+    button(nav,'‹',()=>{s.offset--;reset()}).setAttribute('aria-label','Reculer d’une semaine');
+    button(nav,'Cette semaine',()=>{s.offset=0;s.demo=false;reset()});
+    button(nav,'›',()=>{s.offset++;reset()}).setAttribute('aria-label','Avancer d’une semaine');
+    const grid=put(root,'div','pl-grid'), left=put(grid,'div','pl-panel'),right=put(grid,'div','pl-panel');
+    put(left,'h3','',s.group<0?'Charge par jour':labels[s.group]+' par jour');
+    const bars=put(left,'div','pl-bars');
+    days.forEach((day,i)=>{
+      const list=day.filter(matches), b=button(bars,'',()=>s.day=s.day===i?-1:i,'pl-day',s.day===i);
+      b.title=DAYS[i]+' · '+fmt(totals[i])+' · '+list.length+' activité(s)';
+      b.setAttribute('aria-label',b.title);
+      if(dates[i]===todayKey())b.setAttribute('aria-current','date');
+      put(b,'b','',totals[i]?fmt(totals[i]).replace(' min','m'):list.length?'•':'–');
+      const stack=put(b,'span','pl-stack');
+      palette.forEach((color,j)=>{
+        const m=sum(list.filter(x=>x.group===j));
+        if(m){const seg=put(stack,'i');seg.style.background=color;seg.style.height=100*m/high+'%'}
+      });
+      put(b,'span','',DAYS[i].slice(0,3)+' '+parseKey(dates[i]).getDate());
+    });
+    put(right,'h3','',s.day<0?'Répartition de la semaine':DAYS[s.day]+' · '+shortDate(dates[s.day]));
+    const split=put(right,'div','pl-split'),ring=put(split,'div','pl-ring'), center=put(ring,'div'),legend=put(split,'div');
+    put(center,'b','',fmt(total));put(center,'small','',rows.length+(rows.length===1?' activité':' activités'));
+    let start=0;const arcs=[];
+    labels.forEach((name,j)=>{
+      const list=scope.filter(x=>x.group===j), m=sum(list);
+      if(m&&(s.group<0||s.group===j)){
+        const end=start+m/total*100;
+        arcs.push(palette[j]+' '+start+'% '+end+'%');start=end;
+      }
+      const b=button(legend,'',()=>s.group=s.group===j?-1:j,'pl-key',s.group===j);
+      put(b,'span','pl-dot').style.background=palette[j];put(b,'span','',name);
+      put(b,'b','',m?fmt(m):list.length?list.length+' ×':'–');
+      b.title=list.length+' activité(s) · '+fmt(m);
+    });
+    ring.style.background=total?'conic-gradient('+arcs.join(',')+')':'#303030';
+    const head=put(root,'div','pl-top'), heading=put(head,'strong','',s.group<0?'Agenda':labels[s.group]);
+    heading.setAttribute('aria-live','polite');
+    heading.textContent+=' · '+(s.day<0?'7 jours':DAYS[s.day])+' ('+rows.length+')';
+    if(s.group>=0||s.day>=0)button(head,'Tout afficher',reset);
+    if(!s.demo){
+      const go=put(head,'button','','Ouvrir le planning ↗');go.type='button';
+      go.onclick=()=>{weekStart=monday;selDay=null;view='week';openVolet('etudes')};
+    }
+    const items=put(root,'div','pl-items');
+    if(!rows.length)put(items,'p','',all.length?'Aucune activité pour cette sélection.':'Semaine vide. Ouvre le planning pour ajouter un cours ou importer ton emploi du temps.');
+    rows.forEach(({e,group,minutes})=>{
+      const item=put(items,'div','pl-item');
+      put(item,'small','',shortDate(e.date));put(item,'time','',e.allDay?'Journée':minutes?e.start+'–'+e.end:'Sans heure');
+      put(item,'span','pl-dot').style.background=palette[group];
+      const info=put(item,'details');
+      put(info,'summary','',(e.done?'✓ ':'')+(e.title||e.course||labels[group]));
+      put(info,'small','',[e.muscu?labels[3]:KINDS[e.kind],e.room,e.teacher,e.chapterName,minutes?fmt(minutes):''].filter(Boolean).join(' · '));
+    });
+    put(root,'p','pl-foot',(s.demo?'Exemple fictif, sans modification du planning. ':'')+'Sélectionne un jour ou une catégorie pour filtrer. Les durées se cumulent, même en cas de chevauchement. Les journées entières ne comptent pas dans les heures.');
+    if(focus!=null)root.querySelector('[data-control="'+focus+'"]')?.focus({preventScroll:true});
+  }
   function renderDash() {
+    renderPlate();
     var box = document.getElementById('dash-cards'); if (!box) return;
     document.getElementById('dash-date').textContent = document.getElementById('entry-date').textContent;
     var n = streak();
