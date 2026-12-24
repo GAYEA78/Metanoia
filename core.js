@@ -203,7 +203,7 @@
   // pages : [{ n, text }] -> [[repère, texte]], coupé aux articles, titres et paragraphes.
   function chunk(pages, label, size) {
     size = size || 1100; var out = [], cur = '', loc = '', head = '';
-    var push = function () { var t = cur.trim(); if (t.length > 1) out.push([loc, t]); cur = ''; };
+    var push = function () { var t = tidy(cur.trim()); if (t.length > 1) out.push([loc, t]); cur = ''; };
     pages.forEach(function (p) {
       var here = label ? label + ' ' + p.n : String(p.n || '');
       String(p.text || '').replace(/\u0000/g, '').replace(/[ \t]+/g, ' ').split(/\n+/).forEach(function (line) {
@@ -221,6 +221,18 @@
       });
     });
     push(); return out;
+  }
+  // Remet un texte de PDF en phrases : mots coupés en fin de ligne, lignes courtes d'une colonne, pointillés d'un sommaire.
+  var LINKED = /^(?:dire|ci|là|mêmes?|elles?|ils?|je|nous|vous|moi|toi)(?![a-zà-ÿœ])/;
+  function tidy(text) {
+    return String(text || '').replace(/(?:\. ?){6,}|…{2,}/g, '..... ').replace(/c(['’])est-à-\n?dire/gi, function (m, a) { return m.charAt(0) + a + 'est-à-dire'; })
+      .replace(/([a-zà-ÿœ]{2,})-\n([a-zà-ÿœ]+)/g, function (m, a, b) { return a + (LINKED.test(b) ? '-' : '') + b; })
+      .replace(/([^\s.;:!?])\n(?=[a-zà-ÿœ«(])(?![a-z0-9]{1,2}[).°])/g, '$1 ');
+  }
+  // Une page de sommaire ne contient que des titres et des numéros : elle ne répond à rien.
+  function isToc(text) {
+    var lines = String(text || '').split('\n').filter(function (l) { return l.trim(); }), n = lines.filter(function (l) { return /(?:\.{4,}|(?:\. ){4,}|…{2,}).{0,3}\d{1,4}\s*$/.test(l); }).length;
+    return n > 1 && n >= lines.length * 0.35;
   }
   var KINDS = [
     ['cours', 'Cours'], ['fiche', 'Fiche de révision'], ['sujet', 'Sujet d’examen'], ['corrige', 'Corrigé'], ['devoir', 'Devoir ou exercice'],
@@ -243,5 +255,5 @@
     return list.filter(function (x) { return !has[x[0]]; }).map(function (x) { return { kind: x[0], title: x[1], why: x[2] }; });
   }
 
-  return { chunk: chunk, docKinds: KINDS, guessDoc: guessDoc, gaps: gaps, plain: plain, parseQuick: parseQuick, eq: eq, merge3: merge3, addKey: addKey, diffKeys: diffKeys, schedule: schedule, outlook: outlook, mergeFeed: mergeFeed };
+  return { chunk: chunk, tidy: tidy, isToc: isToc, docKinds: KINDS, guessDoc: guessDoc, gaps: gaps, plain: plain, parseQuick: parseQuick, eq: eq, merge3: merge3, addKey: addKey, diffKeys: diffKeys, schedule: schedule, outlook: outlook, mergeFeed: mergeFeed };
 });

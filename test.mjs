@@ -326,13 +326,13 @@ await test('bibliothèque : ajout, recherche, sources, matière liée, cloisonne
   const find = async q => (await (await call('docs/search', {method:'POST', body:{q}})).json()).found;
   assert.match((await find('Que dit l’article 122-5 ?'))[0].text, /légitime défense/);
   assert.match((await find('c est quoi la legitime defense'))[0].text, /122-5/);
-  assert.equal((await find('définition du vol'))[0].loc, 'p. 13');
+  assert.match((await find('définition du vol'))[0].loc, /^p\. 13/);
   assert.match((await find('boucle phonologique'))[0].text, /Baddeley/);
   assert.equal((await find('Mon planning demain ?')).length, 0); assert.equal((await find('" OR * NEAR(')).length, 0);
-  model = {answer:'C’est l’article 122-5.', sources:[1, 9, '1'], actions:[]};
+  model = {answer:'C’est **l’article 122-5**.', sources:[1, 99, '1'], actions:[]};
   const a = await (await call('ask', {method:'POST', body:{question:'Que dit l’article 122-5 ?', screen:'docs', calendar:{events:[]}}})).json();
-  assert.equal(a.sources.length, 1); assert.equal(a.sources[0].name, 'Code pénal'); assert.equal(a.sources[0].loc, 'p. 12');
-  let sent = JSON.parse(groq.messages[1].content); assert(sent.library.includes('Code pénal | code | Droit pénal')); assert(!JSON.stringify(sent).includes('autre étudiant'));
+  assert.equal(a.sources.length, 1); assert.equal(a.sources[0].name, 'Code pénal'); assert.match(a.sources[0].loc, /^p\. 12/);
+  let sent = JSON.parse(groq.messages[1].content); assert(sent.library.some(x => x.startsWith('Code pénal | code | Droit pénal'))); assert(!JSON.stringify(sent).includes('autre étudiant'));
   await call('ask', {method:'POST', body:{question:'À quoi sert « Pas la forme ? » ?', screen:'dash', calendar:{events:[]}}});
   sent = JSON.parse(groq.messages[1].content); assert.match(sent.app_help[0].text, /15 minutes/); assert.equal(sent.documents.length, 0);
   // Les documents liés à la matière nourrissent les autres exercices, et eux seuls.
@@ -341,15 +341,31 @@ await test('bibliothèque : ajout, recherche, sources, matière liée, cloisonne
   sent = JSON.parse(groq.messages[1].content); assert.equal(sent.documents[0].nom, 'Code pénal');
   await call('ai/explain', {method:'POST', body:{chapter:'c1', course:'Psychologie cognitive', question:'La légitime défense exclut-elle la responsabilité ?', right:'Oui'}});
   assert.equal(JSON.parse(groq.messages[1].content).documents.length, 0);
-  model = {summary:'Le code pénal.', topics:['vol', 4], suggest:[{title:'Annales', why:'Format', kind:'sujet'}, {title:'', kind:'x'}, {title:'Manuel', kind:'roman'}], questions:['Qu’est-ce que le vol ?']};
-  const p = await (await call('ai/profile', {method:'POST', body:{doc:'penal', name:'Code pénal', course:'Droit pénal', have:[]}})).json();
-  assert.deepEqual(p.suggest.map(x => x.kind), ['sujet', 'autre']); assert.equal((await call('ai/profile', {method:'POST', body:{doc:'penal'}, jwt:other})).status, 404);
   assert.equal((await call('docs/penal', {jwt:other})).status, 200); assert.equal((await (await call('docs/penal', {jwt:other})).json()).parts.length, 0);
   assert.equal((await call('docs/penal', {method:'PATCH', body:{name:'Code pénal 2026', kind:'code', course:''}})).status, 200); assert.equal((await find('définition du vol'))[0].name, 'Code pénal 2026');
   await call('docs/penal', {method:'DELETE', jwt:other}); assert.equal((await find('définition du vol')).length, 1);
   await call('docs/penal', {method:'DELETE'}); assert.equal((await find('définition du vol')).length, 0);
   assert.equal((await call('docs/x/chunks?from=0', {method:'PUT', body:[['', 'a']]})).status, 404); assert.equal((await call('docs/vide', {method:'POST', body:{name:'Vide'}})).status, 200); assert.equal((await call('docs/vide/done', {method:'POST', body:{}})).status, 422);
   assert.equal((await call('docs/vide/chunks?from=0', {method:'PUT', body:'[cassé'})).status, 400); assert.equal((await call('docs', {jwt:null})).status, 401);
+});
+await test('recherche par le sens : trouve sans mot commun, par personne, et s’efface avec le document', async () => {
+  // Faux modèle : une dimension par idée. Le vrai rapproche « vitre du voisin » de « dommage causé par l'enfant ».
+  const ideas = [/enfant|fils|parents/i, /dommage|cassé|vitre|voisin/i, /bail|loyer|appart/i, /vol|soustraction/i], vec = t => { const v = ideas.map(r => r.test(t) ? 1 : 0); return v.some(Boolean) ? v : [0, 0, 0, 0.01]; };
+  const store = new Map(), cos = (a, b) => a.reduce((t, x, i) => t + x * b[i], 0) / (Math.hypot(...a) * Math.hypot(...b) || 1);
+  let down = false, asked = 0;
+  const e = {...env, GROQ_API_KEY:'', AI:{run:async (m, o) => { if (o.text) { asked++; if (down) throw new Error('3040 capacity'); return {data:o.text.map(vec)}; } return {response:/^TITRE:/m.test(o.messages[0].content) ? 'TITRE: Responsabilité\n- Une règle complète et utile.\nMOTS: x' : '{"summary":"Un code."}'}; }},
+    VECTORS:{upsert:async l => l.forEach(x => store.set(x.id, x)), deleteByIds:async ids => ids.forEach(i => store.delete(i)), query:async (v, o) => ({matches:[...store.values()].filter(x => x.namespace === o.namespace).map(x => ({id:x.id, score:cos(v, x.values)})).sort((a, b) => b.score - a.score).slice(0, o.topK)})}};
+  const texts = ['Est responsable du dommage causé par un mineur habitant avec lui celui qui en a la garde : père, mère ou tuteur, parents compris.', 'Le locataire paie le loyer du bail aux termes convenus, au lieu fixé par la convention.', 'Le preneur use de la chose louée en bon père de famille et la restitue en fin de jouissance.'];
+  const parts = texts.map((t, i) => ['p. ' + (i + 1), 'ARTICLE ' + (143 + i) + '\n' + (t + ' ').repeat(5)]);
+  for (const [id, jwt] of [['resp', good], ['resp2', other]]) { await call('docs/' + id, {method:'POST', body:{name:'Responsabilité', kind:'code'}, jwt}); await call('docs/' + id + '/chunks?from=0', {method:'PUT', body:parts, jwt}); await call('docs/' + id + '/done', {method:'POST', body:{}, jwt}); let r; do r = await (await call('docs/' + id + '/learn', {method:'POST', body:{}, jwt, e})).json(); while (r.state !== 'fini'); }
+  assert.equal(store.size, 4); assert(![...store.values()].some(x => /@/.test(x.namespace)));
+  const find = async (q, x = e) => (await (await call('docs/search', {method:'POST', body:{q}, e:x})).json()).found;
+  assert.equal((await find('mon fils a cassé la vitre', env)).length, 0); const f = await find('mon fils a cassé la vitre'); assert.match(f[0].text, /^ARTICLE 143/); assert.equal(f[0].doc, 'resp');
+  down = true; assert.equal((await find('mon fils a cassé la vitre')).length, 0); assert.match((await find('loyer du bail'))[0].text, /ARTICLE 144/); down = false;
+  // Empreintes manquées pendant une panne : la lecture se termine, la tâche planifiée rattrape.
+  await call('docs/late', {method:'POST', body:{name:'Tard', kind:'code'}}); await call('docs/late/chunks?from=0', {method:'PUT', body:parts.slice(0, 1)}); await call('docs/late/done', {method:'POST', body:{}}); down = true; let r; do r = await (await call('docs/late/learn', {method:'POST', body:{}, e})).json(); while (r.state !== 'fini'); assert.equal(store.size, 4); down = false;
+  for (let i = 0; i < 15; i++) { const jobs = []; await worker.scheduled({}, e, {waitUntil:p => jobs.push(p)}); await Promise.all(jobs); } assert(store.size > 4); const had = store.size;
+  await call('docs/late', {method:'DELETE', e}); assert.equal(store.size, had - 1); await call('docs/resp', {method:'DELETE', e}); assert.equal(store.size, had - 3); await call('docs/resp2', {method:'DELETE', e, jwt:other}); assert.equal(store.size, had - 5); assert(asked > 5);
 });
 await test('bibliothèque : les chapitres déjà importés y entrent', async () => {
   const r = await (await call('docs/adopt', {method:'POST', body:{chapters:[{id:'c1', name:'La Ve République', course:'Droit constitutionnel'}, {id:'inconnu', name:'x'}]}})).json(); assert.deepEqual(r, {done:1, left:0});
@@ -359,7 +375,70 @@ await test('bibliothèque : les chapitres déjà importés y entrent', async () 
 });
 await test('lecture de scan et modèle de secours quand la limite est atteinte', async () => {
   model = {text:'Notes manuscrites'}; assert.equal((await (await call('ai/read', {method:'POST', body:{image:'data:image/jpeg;base64,AAAA', page:2}})).json()).text, 'Notes manuscrites'); assert.equal(groq.model, 'qwen/qwen3.8-27b');
-  busy = 'openai/gpt-oss-120b'; asked = []; model = {answer:'ok'}; assert.equal((await call('ask', {method:'POST', body:{question:'Bonjour', calendar:{events:[]}}})).status, 200); assert.deepEqual(asked, ['openai/gpt-oss-120b', 'openai/gpt-oss-20b']); busy = '';
+  busy = 'openai/gpt-oss-120b'; asked = []; model = {answer:'ok'}; assert.equal((await call('ask', {method:'POST', body:{question:'Bonjour', calendar:{events:[]}}})).status, 200); assert.deepEqual(asked.slice(-2), ['openai/gpt-oss-120b', 'openai/gpt-oss-20b']); busy = '';
+});
+await test('texte de PDF : mots coupés réparés, colonnes recollées, sommaire reconnu', async () => {
+  assert.equal(Core.tidy('la délivran-\nce s’opère\nchez l’acheteur.\nArticle 279\nTemps de la délivrance\nC’est-à-\ndire vite'), 'la délivrance s’opère chez l’acheteur.\nArticle 279\nTemps de la délivrance\nC’est-à-dire vite');
+  assert.equal(Core.tidy('peut-\nelle agir ; 1° la vente\na) le prix'), 'peut-elle agir ; 1° la vente\na) le prix');
+  assert(Core.isToc('SECTION II : LA CAUSE ......... 14\nSECTION III : L’OBJET ........ 15')); assert(!Core.isToc('Nom : ..............\nPrénom : ............\nExpliquez la cause.')); assert(!Core.isToc('ARTICLE 47\nLe contrat exige quatre conditions.'));
+});
+await test('lecture : Noia lit chaque partie, saute le sommaire, reprend après une limite, puis fait le bilan', async () => {
+  const db = env.DB, seen = []; let mode = 'ok';
+  const e = {...env, AI:{run:async (m, o) => {
+    const user = o.messages[1].content, sys = o.messages[0].content;
+    if (mode === 'quota') throw new Error('4006: you have used up your daily free allocation of 10,000 neurons');
+    if (mode === 'vide') return {response:'désolé'};
+    if (/^TITRE:/m.test(sys)) { seen.push(user); const a = user.match(/ARTICLE \d+/g) || ['?']; return {choices:[{message:{content:'TITRE: ' + a[0] + ' à ' + a.at(-1) + '\n' + a.map(x => '- ' + x + ' : une règle complète.').join('\n') + '\nMOTS: chantage, arnaque'}}]}; }
+    return {choices:[{message:{content:'```json\n' + JSON.stringify({summary:'Un code sur les contrats.', outline:[{title:'Les contrats', where:'p. 2', text:'Conditions et effets.'}], topics:['contrat'], questions:['Quand un contrat est-il nul ?'], suggest:[{title:'Annales', why:'Format', kind:'sujet'}, {title:'Manuel', kind:'roman'}]}) + '\n```'}}]};
+  }}, GROQ_API_KEY:''};
+  const toc = Array.from({length:30}, (_, i) => 'SECTION ' + i + ' : LA FORMATION DU CONTRAT ' + '.'.repeat(60) + ' ' + i).join('\n');
+  const arts = Array.from({length:120}, (_, i) => 'ARTICLE ' + (i + 1) + '\nRègle numéro ' + (i + 1) + '\nLe contrat numéro ' + (i + 1) + ' oblige les parties à exécuter la presta-\ntion convenue, sauf en cas de force ma-\njeure démontrée devant le juge compétent, dans le délai de ' + (i + 2) + ' mois.');
+  const raw = [['p. 1', toc.slice(0, 1500)], ['p. 1', toc.slice(1500)], ...arts.map((t, i) => ['p. ' + (2 + Math.floor(i / 8)), t])];
+  await call('docs/coc', {method:'POST', body:{name:'COCC', kind:'code', course:'Droit civil'}});
+  await call('docs/coc/chunks?from=0', {method:'PUT', body:raw}); await call('docs/coc/done', {method:'POST', body:{}});
+  const learn = async (x = e, jwt = good, q = '') => (await call('docs/coc/learn' + q, {method:'POST', body:{}, e:x, jwt})).json();
+  assert.equal((await call('docs/coc/learn', {method:'POST', body:{}, e, jwt:other})).status, 404);
+  mode = 'quota'; let r = await learn(); assert.equal(r.wait, 'limite'); assert.equal(r.done, 0); assert(r.total > 3);
+  mode = 'ok'; const [a, b, c] = await Promise.all([learn(), learn(), learn()]); assert.equal(Math.max(a.done, b.done, c.done), 3);
+  for (let i = 0; i < 40 && r.state !== 'fini'; i++) r = await learn();
+  assert.equal(r.done, r.total); const all = seen.join('\n'); assert.equal(seen.length, r.total);
+  for (let i = 1; i <= 120; i++) assert(all.includes('dans le délai de ' + (i + 1) + ' mois'), 'article ' + i + ' lu');
+  assert(!/LA FORMATION DU CONTRAT/.test(all), 'sommaire sauté'); assert(all.includes('prestation convenue, sauf en cas de force majeure'));
+  const n = await (await call('docs/coc/notes')).json(); assert.equal(n.parts.length, r.total); assert.equal(n.summary, 'Un code sur les contrats.'); assert.deepEqual(n.suggest.map(x => x.kind), ['sujet', 'autre']);
+  assert.equal((await (await call('docs/coc/notes', {jwt:other})).json()).parts.length, 0);
+  const d = (await (await call('docs')).json()).docs.find(x => x.id === 'coc'); assert.equal(d.state, 'fini'); assert.equal(d.done, d.total);
+  // Les mots coupés sont maintenant trouvables, et le sommaire ne passe plus devant.
+  const find = async q => (await (await call('docs/search', {method:'POST', body:{q}})).json()).found;
+  assert.match((await find('force majeure et prestation'))[0].text, /ARTICLE/); assert.match((await find('formation du contrat obligation des parties'))[0].text, /oblige les parties/); assert.match((await find('article 41'))[0].text, /^ARTICLE 41\n/);
+  // Questions : document entier, article précis, vocabulaire courant.
+  const ask = async (question, want, recent = []) => { let sent; const keep = globalThis.fetch;
+    const g = {...env, AI:{run:async (m, o) => { if (/retrouver la réponse dans les documents/.test(o.messages[0].content)) { if (!want) throw new Error('panne'); return {response:JSON.stringify(want)}; } sent = JSON.parse(o.messages[1].content); return {response:'{"answer":"ok","sources":[1]}'}; }}, GROQ_API_KEY:''};
+    const out = await (await call('ask', {method:'POST', body:{question, recent, calendar:{events:[]}}, e:g})).json(); globalThis.fetch = keep; return {sent, out}; };
+  let x = await ask('Résume-moi COCC', {about:'documents', whole:true, docs:[1], words:[]}); assert.equal(x.sent.documents[0].where, 'résumé de lecture'); assert.match(x.sent.documents[0].text, /Un code sur les contrats[\s\S]*Les contrats \(p\. 2\)[\s\S]*Notes de lecture[\s\S]*ARTICLE 120/); assert(x.sent.library.some(l => /COCC.*thèmes : contrat.*lu en entier/.test(l))); assert.equal(x.out.sources[0].name, 'COCC');
+  x = await ask('de quoi parle ce document ?', null); assert.match(x.sent.documents[0].text, /Un code sur les contrats/);
+  x = await ask('Et dans quel délai pour l’article 77 ?', null); assert.match(x.sent.documents[0].text, /ARTICLE 77\n[\s\S]*78 mois/);
+  x = await ask('on m’a fait du chantage', {about:'documents', words:['violence', 'dol']}); assert(x.sent.documents.some(f => /notes de lecture/.test(f.where)));
+  x = await ask('à quoi sert le bouton Annuler ?', {about:'appli', words:['contrat']}); assert.equal(x.sent.documents.length, 0);
+  x = await ask('Mon planning demain ?', {about:'planning', words:['contrat']}); assert.equal(x.sent.documents.length, 0);
+  assert(JSON.stringify((await ask('explique les contrats', {words:['contrat', 'obligation', 'parties', 'délai']})).sent.documents).length < 14000);
+  // Réponse en texte libre, ou numéros d'article à la place des sources : rien n'est perdu.
+  const free = {...env, GROQ_API_KEY:'', AI:{run:async (m, o) => ({response:/retrouver la réponse/.test(o.messages[0].content) ? '{"about":"documents"}' : reply1})}}; let reply1 = '## Réponse\n1️⃣ **Le délai** est de 78 mois [1].\n\n**Sources**\n- Article 77 [1]';
+  let y = await (await call('ask', {method:'POST', body:{question:'que dit l’article 77 ?', calendar:{events:[]}}, e:free})).json(); assert.equal(y.answer, 'Réponse\n1 Le délai est de 78 mois [1].'); assert.equal(y.sources.length, 1);
+  reply1 = '{"answer":"Voir le 77.","sources":[77]}'; y = await (await call('ask', {method:'POST', body:{question:'que dit l’article 77 ?', calendar:{events:[]}}, e:free})).json(); assert.match(y.sources[0].text, /^ARTICLE 77/);
+  // Trois réponses inutilisables : la partie est laissée de côté, puis relue sur demande.
+  await call('docs/td', {method:'POST', body:{name:'TD', kind:'devoir', course:'Droit civil'}}); await call('docs/td/chunks?from=0', {method:'PUT', body:[['', 'Exercice 1. Expliquez la notion de cause dans le contrat de vente et donnez un exemple tiré du cours.']]}); await call('docs/td/done', {method:'POST', body:{}});
+  const td = async (q = '') => (await call('docs/td/learn' + q, {method:'POST', body:{}, e})).json();
+  mode = 'vide'; for (let i = 0; i < 6; i++) r = await td(); assert.equal(r.state, 'fini'); assert.equal((await (await call('docs/td/notes')).json()).missed, 1);
+  mode = 'ok'; r = await td('?again=1'); assert.equal(r.done, 1); r = await td(); assert.equal(r.state, 'fini'); assert.equal((await (await call('docs/td/notes')).json()).missed, 0);
+  x = await ask('Aide-moi pour l’exercice du TD', {about:'documents', docs:[1], words:['cause']}); assert(x.sent.documents.some(f => f.where === 'texte entier' && /notion de cause/.test(f.text)));
+  // Appli fermée : la tâche planifiée termine la lecture, sauf si l'IA est coupée.
+  await call('docs/td/learn?again=1', {method:'POST', body:{}, e:{...e, AI:{run:async () => { throw new Error('capacity'); }}}});
+  const tick = async () => { const jobs = []; await worker.scheduled({}, e, {waitUntil:p => jobs.push(p)}); await Promise.all(jobs); };
+  const state = await (await call('state')).text(), v = (await call('state')).headers.get('x-version');
+  await call('state', {method:'PUT', body:{settings:{useAI:false}}, headers:{'x-base-version':v}}); await tick(); assert.equal((await (await call('docs/td/notes')).json()).state, 'lecture');
+  await call('state', {method:'PUT', body:{settings:{useAI:true}}, headers:{'x-base-version':String(+v + 1)}}); for (let i = 0; i < 12; i++) await tick(); assert.equal((await (await call('docs/td/notes')).json()).state, 'fini'); void state;
+  await call('docs/coc', {method:'DELETE'}); assert.equal((await db.prepare("SELECT COUNT(*) AS n FROM notes WHERE doc = 'coc'").first()).n, 0); assert.equal((await db.prepare("SELECT COUNT(*) AS n FROM notebook WHERE notebook MATCH '\"article 120\"'").first()).n, 0);
+  await call('docs/td', {method:'DELETE'});
 });
 await test('agenda distant : lecture et redirection interdite', async () => {
   assert.equal((await (await call('ics', {method:'POST', body:{url:'https://ade.test/a', tz:'Europe/Paris'}})).json()).items.length, 1);

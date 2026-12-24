@@ -1255,6 +1255,18 @@ input::placeholder,textarea::placeholder{color:#92939d}
 .doc-row .symbol:last-child{width:16px;height:16px;color:var(--muted)}
 .gaps{display:flex;flex-wrap:wrap;gap:7px;align-items:center;border-top:1px solid var(--line);margin-top:8px;padding-top:13px}
 .gap{min-height:34px;padding:5px 12px;border-style:dashed;border-radius:99px;font-size:13px}
+.read-state{color:var(--ink-coral)!important}
+.doc-notes{display:grid;gap:12px}
+.doc-notes p,.outline p{margin:0}
+.outline{border-top:1px solid var(--line);padding-top:10px}
+.outline summary{cursor:pointer;font-weight:560;padding:6px 0}
+.outline>summary{color:var(--ink-coral)}
+.outline>p{padding:9px 0;font-size:14.5px;color:var(--fg-2)}
+.outline>p strong{display:block;color:var(--fg);font-weight:580}
+.outline small{color:var(--muted);font-size:13px;font-weight:400;margin-left:8px}
+.outline>p small{margin:0 8px 0 0}
+.outline details{border-top:1px solid var(--line);padding:4px 0}
+.outline ul{margin:0 0 10px;padding-left:19px;display:grid;gap:6px;font-size:14px;color:var(--fg-2)}
 .doc-text{display:grid;gap:10px;max-height:46dvh;overflow:auto;font-size:14px;color:var(--fg-2)}
 .doc-text p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;border-top:1px solid var(--line);padding-top:10px}
 .doc-text small{display:block;color:var(--muted);margin-bottom:3px}
@@ -1440,7 +1452,7 @@ input::placeholder,textarea::placeholder{color:#92939d}
     </div>
     <label class="drop portal" for="docs-file" id="docs-drop" data-symbol="upload">
       <span class="drop-title">Ajouter des documents à Noia</span>
-      <span class="drop-sub">Codes, cours, annales, corrigés, devoirs, fiches, photos de notes. Elle les lit, les retient et cite ses sources.</span>
+      <span class="drop-sub">Codes, cours, annales, corrigés, devoirs, fiches, photos de notes. Elle les lit en entier, les retient et cite ses sources.</span>
       <input type="file" id="docs-file" multiple>
     </label>
     <p class="hint" id="docs-off" hidden>Connecte-toi en ligne pour ajouter des documents.</p>
@@ -1537,7 +1549,7 @@ input::placeholder,textarea::placeholder{color:#92939d}
       <div class="card">
         <h2>Intelligence artificielle</h2>
         <label class="check-line" for="s-ai"><input type="checkbox" id="s-ai"><span>Activer Noia, les imports assistés et les questions</span></label>
-        <p class="hint">Ces fonctions passent par Groq : tes questions, les semaines utiles du planning, les emplois du temps et photos importés, tes plans, les photos et scans à lire, et les extraits utiles de tes cours et documents. Le texte des cours et documents ajoutés est gardé dans ton espace. Désactive l’IA pour ne plus rien envoyer.</p>
+        <p class="hint">Ces fonctions passent par Groq et Cloudflare : tes questions, les semaines utiles du planning, les emplois du temps et photos importés, tes plans, et les cours et documents ajoutés, que Noia lit en entier. Leur texte et ses notes sont gardés dans ton espace. Désactive l’IA pour ne plus rien envoyer.</p>
       </div>
       </div>
     </details>
@@ -1798,7 +1810,7 @@ input::placeholder,textarea::placeholder{color:#92939d}
     <div class="error" id="up-error" role="alert"></div>
     <div class="actions"><button type="button" class="btn btn-primary" id="up-save">Ajouter à Noia</button><label class="btn" for="up-more">Autre fichier<input type="file" id="up-more" multiple class="sr-file"></label></div>
   </div>
-  <div id="up-run" hidden><div id="upload-jobs" class="jobs" aria-live="polite"></div><p class="hint">Tu peux fermer cette fenêtre, la lecture continue tant que l’appli reste ouverte.</p></div>
+  <div id="up-run" hidden><div id="upload-jobs" class="jobs" aria-live="polite"></div><p class="hint">Un long document prend quelques minutes. Tu peux fermer cette fenêtre : une fois le texte enregistré, la lecture continue même appli fermée.</p></div>
 </dialog>
 <dialog class="sheet" id="learned" aria-labelledby="learned-title">
   <header><div class="noia-head"><span class="noia-face" data-symbol="noia" aria-hidden="true"></span><h2 id="learned-title"></h2></div><button type="button" class="btn icon-btn" id="learned-close" aria-label="Fermer" data-symbol="close"></button></header>
@@ -2020,7 +2032,7 @@ input::placeholder,textarea::placeholder{color:#92939d}
     return api(path, { method: method || 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   }
   function aiCall(name, body) {
-    return apiJson('ai/' + name, body).then(function (r) {
+    return api('ai/' + name, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(75000) }).then(function (r) {
       if (r.status === 429) throw { code: 'rate_limited' };
       if (r.status === 404) throw { code: 'no_text' };
       if (!r.ok) throw { code: r.status === 503 ? 'not_granted' : 'error' };
@@ -6818,7 +6830,7 @@ input::placeholder,textarea::placeholder{color:#92939d}
 
   // ---------- documents de Noia ----------
   // Le navigateur lit le fichier ; seul le texte part vers l'espace personnel, découpé en extraits.
-  var DOCS_KEY = 'metanoia-docs', docs = { list: [], ready: false, jobs: [], cards: [], running: false };
+  var DOCS_KEY = 'metanoia-docs', docs = { list: [], ready: false, jobs: [], cards: [], running: false, reading: '', skip: {} };
   try { docs.list = JSON.parse(localStorage.getItem(DOCS_KEY)) || []; } catch (e) {}
   var KIND_NAMES = {}; Core.docKinds.forEach(function (k) { KIND_NAMES[k[0]] = k[1]; }); KIND_NAMES.chapitre = 'Chapitre';
   function ownDocs() { return docs.list.filter(function (d) { return d.kind !== 'chapitre'; }); }
@@ -6833,6 +6845,7 @@ input::placeholder,textarea::placeholder{color:#92939d}
       docs.list.forEach(function (d) { var sj = d.course && subjectByKey(skey(d.course)); if (sj && sj.name !== d.course) { d.course = sj.name; if (d.kind !== 'chapitre') docApi(d.id, 'PATCH', d).catch(function () {}); } });
       try { localStorage.setItem(DOCS_KEY, JSON.stringify(docs.list)); } catch (e) {}
       if (view === 'docs' && volet === 'etudes') renderDocs();
+      setTimeout(keepReading, 1500);
     }).catch(function () {});
   }
   // Les chapitres importés dans Matières rejoignent la bibliothèque, sans rien demander.
@@ -6853,7 +6866,7 @@ input::placeholder,textarea::placeholder{color:#92939d}
   }
 
   // ----- lecture des fichiers -----
-  var MAX_SCAN = 15;
+  var MAX_SCAN = 100;
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   function toJpeg(canvas) { return canvas.toDataURL('image/jpeg', 0.82); }
   function imageToJpeg(file) {
@@ -6888,21 +6901,46 @@ input::placeholder,textarea::placeholder{color:#92939d}
       var pages = [], n = pdf.numPages;
       var next = function (i) {
         if (i > n) return Promise.resolve();
-        return pdf.getPage(i).then(function (p) { return p.getTextContent().then(function (tc) { pages.push({ n: i, text: pdfLines(tc) }); p.cleanup(); }); }).then(function () { if (i % 10 === 0 || i === n) { step(job, 'Lecture', i / n * 0.6); return wait(0).then(function () { return next(i + 1); }); } return next(i + 1); });
+        return pdf.getPage(i).then(function (p) { return p.getTextContent().then(function (tc) { pages.push({ n: i, text: pdfLines(tc) }); p.cleanup(); }); }).then(function () { if (i % 10 === 0 || i === n) { step(job, 'Ouverture des pages, ' + i + ' sur ' + n, i / n * 0.3); return wait(0).then(function () { return next(i + 1); }); } return next(i + 1); });
       };
       return next(1).then(function () {
-        var chars = pages.reduce(function (t, p) { return t + p.text.length; }, 0);
-        if (chars / n >= 40) return { pages: pages, label: 'p.' };
-        // Scan : pas de texte dans le fichier, on photographie les pages.
-        var count = Math.min(n, MAX_SCAN), out = [];
-        var scan = function (i) {
-          if (i > count) return { pages: out, label: 'p.', partial: n > count ? 'Les ' + count + ' premières pages sur ' + n + ' ont été lues : c\'est un scan. Ajoute la suite en plusieurs fichiers.' : '' };
-          step(job, 'Lecture du scan, page ' + i + ' sur ' + count, (i - 1) / count * 0.9);
-          return pdf.getPage(i).then(function (p) { var v = p.getViewport({ scale: 1 }), k = Math.min(2.2, 1700 / Math.max(v.width, v.height)), vp = p.getViewport({ scale: k }), c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height; return p.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise.then(function () { return readImage(toJpeg(c), i, job); }); }).then(function (t) { out.push({ n: i, text: t }); return scan(i + 1); });
-        };
-        return scan(1);
+        var chars = pages.reduce(function (t, p) { return t + p.text.length; }, 0), scan = chars / n < 40;
+        // Scan complet, ou pages en image au milieu d'un document texte : elles sont photographiées et lues aussi.
+        var thin = pages.filter(function (p) { return scan || p.text.replace(/[^a-zà-ÿ]/gi, '').length < 25; }).map(function (p) { return p.n; });
+        if (!thin.length || !scan && !aiOn()) return { pages: pages, label: 'p.' };
+        return (scan ? Promise.resolve(thin) : withImages(pdf, thin.slice(0, 300))).then(function (nums) {
+          if (!nums.length) return { pages: pages, label: 'p.' };
+          return readScans(pdf, nums.slice(0, MAX_SCAN), job).then(function (r) {
+            pages.forEach(function (p) { if (r.text[p.n]) p.text = r.text[p.n]; });
+            var left = nums.length - Object.keys(r.text).length;
+            return { pages: pages, label: 'p.', partial: left ? plural(left, 'page scannée', 'pages scannées') + ' sur ' + nums.length + (left > 1 ? ' n\'ont pas pu être lues.' : ' n\'a pas pu être lue.') + (nums.length > MAX_SCAN ? ' Ajoute la suite dans un deuxième fichier.' : ' Réessaie plus tard avec ces pages.') : '' };
+          }, function (e) { if (scan) throw e; return { pages: pages, label: 'p.' }; });
+        });
       });
     });
+  }
+  function withImages(pdf, nums) {
+    var out = [], O = window.pdfjsLib.OPS, kinds = [O.paintImageXObject, O.paintInlineImageXObject, O.paintImageMaskXObject];
+    return nums.reduce(function (p, i) { return p.then(function () { return pdf.getPage(i); }).then(function (pg) { return pg.getOperatorList(); }).then(function (l) { if (l.fnArray.some(function (f) { return kinds.indexOf(f) >= 0; })) out.push(i); }, function () {}); }, Promise.resolve()).then(function () { return out; });
+  }
+  // Trois pages à la fois. Si l'IA s'arrête en route, les pages déjà lues sont gardées.
+  function readScans(pdf, nums, job) {
+    var out = {}, next = 0, done = 0, stop = null, draw = Promise.resolve();
+    var tell = function () { step(job, 'Lecture des pages scannées, ' + Math.min(nums.length, done + 1) + ' sur ' + nums.length, 0.05 + done / nums.length * 0.25); };
+    var shoot = function (i) {
+      draw = draw.catch(function () {}).then(function () { return pdf.getPage(i); }).then(function (p) {
+        var v = p.getViewport({ scale: 1 }), k = Math.min(2.2, 1700 / Math.max(v.width, v.height)), vp = p.getViewport({ scale: k }), c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height;
+        return p.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise.then(function () { var im = toJpeg(c); c.width = c.height = 0; p.cleanup(); return im; });
+      });
+      return draw;
+    };
+    var one = function () {
+      if (stop || next >= nums.length) return Promise.resolve();
+      var i = nums[next++];
+      return shoot(i).then(function (im) { return readImage(im, i, job); }).then(function (t) { out[i] = t || ' '; }, function (e) { if (!e || e.code !== 'error') stop = e || { code: 'error' }; }).then(function () { done++; tell(); return one(); });
+    };
+    tell();
+    return Promise.all([one(), one(), one()]).then(function () { if (!Object.keys(out).length) throw stop || { code: 'error' }; return { text: out }; });
   }
   function readZip(file, fn) { return loadJsZip().then(function (Z) { return Z.loadAsync(file); }).then(fn); }
   function readXlsx(file) {
@@ -6955,15 +6993,60 @@ input::placeholder,textarea::placeholder{color:#92939d}
         started = true; var B = 150;
         var send = function (i) {
           if (i >= parts.length) return docApi(job.id + '/done', 'POST');
-          step(job, 'Noia apprend', 0.6 + 0.4 * i / parts.length);
+          step(job, 'Enregistrement du texte', 0.3 + 0.05 * i / parts.length);
           return api('docs/' + job.id + '/chunks?from=' + i, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(parts.slice(i, i + B)) }).then(function (x) { if (!x.ok) throw { code: 'error' }; return send(i + B); });
         };
         return send(0);
       });
-    }).then(function () { job.done = true; step(job, 'Appris', 1); }, function (e) {
-      if (started) api('docs/' + job.id, { method: 'DELETE' }).catch(function () {});
+    }).then(function () {
+      // Le texte est en sécurité. Noia lit maintenant tout le document avant d'en parler.
+      job.saved = true; if (!aiOn()) return;
+      return learn(job.id, function (x) { job.read = x; step(job, learnText(x), 0.35 + 0.65 * (x.state === 'fini' ? 1 : x.total ? (x.found || 0) / x.total * 0.1 + x.done / x.total * 0.85 : 0)); });
+    }).then(function () { job.done = true; step(job, !job.read || job.read.state === 'fini' ? 'Lu en entier' : learnText(job.read), 1); }, function (e) {
+      if (started && !job.saved) api('docs/' + job.id, { method: 'DELETE' }).catch(function () {});
       throw e;
     });
+  }
+  // ----- lecture complète : Noia lit chaque partie, le serveur garde ses notes -----
+  // Plusieurs parties avancent en même temps. onStep reçoit { total, done, state, wait }.
+  function learn(id, onStep) {
+    var last = { total: 0, done: 0, state: '', wait: '' }, stop = false, waits = 0, fails = 0;
+    var call = function () {
+      return api('docs/' + id + '/learn', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}', signal: AbortSignal.timeout(110000) }).then(function (r) { if (!r.ok) throw { code: r.status === 404 ? 'gone' : 'error' }; return r.json(); })
+        .then(function (x) { if (stop) return x; fails = 0; x.done = Math.max(x.done, last.done); x.found = Math.max(x.found || 0, last.found || 0); last = x; if (x.state === 'fini' || x.wait === 'jour') stop = true; onStep(x); return x; });
+    };
+    var one = function () {
+      if (stop || !aiOn()) return Promise.resolve();
+      return call().then(function (x) {
+        if (stop) return;
+        if (x.wait === 'limite') { if (++waits > 24) { stop = true; return; } return wait(15000).then(one); }
+        return x.wait ? wait(2500).then(one) : one();
+      }, function (e) {
+        if (e && (e.code === 'gone' || e.code === 'login') || ++fails > 6) { stop = true; return; }
+        return wait(4000).then(one);
+      });
+    };
+    // Le premier appel prépare les parties, puis trois lectures avancent ensemble.
+    return call().catch(function (e) { if (e && (e.code === 'gone' || e.code === 'login')) stop = true; }).then(function () { return Promise.all([one(), one(), one()]); }).then(function () { return last; });
+  }
+  function learnText(x) { return x.wait === 'jour' ? 'La limite de lecture du jour est atteinte. La suite sera lue demain.' : x.wait === 'limite' ? 'Petite pause, puis la lecture reprend…' : x.total && x.done >= x.total ? 'Noia met ses idées en ordre' : x.total && !x.done && x.found && x.found < x.total ? 'Noia parcourt tout le document' : x.total ? 'Noia lit tout, partie ' + Math.min(x.total, x.done + 1) + ' sur ' + x.total : 'Noia lit tout'; }
+  function follow(id, x) { var d = docs.list.filter(function (y) { return y.id === id; })[0]; if (d) { d.total = x.total; d.done = x.done; d.state = x.state; d.wait = x.wait; } var n = document.querySelector('[data-read="' + CSS.escape(id) + '"]'); if (n && d) n.textContent = readState(d); }
+  // Les documents pas encore lus en entier, même ajoutés avant, sont lus un par un en arrière-plan.
+  function keepReading() {
+    if (docs.reading || docs.running || !aiOn()) return;
+    var d = docs.list.filter(function (x) { return x.state !== 'fini' && !docs.skip[x.id]; }).sort(function (a, b) { return (a.kind === 'chapitre') - (b.kind === 'chapitre') || a.chars - b.chars; })[0];
+    if (!d) return;
+    docs.reading = d.id;
+    learn(d.id, function (x) { follow(d.id, x); }).then(function (x) {
+      docs.reading = ''; if (x.state !== 'fini') docs.skip[d.id] = true;
+      if (x.state === 'fini' && d.kind !== 'chapitre') toast('Noia a lu « ' + d.name + ' » en entier.', 4000);
+      keepReading();
+    });
+  }
+  function readState(d) {
+    if (d.state === 'fini') return 'Lu en entier';
+    if (d.wait === 'jour') return 'Lu à ' + Math.floor(d.done / Math.max(1, d.total) * 100) + ' %, suite demain';
+    return d.total ? 'Lecture en cours, ' + Math.floor(d.done / d.total * 100) + ' %' : aiOn() ? 'Lecture à venir' : 'Texte enregistré';
   }
   function startJobs(list) {
     docs.jobs = docs.jobs.filter(function (j) { return !j.done; }).concat(list); drawJobs();
@@ -7058,7 +7141,7 @@ input::placeholder,textarea::placeholder{color:#92939d}
     docs.cards = []; uploadStep('run'); startJobs(jobs);
   }
   byId('upload-close').onclick = function () { byId('upload').close(); };
-  byId('upload').addEventListener('close', function () { docs.cards = []; if (docs.running) toast('La lecture continue. Garde l\'appli ouverte, je te préviens quand c\'est fini.', 5000); });
+  byId('upload').addEventListener('close', function () { docs.cards = []; if (docs.running) toast('La lecture continue, je te préviens quand c\'est fini.', 5000); });
   byId('up-file').addEventListener('change', function (e) { takeFiles(e.target.files); e.target.value = ''; });
   byId('up-more').addEventListener('change', function (e) { takeFiles(e.target.files); e.target.value = ''; });
   byId('up-save').onclick = saveUpload;
@@ -7084,14 +7167,21 @@ input::placeholder,textarea::placeholder{color:#92939d}
       open();
     };
     if (!aiOn()) { show(null); return; }
-    drawJobs(); byId('upload-title').textContent = 'Noia retient l\'essentiel…';
-    aiCall('profile', { doc: main.id, name: main.name, kind: KIND_NAMES[main.kind], course: course, have: docsOf(course).map(function (d) { return (KIND_NAMES[d.kind] || '') + ' : ' + d.name; }) }).then(show, function () { show(null); });
+    api('docs/' + main.id + '/notes').then(function (r) { if (!r.ok) throw r; return r.json(); }).then(function (n) { show(n.summary ? n : null); }).catch(function () { show(null); });
+  }
+  function outlineBox(list, title) {
+    var d = el('details', 'outline'); d.appendChild(el('summary', null, title));
+    list.forEach(function (x) { var p = el('p'); p.appendChild(el('strong', null, x.title)); if (x.where) p.appendChild(el('small', null, x.where)); p.append(x.text); d.appendChild(p); });
+    return d;
   }
   function drawLearned(jobs, main, course, ai, partial) {
-    byId('learned-title').textContent = jobs.length > 1 ? 'J\'ai lu ' + jobs.length + ' documents' : 'J\'ai lu « ' + main.name + ' »';
+    var whole = jobs.every(function (j) { return j.read && j.read.state === 'fini'; });
+    byId('learned-title').textContent = (whole ? 'J\'ai lu ' : aiOn() ? 'Je lis encore ' : 'J\'ai enregistré ') + (jobs.length > 1 ? jobs.length + ' documents' : '« ' + main.name + ' »') + (whole ? ' en entier' : '');
     var b = byId('learned-body'); b.textContent = '';
     b.appendChild(el('p', null, ai && ai.summary || 'C\'est enregistré' + (course ? ' avec ' + course : '') + '. Je m\'en servirai pour répondre à tes questions, créer des exercices et corriger.'));
+    if (!whole && aiOn()) b.appendChild(el('p', 'hint', 'Tout le texte est enregistré et tu peux déjà me poser tes questions. ' + (jobs.some(function (j) { return j.read && j.read.wait === 'jour'; }) ? 'J\'ai atteint ma limite de lecture du jour : je reprends demain, même appli fermée.' : 'Je continue ma lecture, même appli fermée.')));
     if (partial) b.appendChild(el('p', 'hint', partial));
+    if (ai && ai.outline.length > 1) b.appendChild(outlineBox(ai.outline, 'Ce que j\'ai retenu, partie par partie'));
     if (ai && ai.topics.length) { var t = el('div', 'topics'); ai.topics.forEach(function (x) { t.appendChild(el('span', null, x)); }); b.appendChild(t); }
     var have = {}; docsOf(course).forEach(function (d) { have[d.kind === 'chapitre' ? 'cours' : d.kind] = true; });
     var list = (ai && ai.suggest || []).slice(), kinds = {}; list.forEach(function (x) { kinds[x.kind] = true; });
@@ -7110,7 +7200,7 @@ input::placeholder,textarea::placeholder{color:#92939d}
   // ----- écran Documents -----
   function docRow(d) {
     var b = el('button', 'doc-row'); b.type = 'button'; b.appendChild(symbol('file'));
-    var c = el('span'); c.appendChild(el('strong', null, d.name)); c.appendChild(el('small', null, KIND_NAMES[d.kind] + ' · ' + fmtWords(Math.max(1, Math.round(d.chars / 6.2))) + ' · ' + shortDate(d.created.slice(0, 10)))); b.appendChild(c); b.appendChild(symbol('forward'));
+    var c = el('span'); c.appendChild(el('strong', null, d.name)); c.appendChild(el('small', null, KIND_NAMES[d.kind] + ' · ' + fmtWords(Math.max(1, Math.round(d.chars / 6.2))) + ' · ' + shortDate(d.created.slice(0, 10)))); var st = el('small', 'read-state', readState(d)); st.dataset.read = d.id; c.appendChild(st); b.appendChild(c); b.appendChild(symbol('forward'));
     b.addEventListener('click', function () { openDoc(d); }); return b;
   }
   function renderDocs() {
@@ -7142,10 +7232,21 @@ input::placeholder,textarea::placeholder{color:#92939d}
     [name, kind, course].forEach(function (i) { i.addEventListener('change', change); });
     var a = el('div', 'actions'); a.appendChild(button('Interroger Noia', 'btn-primary', function () { byId('doc').close(); openAdvisor('Dans « ' + d.name + ' », '); }));
     var del = button('Supprimer', 'btn-danger', function () { if (del.dataset.confirm !== '1') { del.dataset.confirm = '1'; del.textContent = 'Confirmer'; return; } api('docs/' + d.id, { method: 'DELETE' }).then(function (r) { if (!r.ok) throw r; docs.list = docs.list.filter(function (x) { return x.id !== d.id; }); byId('doc').close(); toast('Noia a oublié ce document.'); renderDocs(); loadDocs(); }).catch(function () { toast('Suppression impossible pour l\'instant.'); }); }); a.appendChild(del); b.appendChild(a);
-    b.appendChild(el('h3', null, 'Ce que Noia a lu')); b.appendChild(text);
-    var more = button('Voir la suite', '', function () { load(); }); b.appendChild(more);
-    function load() { more.disabled = true; api('docs/' + d.id + '?from=' + from).then(function (r) { return r.json(); }).then(function (x) { x.parts.forEach(function (p) { var q = el('p', null, p.body); if (p.loc) q.prepend(el('small', null, p.loc)); text.appendChild(q); from = p.n + 1; }); more.disabled = false; more.hidden = x.parts.length < 12; }).catch(function () { more.disabled = false; text.appendChild(el('p', 'hint', 'Texte indisponible hors connexion.')); }); }
-    load(); byId('doc').showModal();
+    var notes = el('div', 'doc-notes'), state0 = el('p', 'hint', readState(d)); state0.dataset.read = d.id; notes.appendChild(state0); b.appendChild(notes);
+    api('docs/' + d.id + '/notes').then(function (r) { if (!r.ok) throw r; return r.json(); }).then(function (n) {
+      if (openedDoc !== d || !n.parts.length && !n.summary) return;
+      if (n.summary) { notes.appendChild(el('h3', null, 'Ce que Noia a compris')); notes.appendChild(el('p', null, n.summary)); }
+      if (n.topics.length) { var t = el('div', 'topics'); n.topics.forEach(function (x) { t.appendChild(el('span', null, x)); }); notes.appendChild(t); }
+      if (n.outline.length > 1) notes.appendChild(outlineBox(n.outline, 'Les grandes parties'));
+      if (n.parts.length) { var box = el('details', 'outline'); box.appendChild(el('summary', null, 'Ses notes de lecture (' + plural(n.parts.length, 'partie') + ')')); n.parts.forEach(function (p) { var x = el('details'), h = el('summary', null, p.title || 'Partie'); if (p.loc) h.appendChild(el('small', null, p.loc)); x.appendChild(h); var ul = el('ul'); p.body.split('\n').forEach(function (l) { ul.appendChild(el('li', null, l.replace(/^- /, ''))); }); x.appendChild(ul); box.appendChild(x); }); notes.appendChild(box); }
+      if (n.missed) { var m = el('p', 'hint', plural(n.missed, 'partie') + ' sans notes. Le texte reste consultable. '); m.appendChild(link('Relire', function () { docApi(d.id + '/learn?again=1', 'POST').then(function (x) { follow(d.id, x); delete docs.skip[d.id]; keepReading(); m.remove(); }, function () {}); })); notes.appendChild(m); }
+      if (n.questions.length) { notes.appendChild(el('h3', null, 'Essaie de demander')); var q = el('div', 'topics ask'); n.questions.forEach(function (x) { q.appendChild(button(x, '', function () { byId('doc').close(); askNoia(x); })); }); notes.appendChild(q); }
+    }).catch(function () {});
+    var full = el('details', 'outline'); full.appendChild(el('summary', null, 'Le texte complet')); full.appendChild(text); b.appendChild(full);
+    var more = button('Voir la suite', '', function () { load(); }); full.appendChild(more);
+    full.addEventListener('toggle', function () { if (full.open && !from) load(); });
+    function load() { more.disabled = true; api('docs/' + d.id + '?from=' + from).then(function (r) { return r.json(); }).then(function (x) { x.parts.forEach(function (p) { var q = el('p', null, p.body); if (p.loc) q.prepend(el('small', null, p.loc)); text.appendChild(q); from = p.n + 1; }); more.disabled = false; more.hidden = x.parts.length < 40; }).catch(function () { more.disabled = false; text.appendChild(el('p', 'hint', 'Texte indisponible hors connexion.')); }); }
+    byId('doc').showModal();
   }
   byId('doc-close').onclick = function () { byId('doc').close(); };
 
@@ -7335,7 +7436,7 @@ input::placeholder,textarea::placeholder{color:#92939d}
       try{
         if(online()){
           const res=await fetch('/api/ask',{method:'POST',redirect:'manual',headers:{'Content-Type':'application/json'},
-            body:JSON.stringify({question,recent,screen:screen(),calendar:calendar(now,question)}),signal:AbortSignal.timeout(30000)});
+            body:JSON.stringify({question,recent,screen:screen(),calendar:calendar(now,question)}),signal:AbortSignal.timeout(75000)});
           if(res.status===429)prefix+=' · Limite atteinte';
           else if(res.status===413)prefix+=' · Question trop longue';
           else prefix+=' · IA indisponible';
