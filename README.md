@@ -1,6 +1,6 @@
 # Metanoia
 
-Open index.html locally for the planner and basic date, exam and availability lookups. For conversational answers, serve the app and /api/ask together on Cloudflare Workers.
+Open index.html locally for the planner and basic date, exam and availability lookups. For conversational answers from Goldjon GPT, serve the app and /api/ask together on Cloudflare Workers.
 
 ## Setup
 

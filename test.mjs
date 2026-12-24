@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import worker from './worker.mjs';
-const script=fs.readFileSync('index.html','utf8').split('<script>')[1].split('</script>')[0];
+const html=fs.readFileSync('index.html','utf8');
+assert.equal(html.match(/data-advisor[^>]*>Goldjon GPT<\/button>/g)?.length,2);
+assert(html.includes('id="advisor-title">Goldjon GPT</strong>'));
+const script=html.split('<script>')[1].split('</script>')[0];
 new Function(script);
 const nodes={}, log=[], requests=[];
 const document={querySelectorAll:()=>[],querySelector:key=>nodes[key]??={...document,append:p=>log.push(p)},createElement:()=>({})};
@@ -29,8 +32,13 @@ const req=(origin='https://test.local')=>new Request('https://test.local/api/ask
 const env={GROQ_API_KEY:'mock',ASK_LIMIT:{limit:async()=>({success:true})}};
 assert.equal((await worker.fetch(req(),{})).status,503);
 assert.equal((await worker.fetch(req('https://other.local'),env)).status,403);
-globalThis.fetch=async(url,opts)=>Response.json({choices:[{message:{content:'Droit · B'}}]});
+let modelRequest;
+globalThis.fetch=async(url,opts)=>{
+  modelRequest=JSON.parse(opts.body);
+  return Response.json({choices:[{message:{content:'Droit · B'}}]});
+};
 assert.equal((await (await worker.fetch(req(),env)).json()).answer,'Droit · B');
+assert.match(modelRequest.messages.find(m=>m.role==='system').content,/You are Goldjon GPT/);
 env.ASK_LIMIT.limit=async()=>({success:false});
 assert.equal((await worker.fetch(req(),env)).status,429);
 console.log('Planner and worker tests passed');

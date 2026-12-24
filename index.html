@@ -616,7 +616,7 @@ button:disabled{cursor:default;opacity:.48}
 button:not(:disabled):focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--ink-coral);outline-offset:3px}
 button,summary{-webkit-tap-highlight-color:transparent}
 ::selection{color:white;background:#993d37}
-main.wrap{width:100%;max-width:1370px;padding:38px var(--edge) 70px;outline:none;gap:0}
+main.wrap{width:100%;max-width:1370px;padding:38px var(--edge) 36px;outline:none;gap:0}
 main.wrap>section{min-width:0}
 .symbol{display:block;width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linejoin:round;stroke-linecap:round}
 .btn,.text-link,.wordmark,.ask-nav,.mini-undo,#rail button,#dock button,#more-menu>button{display:inline-flex;align-items:center;gap:9px;font:inherit;border:0;cursor:pointer;color:inherit;background:transparent;text-align:left;line-height:1.35}
@@ -726,6 +726,7 @@ h1,.muscu .view-head h1{font-size:clamp(28px,2.5vw,36px);line-height:1.16;margin
 .pl-dot{height:9px;width:9px;border-radius:3px;flex:none}
 .pl-key b{margin-left:auto;font-weight:560;color:var(--fg);white-space:nowrap}
 .lower{align-items:start}
+.agenda:has(.dash-blank){align-self:stretch}
 .pane.agenda{display:flex;flex-direction:column;min-height:260px}
 .agenda .pane-head{padding-bottom:13px;border-bottom:1px solid var(--line)}
 .dash-blank,.empty{display:flex;flex-direction:column;align-items:center;text-align:center;justify-content:center;gap:8px;color:var(--fg-2)}
@@ -986,9 +987,16 @@ input::placeholder,textarea::placeholder{color:#92939d}
   .dash-head:has(#dash-import:not([hidden])) #dash-add .symbol{margin:0}
   #view-week .actions{width:100%}
   #view-week .actions .btn{flex:1 1 auto;font-size:13px;padding-inline:8px;gap:5px}
+  #import-open span span,#plan-week span span{display:none}
 }
 @media(max-width:380px){
   :root{--edge:12px}
+  .wordmark{font-size:19px;gap:5px}
+  #mobile-bar .ask-nav{gap:4px;white-space:nowrap}
+  #advisor header strong .symbol{display:none}
+  dialog#advisor header{gap:4px}
+  #clear-chat{padding-inline:8px}
+  #view-week .actions .btn{padding-inline:6px;gap:4px}
   .dash-head{gap:5px}
   #dash-add{width:40px;gap:0;font-size:0}
   #dash-add .symbol{margin:0}
@@ -1035,7 +1043,7 @@ input::placeholder,textarea::placeholder{color:#92939d}
 <header id="mobile-bar">
   <button class="wordmark" data-go="dash" aria-label="Metanoia, accueil"><span data-symbol="brand"></span>Metanoia</button>
   <button class="mini-undo" title="Annuler la dernière modification" aria-label="Annuler la dernière modification" data-symbol="undo" disabled></button>
-  <button type="button" class="ask-nav" data-advisor data-symbol="spark">Assistant</button>
+  <button type="button" class="ask-nav" data-advisor data-symbol="spark">Goldjon GPT</button>
 </header>
 <aside id="rail">
   <button class="wordmark" data-go="dash" aria-label="Metanoia, accueil"><span data-symbol="brand"></span>Metanoia</button>
@@ -1050,7 +1058,7 @@ input::placeholder,textarea::placeholder{color:#92939d}
     <div class="rail-heading">Personnel</div>
     <button data-go="muscu" data-symbol="gym">Musculation</button>
     <button data-inspire data-symbol="mountains">Inspiration</button>
-    <button type="button" class="ask-nav" data-advisor data-symbol="spark">Assistant</button>
+    <button type="button" class="ask-nav" data-advisor data-symbol="spark">Goldjon GPT</button>
   </nav>
   <div class="rail-bottom">
     <button id="exam-badge" hidden></button>
@@ -1146,8 +1154,8 @@ input::placeholder,textarea::placeholder{color:#92939d}
     </div>
     <div class="actions">
       <button class="btn btn-primary" data-symbol="plus" id="add-event">Ajouter</button>
-      <button class="btn" data-symbol="upload" id="import-open">Importer un PDF</button>
-      <button class="btn" data-symbol="spark" id="plan-week" title="Planifier les séances de travail de cette semaine">Planifier les révisions</button>
+      <button class="btn" data-symbol="upload" id="import-open" aria-label="Importer un PDF"><span>Importer<span> un PDF</span></span></button>
+      <button class="btn" data-symbol="spark" id="plan-week" aria-label="Planifier les révisions" title="Planifier les séances de travail de cette semaine"><span>Planifier<span> les révisions</span></span></button>
     </div>
     <div class="legend" id="legend" style="margin-top: 16px"></div>
     <div class="banner" id="plan-banner" role="status" hidden></div>
@@ -1249,9 +1257,9 @@ input::placeholder,textarea::placeholder{color:#92939d}
         <input type="file" id="mot-file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden>
       </div>
       <div class="card">
-        <h2>Assistance IA</h2>
+        <h2>Goldjon GPT</h2>
         <label class="check-line" for="s-ai"><input type="checkbox" id="s-ai"><span>Activer les réponses IA et les imports assistés</span></label>
-        <p class="hint">L’assistant utilise Groq. Les imports avancés nécessitent Claude. Désactive l’IA pour garder tes questions sur cet appareil.</p>
+        <p class="hint">Goldjon GPT utilise Groq. Les imports avancés nécessitent Claude. Désactive l’IA pour garder tes questions sur cet appareil.</p>
       </div>
       <div class="card">
         <h2>Créneaux réservés</h2>
@@ -1512,7 +1520,7 @@ input::placeholder,textarea::placeholder{color:#92939d}
 </div>
 
 <dialog id="advisor" aria-labelledby="advisor-title">
-<header><strong data-symbol="spark" id="advisor-title">Assistant</strong><button class="btn" id="clear-chat">Effacer</button><button class="btn" id="end-chat" aria-label="Fermer" data-symbol="close"></button></header>
+<header><strong data-symbol="spark" id="advisor-title">Goldjon GPT</strong><button class="btn" id="clear-chat">Effacer</button><button class="btn icon-btn" id="end-chat" aria-label="Fermer" data-symbol="close"></button></header>
 <small id="privacy"></small>
 <div class="prompts"><button class="btn">Mon planning demain ?</button><button class="btn">Mes prochains examens ?</button><button class="btn">Quand suis-je libre aujourd’hui ?</button></div>
 <div id="answers" role="log" aria-live="polite"></div>
@@ -1556,6 +1564,7 @@ input::placeholder,textarea::placeholder{color:#92939d}
   var docRef = null;
   var weekStart = mondayOf(new Date());
   var view = 'dash';
+  const plateState={offset:0,day:-1,group:-1,demo:false,full:false};
   var editingId = null;
   var selDay = null;
   var narrowMq = window.matchMedia('(max-width: 900px)');
@@ -1773,6 +1782,18 @@ input::placeholder,textarea::placeholder{color:#92939d}
   function navigate(key) {
     if(moreMenu.open)moreMenu.close();
     closeEntry();
+    if(volet==='etudes' && view==='dash' && key!=='dash'){
+      if(plateState.demo)Object.assign(plateState,{demo:false,day:-1,group:-1,full:false});
+      if(key==='week'){
+        weekStart=addDays(mondayOf(new Date()),plateState.offset*7);
+        selDay=plateState.day<0?null:plateState.day;
+        byId('plan-banner').hidden=true;
+      }
+    }
+    if(volet==='etudes' && view==='week' && key==='dash'){
+      const offset=Math.round((weekStart-mondayOf(new Date()))/604800000);
+      if(offset!==plateState.offset)Object.assign(plateState,{offset,group:-1,day:-1,full:false});
+    }
     if(key==='muscu')openVolet('muscu','entrainement');
     else{
       stopTimers();
@@ -3718,7 +3739,8 @@ input::placeholder,textarea::placeholder{color:#92939d}
   document.getElementById('this-week').addEventListener('click', function () { goWeek(mondayOf(new Date())); });
   document.getElementById('empty-sample').addEventListener('click', function () { goWeek(parseKey(SAMPLE_WEEK)); });
   if (narrowMq.addEventListener) narrowMq.addEventListener('change', function () { if (view === 'week') renderWeek(); });
-  ['add-event', 'today-add'].forEach(function (id) { document.getElementById(id).addEventListener('click', function () { openForm(null); }); });
+  byId('add-event').onclick=()=>openForm(null,narrowMq.matches&&selDay!==null?keyOf(addDays(weekStart,selDay)):null);
+  byId('today-add').onclick=()=>openForm(null,todayKey());
   document.getElementById('close-form').addEventListener('click', closeForm);
   document.getElementById('cancel-form').addEventListener('click', closeForm);
   document.getElementById('overlay').addEventListener('click', function (e) { if (e.target.id === 'overlay') closeForm(); });
@@ -5247,7 +5269,6 @@ input::placeholder,textarea::placeholder{color:#92939d}
     }, 9000));
   }
 
-  const plateState={offset:0,day:-1,group:-1,demo:false,full:false};
   const categories=['Cours et TD','Révisions','Évaluations','Musculation','Autres'];
   const palette=['#819ff7','#ab96ec','#ff7966','#66c6ab','#e8b368'];
   const sampleWeek=[
@@ -5300,18 +5321,13 @@ input::placeholder,textarea::placeholder{color:#92939d}
     function reset(){s.group=s.day=-1;s.full=false}
     function change(offset){s.offset=offset;reset();renderPlate()}
     function toggle(key,value){s[key]=s[key]===value?-1:value;s.full=false;renderPlate()}
-    function showWeek(){
-      weekStart=monday;
-      selDay=s.day<0?null:s.day;
-      byId('plan-banner').hidden=true;
-      navigate('week');
-    }
     if(s.demo){
       const notice=put(root,'div','sample-note');
       put(notice,'span','','Semaine d’exemple · Ton planning reste inchangé.');
       action(notice,'quit','Quitter l’exemple',()=>{s.demo=false;change(s.offset);byId('start-demo').focus()},'text-link','close').id='quit-demo';
     }
     const top=put(root,'div','week-tools');
+    top.toggleAttribute('data-away',s.offset!==0);
     const range=put(top,'h2','',weekLabel(monday));
     range.setAttribute('aria-live','polite');
     const nav=put(top,'div','nav-week');
@@ -5374,12 +5390,12 @@ input::placeholder,textarea::placeholder{color:#92939d}
     if(s.day>=0)heading.textContent+=' · '+DAYS[s.day].toLowerCase();
     if(rows.length)put(heading,'small','count',rows.length);
     if(s.group>=0||s.day>=0)action(head,'clear','Tout afficher',()=>{reset();renderPlate()},'text-link','close');
-    else if(!s.demo)action(head,'open','Planning',showWeek,'text-link next-link','arrow');
+    else if(!s.demo)action(head,'open','Voir le planning',()=>navigate('week'),'text-link next-link','arrow');
     if(!rows.length){
       const blank=put(agenda,'div','dash-blank');
       blank.append(symbol(s.group<0?'calendar':'list'));
       put(blank,'strong','',!emptyWeek&&s.group>=0?'Aucun résultat':s.day<0?'Aucun événement cette semaine':'Rien de prévu '+DAYS[s.day].toLowerCase());
-      if(!s.demo&&s.group<0)action(blank,'add','Ajouter un événement',()=>byId('dash-add').click(),'text-link','plus');
+      if(!s.demo&&s.group<0)action(blank,'add',s.day<0?'Ajouter un événement':'Ajouter le '+shortDate(dates[s.day]),()=>byId('dash-add').click(),'text-link','plus');
       else put(blank,'small','','Sélectionne un autre jour ou change de filtre.');
     }
     const items=put(agenda,'div','pl-items');
@@ -5490,7 +5506,8 @@ input::placeholder,textarea::placeholder{color:#92939d}
           .map(e=>({title:e.title,start:e.start,end:e.end}));
       });
       return {localNow:keyOf(now)+' '+clock(nowMinutes(now)),weekday:DAYS[(now.getDay()+6)%7],
-        displayedWeek:keyOf(weekStart),dayStart:st.dayStart,dayEnd:st.dayEnd,
+        displayedWeek:keyOf(view==='dash'?addDays(mondayOf(now),7*plateState.offset):weekStart),
+        dayStart:st.dayStart,dayEnd:st.dayEnd,
         travelMinutes:st.travel,maxStudyMinutes:st.maxPerDay,weekly,
         events:state.events.map(details),subjects:state.subjects.map(s=>s.name),
         chapters:state.chapters.map(c=>({course:c.course,name:c.name,stage:STAGE_NAMES[c.stage],next:nextTask(c)}))};
