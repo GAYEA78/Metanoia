@@ -687,7 +687,8 @@ textarea:focus { border-color: var(--accent); outline: none; }
         </div>
         <h2 class="dash-title" id="dash-title">Tableau de bord</h2>
         <div class="dash-streak" id="dash-streak"></div>
-        <div class="dash-cards" id="dash-cards"></div>
+        <button class="btn" type="button" data-advisor>Interroger Metanoia</button>
+    <div class="dash-cards" id="dash-cards"></div>
       </div>
     </section>
   </div>
@@ -717,6 +718,7 @@ textarea:focus { border-color: var(--accent); outline: none; }
     <button type="button" class="btn m-livebtn" id="muscu-live" hidden><span class="m-live-dot" aria-hidden="true"></span><span id="muscu-live-name">Séance</span><span data-chrono>0:00</span></button>
     <button type="button" class="btn volet-switch" id="volet-etudes">Études</button>
     <button type="button" class="exam-badge" id="exam-badge" hidden></button>
+    <button class="btn" type="button" data-advisor>Assistant</button>
     <button type="button" class="btn undo-btn" id="undo" disabled title="Annuler la dernière action (Ctrl+Z)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg>Retour</button>
     <div class="sync" id="sync" data-state="wait" role="status"><span class="sync-dot" aria-hidden="true"></span><span id="sync-label">Connexion…</span></div>
   </div>
@@ -833,8 +835,8 @@ textarea:focus { border-color: var(--accent); outline: none; }
       </div>
       <div class="card">
         <h2>Assistance IA</h2>
-        <label class="check-line" for="s-ai"><input type="checkbox" id="s-ai"><span>Utiliser l'IA pour découper les cours sans titres clairs et lire les emplois du temps de format inconnu</span></label>
-        <p class="hint">Désactivée : tout se fait dans l'appli, sans fenêtre d'autorisation. Activée : passe par ton abonnement Claude et compte dans tes limites d'usage.</p>
+        <label class="check-line" for="s-ai"><input type="checkbox" id="s-ai"><span>Utiliser l'IA pour l’assistant, découper les cours sans titres clairs et lire les emplois du temps de format inconnu</span></label>
+        <p class="hint">Désactivée : tout se fait dans l'appli, sans fenêtre d'autorisation. Activée, l’assistant utilise Groq. Les imports IA nécessitent Claude et comptent dans tes limites d’usage.</p>
       </div>
       <div class="card">
         <h2>Créneaux réservés</h2>
@@ -1094,6 +1096,26 @@ textarea:focus { border-color: var(--accent); outline: none; }
   <button type="button" class="btn" id="m-rest-plus" aria-label="Ajouter 15 secondes">+15</button>
   <button type="button" class="btn btn-primary" id="m-rest-skip">Passer</button>
 </div>
+
+<style>
+#advisor{color:var(--fg);background:#111;border:1px solid #373737;border-radius:20px;width:min(540px,94vw);padding:20px;max-height:90dvh;box-sizing:border-box}
+#advisor::backdrop{background:#000a;backdrop-filter:blur(5px)}
+#advisor header,#advisor form,.prompts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#advisor strong{margin-right:auto}
+#advisor small{display:block;color:#bbb;line-height:1.45;margin:14px 0}
+#advisor input{flex:1;min-width:125px;font-size:16px;color:white;background:#202020;border:1px solid #444;padding:12px;border-radius:10px}
+#answers{max-height:38dvh;overflow:auto;overscroll-behavior:contain;margin:12px 0}
+#answers p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;margin:8px 0;padding:10px 14px;background:#202020;border-radius:12px;font-size:15px}
+#answers .question{margin-left:12%;border-right:3px solid var(--accent);background:#321818}
+#advisor .btn{font-size:13px}
+</style>
+<dialog id="advisor" aria-labelledby="advisor-title">
+<header><strong id="advisor-title">Metanoia · Assistant</strong><button class="btn" id="clear-chat">Effacer</button><button class="btn" id="end-chat">Fermer</button></header>
+<small id="privacy"></small>
+<div class="prompts"><button class="btn">Mon planning demain ?</button><button class="btn">Mes prochains examens ?</button><button class="btn">Quand suis-je libre aujourd’hui ?</button></div>
+<div id="answers" role="log" aria-live="polite"></div>
+<form><input aria-label="Ta question" placeholder="Pose ta question…" maxlength="800" autocomplete="off" required autofocus><button class="btn btn-primary">Envoyer</button></form>
+</dialog>
 
 <script>
 (function () {
@@ -4875,6 +4897,107 @@ textarea:focus { border-color: var(--accent); outline: none; }
   if (window.claude && typeof window.claude.use === 'function') {
     window.claude.use('assets').then(function (a) { assetsNs = a || null; renderEntry(); renderMotivation(); }).catch(function () {});
   }
+
+  // Planner questions. Keep the conversation in memory only.
+  (function setupAdvisor(){
+    const dialog = document.querySelector('#advisor');
+    const form = dialog.querySelector('form'), input = form.querySelector('input');
+    const log = dialog.querySelector('#answers'), clear = dialog.querySelector('#clear-chat');
+    let recent = [], busy = false;
+    const online = () => state.settings.useAI && /^https?:$/.test(location.protocol);
+    const clock = n => pad(Math.floor(n/60))+':'+pad(n%60);
+    const nowMinutes = d => d.getHours()*60+d.getMinutes();
+    function details(e){
+      return {date:e.date,title:e.title,kind:e.kind,program:formation(e.formation).name,
+        start:e.start,end:e.end,allDay:!!e.allDay,room:e.room,teacher:e.teacher,done:e.done};
+    }
+    function calendar(now){
+      const st = state.settings;
+      const weekly = {};
+      DAYS.forEach((day,i)=>{
+        weekly[day] = eventsOn(keyOf(addDays(mondayOf(now),i))).filter(e=>e.reserved)
+          .map(e=>({title:e.title,start:e.start,end:e.end}));
+      });
+      return {localNow:keyOf(now)+' '+clock(nowMinutes(now)),weekday:DAYS[(now.getDay()+6)%7],
+        displayedWeek:keyOf(weekStart),dayStart:st.dayStart,dayEnd:st.dayEnd,
+        travelMinutes:st.travel,maxStudyMinutes:st.maxPerDay,weekly,
+        events:state.events.map(details),subjects:state.subjects.map(s=>s.name),
+        chapters:state.chapters.map(c=>({course:c.course,name:c.name,stage:STAGE_NAMES[c.stage],next:nextTask(c)}))};
+    }
+    function local(q,now){
+      const en=/\b(what|when|where|today|tomorrow|my|free|next|schedule|exams|do i)\b/i.test(q);
+      const tr=(fr,eng)=>en?eng:fr;
+      const line=e=>[e.date,e.allDay?tr('Journée','All day'):e.start+'–'+e.end,e.title,e.room,e.teacher].filter(Boolean).join(' · ');
+      const today=keyOf(now), mins=nowMinutes(now);
+      if(/exam|partiel/i.test(q) && !/demain|tomorrow|today|aujourd/i.test(q)){
+        const exams=state.events.filter(e=>e.kind==='examen' && (e.date>today || (e.date===today && (e.allDay || hm(e.end)>mins))));
+        return tr('Examens à venir','Upcoming exams')+'\n'+(exams.sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start)).map(line).join('\n')||tr('Aucun enregistré.','None recorded.'));
+      }
+      const date=q.match(/\b\d{4}-\d\d-\d\d\b/)?.[0] ||
+        (/demain|tomorrow/i.test(q)?keyOf(addDays(now,1)):/today|aujourd/i.test(q)?today:null);
+      if(!date || isNaN(parseKey(date)) || keyOf(parseKey(date))!==date)
+        return tr('Essaie « Mon planning demain ? », « Mes prochains examens ? » ou une date AAAA-MM-JJ.', 'Try “My schedule tomorrow?”, “Upcoming exams?” or a YYYY-MM-DD date.');
+      const rows=eventsOn(date);
+      if(!/libre|dispo|free|available/i.test(q))
+        return tr('Planning du ','Schedule for ')+date+'\n'+(rows.map(line).join('\n')||tr('Rien de prévu.','Nothing recorded.'));
+      const st=state.settings, end=hm(st.dayEnd), gaps=[];
+      let start=Math.max(hm(st.dayStart), date===today?mins:0);
+      function gap(to){if(to>start) gaps.push(clock(start)+'–'+clock(to));}
+      for(const e of rows){
+        if(e.allDay){start=end;break;}
+        gap(Math.min(end,hm(e.start)));
+        start=Math.max(start,hm(e.end));
+      }
+      gap(end);
+      return date+tr(' · Disponibilités hors trajets',' · Free time before travel allowances')+'\n'+(gaps.join(', ')||tr('Aucun créneau.','No gaps.'));
+    }
+    function add(text,cls){
+      const p=el('p',cls,text);log.append(p);log.scrollTop=log.scrollHeight;return p;
+    }
+    document.querySelectorAll('[data-advisor]').forEach(b=>b.onclick=()=>{
+      dialog.querySelector('small').textContent=online()?
+        'En envoyant, tu partages la question, les derniers échanges, ton planning (salles et enseignants inclus), tes matières et ta progression avec Groq. Lecture seule. Désactive l’IA dans les réglages pour rester en local.':
+        'Mode local · Planning par date, disponibilités et prochains examens. Aucune donnée envoyée.';
+      dialog.showModal();input.focus();
+    });
+    dialog.querySelector('#end-chat').onclick=()=>dialog.close();
+    clear.onclick=()=>{recent=[];log.replaceChildren();input.focus();};
+    dialog.querySelectorAll('.prompts button').forEach(b=>b.onclick=()=>{
+      if(!busy){input.value=b.textContent;form.requestSubmit();}
+    });
+    form.onsubmit=async ev=>{
+      ev.preventDefault();
+      const question=input.value.trim(), now=new Date();
+      if(!question || busy)return;
+      busy=clear.disabled=form.querySelector('button').disabled=true;
+      input.value='';add(question,'question');
+      const output=add('…','answer');
+      let prefix='Mode local';
+      try{
+        if(online()){
+          const res=await fetch('/api/ask',{method:'POST',headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({question,recent,calendar:calendar(now)}),signal:AbortSignal.timeout(30000)});
+          if(res.status===429)prefix+=' · Limite atteinte';
+          else if(res.status===413)prefix+=' · Planning trop volumineux';
+          else prefix+=' · IA indisponible';
+          if(res.ok){
+            const {answer}=await res.json();
+            if(typeof answer==='string' && answer.trim()){
+              output.textContent=answer;
+              recent=recent.concat({question,answer:answer.slice(0,1800)}).slice(-4);
+              return;
+            }
+          }
+        }
+      }catch{prefix+=' · IA indisponible';}
+      finally{
+        busy=clear.disabled=form.querySelector('button').disabled=false;
+        log.scrollTop=log.scrollHeight;
+      }
+      output.textContent=prefix+'\n'+local(question,now);
+      log.scrollTop=log.scrollHeight;
+    };
+  })();
 
   connect();
   renderEntry(); renderDash(); syncDots(); startEntryTimers();

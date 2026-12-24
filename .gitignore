@@ -1,0 +1,5 @@
+public/index.html
+.dev.vars*
+.env*
+.wrangler/
+node_modules/
