@@ -1,8 +1,8 @@
-// Copie l'application dans public/ : core.js et images.js sont intégrés à la page, le service worker reçoit l'empreinte de la version.
+// Copie l'application dans public/ : core.js, guide.js et images.js sont intégrés à la page, le service worker reçoit l'empreinte de la version.
 import fs from 'node:fs';
 import {createHash} from 'node:crypto';
 let html = fs.readFileSync('index.html', 'utf8');
-for (const file of ['core.js', 'images.js']) {
+for (const file of ['core.js', 'guide.js', 'images.js']) {
   const tag = '<script src="' + file + '"></script>';
   if (!html.includes(tag)) throw new Error(file + ' introuvable dans index.html');
   html = html.replace(tag, () => '<script>\n' + fs.readFileSync(file, 'utf8') + '</script>');

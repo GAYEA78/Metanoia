@@ -198,5 +198,50 @@
     return out;
   }
 
-  return { parseQuick: parseQuick, eq: eq, merge3: merge3, addKey: addKey, diffKeys: diffKeys, schedule: schedule, outlook: outlook, mergeFeed: mergeFeed };
+  // ---------- documents ----------
+  var HEAD = /^\s*((?:article|art\.)\s+(?:[LRDA]\.?\s?\*?)?\d[\d-]*(?:\s?(?:bis|ter|quater))?|(?:chapitre|section|titre|partie|livre|exercice|question|sujet|annexe)\s+(?:[ivxlc]+|\d+)\b)/i;
+  // pages : [{ n, text }] -> [[repère, texte]], coupé aux articles, titres et paragraphes.
+  function chunk(pages, label, size) {
+    size = size || 1100; var out = [], cur = '', loc = '', head = '';
+    var push = function () { var t = cur.trim(); if (t.length > 1) out.push([loc, t]); cur = ''; };
+    pages.forEach(function (p) {
+      var here = label ? label + ' ' + p.n : String(p.n || '');
+      String(p.text || '').replace(/\u0000/g, '').replace(/[ \t]+/g, ' ').split(/\n+/).forEach(function (line) {
+        line = line.trim(); if (!line) return;
+        var m = HEAD.exec(line); if (m) { if (cur.length > (/^a/i.test(m[1]) ? 120 : size * 0.35)) push(); head = m[1].replace(/\s+/g, ' '); }
+        while (line) {
+          var room = size - cur.length;
+          if (line.length > room && cur.length > size * 0.5) { push(); room = size; }
+          if (!cur) { loc = here; if (head && !m) cur = '[' + head + ', suite] '; room = size - cur.length; }
+          var part = line;
+          if (line.length > room) { var cut = Math.max(line.lastIndexOf('. ', room) + 1, line.lastIndexOf(' ', room)); if (cut < room * 0.4) cut = room; part = line.slice(0, cut); }
+          cur += (cur && !/\] $/.test(cur) ? '\n' : '') + part.trim(); line = line.slice(part.length).trim(); m = null;
+          if (line) push();
+        }
+      });
+    });
+    push(); return out;
+  }
+  var KINDS = [
+    ['cours', 'Cours'], ['fiche', 'Fiche de révision'], ['sujet', 'Sujet d’examen'], ['corrige', 'Corrigé'], ['devoir', 'Devoir ou exercice'],
+    ['code', 'Code ou loi'], ['livre', 'Livre ou article'], ['notes', 'Notes personnelles'], ['programme', 'Programme ou consignes'], ['autre', 'Autre']
+  ];
+  function guessDoc(name, text) {
+    var n = ' ' + plain(name).replace(/[^a-z0-9]+/g, ' ') + ' ', t = ' ' + plain(String(text || '').slice(0, 1500)).replace(/[^a-z0-9]+/g, ' ') + ' ';
+    var rules = [['corrige', /corrig|correction|bareme/], ['sujet', / (?:annales?|sujets?|partiels?|examens?|concours|cc\d?) /], ['fiche', / (?:fiches?|resume|synthese|memo) /], ['code', / (?:code|loi|constitution|decret|traite|legifrance|jurisprudence) /], ['programme', / (?:programme|syllabus|plaquette|consignes?|modalites|maquette) /], ['devoir', / (?:devoirs?|dm\d*|td\d*|tp\d*|exercices?|homework|commentaire|dissertation) /], ['notes', / notes? /], ['livre', / (?:livre|manuel|ouvrage|chapter|revue|these|memoire) /], ['cours', / (?:cours|cm\d*|chapitre|lecon|seance|polycopie|diapos?|slides?) /]];
+    for (var i = 0; i < rules.length; i++) if (rules[i][1].test(n)) return rules[i][0];
+    if (/ duree \d|sans document|documents? (?:non )?autorise|bareme|note sur 20/.test(t)) return 'sujet';
+    if ((t.match(/ article [lrd]? ?\d/g) || []).length >= 3) return 'code';
+    return 'autre';
+  }
+  // Ce qui manque le plus pour bien aider dans une matière, d'après ce que Noia a déjà.
+  function gaps(have, course) {
+    var law = /droit|penal|civil|constitution|administrati|justice|judiciaire|institution/.test(plain(course || '')), has = {}; have.forEach(function (k) { has[k] = true; });
+    var list = [['cours', 'Le cours complet', 'C’est la base : sans lui, Noia ne sait pas ce que ton enseignant attend.'], ['sujet', 'Des sujets d’examen des années passées', 'Noia verra le format et les thèmes qui reviennent.'], ['corrige', 'Un corrigé ou une bonne copie', 'Il montre la méthode et le niveau attendus.']];
+    if (law) list.splice(1, 0, ['code', 'Le code ou les textes de loi au programme', 'Noia pourra citer le bon article.']);
+    list.push(['programme', 'Le programme ou les consignes de l’examen', 'Noia saura ce qui est vraiment au programme.'], ['devoir', 'Tes devoirs déjà corrigés', 'Noia repérera les erreurs à ne pas refaire.'], ['fiche', 'Tes fiches de révision', 'Noia pourra t’interroger dessus.']);
+    return list.filter(function (x) { return !has[x[0]]; }).map(function (x) { return { kind: x[0], title: x[1], why: x[2] }; });
+  }
+
+  return { chunk: chunk, docKinds: KINDS, guessDoc: guessDoc, gaps: gaps, plain: plain, parseQuick: parseQuick, eq: eq, merge3: merge3, addKey: addKey, diffKeys: diffKeys, schedule: schedule, outlook: outlook, mergeFeed: mergeFeed };
 });

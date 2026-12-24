@@ -9,15 +9,16 @@ import {encrypt, un64, b64, deliver} from './lib/push.mjs';
 import {resetKeys} from './lib/access.mjs';
 import {passage} from './lib/ai.mjs';
 import {writeState, open} from './lib/store.mjs';
-const Core = createRequire(import.meta.url)('./core.js'), Images = createRequire(import.meta.url)('./images.js');
+const Core = createRequire(import.meta.url)('./core.js'), Images = createRequire(import.meta.url)('./images.js'), Guide = createRequire(import.meta.url)('./guide.js');
 const test = async (name, fn) => { await fn(); console.log('ok  ' + name); };
 
 // ---------- page ----------
 const html = fs.readFileSync('index.html', 'utf8'), script = html.split('<script>')[1].split('</script>')[0];
-await test('page : script valide, libellés Goldjon, core.js intégrable', () => {
+await test('page : script valide, libellés Noia, scripts intégrables', () => {
   new Function(script);
-  assert.equal(html.match(/data-advisor[^>]*>Goldjon GPT<\/button>/g)?.length, 2);
-  assert(html.includes('id="advisor-title">Goldjon GPT</strong>'));
+  assert.equal(html.match(/data-advisor[^>]*>Noia<\/button>/g)?.length, 2);
+  assert(html.includes('id="advisor-title">Noia</strong>'));
+  for (const f of ['index.html', 'guide.js', 'lib/ai.mjs', 'worker.mjs', 'README.md']) assert(!/goldjon/i.test(fs.readFileSync(f, 'utf8')), 'ancien nom dans ' + f);
   assert.equal(html.split('<script src="core.js"></script>').length, 2);
   const ids = [...html.split('<script')[0].matchAll(/\sid="([^"]+)"/g)].map(m => m[1]);
   assert.equal(new Set(ids).size, ids.length, 'identifiants en double');
@@ -49,6 +50,25 @@ await test('phrase : dates, heures, salles et répétitions en français', () =>
   assert.deepEqual(pick('Appeler maman', 'title', 'date', 'start'), ['Appeler maman', '', '']);
   assert.equal(q('Rendu le 31 février à 9h').date, '');
   assert.equal(q('').title, '');
+});
+
+await test('mode d’emploi : la bonne rubrique pour des questions réelles', () => {
+  const first = (q, screen) => Guide.pick(q, screen, 1)[0]?.title;
+  for (const [q, t] of [['c quoi passer 2 sujets en condition reel', '2 sujets en conditions réelles'], ['À quoi sert « Pas la forme ? » ?', 'Pas la forme ?'], ['où sont les images', 'Images'], ['comment marche la muscu', 'Musculation'], ['what does the + button do', 'Bouton + (Ajouter)'], ['comment ajouter le code pénal', 'Documents de Noia'], ['c est quoi l indice de préparation', 'Examens et indice de préparation'], ['comment recevoir une notification', 'Rappels'], ['comment exporter mes données', 'Synchronisation et sauvegarde']]) { assert(Guide.about(q) || Guide.pick(q)[0].score >= 6, q); assert.equal(first(q), t, q); }
+  assert.equal(first('ça sert à quoi ici ?', 'week'), 'Planning');
+  assert.equal(Guide.pick('Qu’est-ce que la légitime défense ?').length, 0);
+  // Chaque bouton cité entre guillemets dans le guide existe vraiment.
+  const page = html + '1. Enregistrer Partager Installer Sur l’écran d’accueil';
+  const norm = x => x.replace(/\\'|’/g, "'").replace(/\s+/g, ' ');
+  for (const sec of Guide.sections) for (const [, b] of sec.text.matchAll(/« ([^»]{3,40}) »/g)) if (!/\d|Job|Muscu tous|Partiel/.test(b)) assert(norm(page).includes(norm(b)), sec.title + ' cite un bouton absent : ' + b);
+});
+await test('documents : découpage, type deviné, manques', () => {
+  const parts = Core.chunk([{n:4, text:'Article 122-5\nN’est pas pénalement responsable la personne qui accomplit un acte de défense. ' + 'Texte long. '.repeat(200) + '\nArticle 122-6\nEst présumé avoir agi en état de légitime défense.'}], 'p.');
+  assert(parts.length >= 3 && parts.every(p => p[0] === 'p. 4' && p[1].length <= 1150)); assert(parts[1][1].startsWith('[Article 122-5, suite]')); assert(parts.at(-1)[1].startsWith('Article 122-6'));
+  assert.equal(Core.chunk([{n:1, text:'a'.repeat(5000)}], '').map(p => p[1]).join('').length, 5000);
+  for (const [n, k] of [['Code pénal 2026', 'code'], ['annales_droit_2024', 'sujet'], ['Corrigé partiel', 'corrige'], ['DM1', 'devoir'], ['Fiche chapitre 3', 'fiche'], ['IMG_2031', 'autre']]) assert.equal(Core.guessDoc(n, ''), k, n);
+  assert.deepEqual(Core.gaps(['cours', 'code'], 'Droit pénal').slice(0, 2).map(g => g.kind), ['sujet', 'corrige']);
+  assert(!Core.gaps([], 'Psychologie cognitive').some(g => g.kind === 'code'));
 });
 
 // ---------- fusion ----------
@@ -190,7 +210,7 @@ function d1() {
     all:async () => ({results:db.prepare(sql).all(...args)}),
     run:async () => ({meta:{changes:Number(db.prepare(sql).run(...args).changes)}})
   });
-  return {prepare:stmt, batch:async list => { const out = []; for (const s of list) out.push(await s.run()); return out; }};
+  return {raw:db, prepare:stmt, batch:async list => { const out = []; for (const s of list) out.push(await s.run()); return out; }};
 }
 const pair = await crypto.subtle.generateKey({name:'RSASSA-PKCS1-v1_5', modulusLength:2048, publicExponent:new Uint8Array([1, 0, 1]), hash:'SHA-256'}, true, ['sign', 'verify']);
 const jwk = {...await crypto.subtle.exportKey('jwk', pair.publicKey), kid:'k1'};
@@ -199,11 +219,11 @@ async function token(claims = {}, head = {}) {
   const t = part({alg:'RS256', kid:'k1', ...head}) + '.' + part({aud:['aud'], iss:'https://team.test', email:'Etu@Univ.fr', exp:Date.now() / 1000 + 600, ...claims});
   return t + '.' + b64(await crypto.subtle.sign('RSASSA-PKCS1-v1_5', pair.privateKey, new TextEncoder().encode(t)));
 }
-let model = null, groq = null, pushed = [];
+let model = null, groq = null, pushed = [], asked = [], busy = '';
 globalThis.fetch = async (url, opts) => {
   url = String(url);
   if (url.endsWith('/cdn-cgi/access/certs')) return Response.json({keys:[jwk]});
-  if (url.includes('api.groq.com')) { groq = JSON.parse(opts.body); return model instanceof Response ? model.clone() : Response.json({choices:[{message:{content:JSON.stringify(model)}}]}); }
+  if (url.includes('api.groq.com')) { groq = JSON.parse(opts.body); asked.push(groq.model); if (busy && groq.model === busy) return new Response('{}', {status:429}); return model instanceof Response ? model.clone() : Response.json({choices:[{message:{content:JSON.stringify(model)}}]}); }
   if (url.includes('push.apple.com')) { pushed.push(opts); return new Response(null, {status:url.endsWith('gone') ? 410 : 201}); }
   if (url.startsWith('https://ade.test/redirect')) return new Response(null, {status:302, headers:{location:'https://127.0.0.1/'}});
   if (url.startsWith('https://ade.test/')) return new Response(ics('BEGIN:VEVENT\nUID:1\nDTSTART:' + new Date(Date.now() + 864e5).toISOString().replace(/[-:]|\.\d+/g, '') + '\nSUMMARY:CM\nEND:VEVENT'));
@@ -251,11 +271,11 @@ await test('images : privées, types vérifiés', async () => {
   assert.equal((await call('images/' + id, {jwt:other})).status, 404);
   await call('images/' + id, {method:'DELETE'}); assert.equal((await call('images/' + id)).status, 404);
 });
-await test('Goldjon : propose des actions valides, jamais les autres', async () => {
+await test('Noia : propose des actions valides, jamais les autres', async () => {
   model = {answer:'Je te propose jeudi.', actions:[{type:'move', id:'e1', date:'2027-01-14', start:'14:00', end:'15:00'}, {type:'move', id:'e1', date:'2027-01-14', start:'15:00', end:'14:00'}, {type:'add', title:'x', kind:'pirate', date:'2027-01-14', start:'10:00', end:'11:00'}, {type:'drop_table'}, {type:'delete'}]};
   const out = await (await call('ask', {method:'POST', body:{question:'Déplace', calendar:{events:[]}}})).json();
   assert.deepEqual(out.actions.map(a => a.type + (a.kind || '')), ['move', 'addautre']);
-  assert.match(groq.messages[0].content, /You are Goldjon GPT/); assert.equal(groq.response_format.type, 'json_object');
+  assert.match(groq.messages[0].content, /You are Noia/); assert.equal(groq.response_format.type, 'json_object');
   assert.equal((await call('ask', {method:'POST', body:{question:'x'.repeat(801), calendar:{events:[]}}})).status, 400);
   assert.equal((await call('ask', {method:'POST', body:{question:'x', calendar:{events:[]}}, jwt:null})).status, 401);
   model = new Response('{}', {status:429}); assert.equal((await call('ask', {method:'POST', body:{question:'x', calendar:{events:[]}}})).status, 429);
@@ -289,6 +309,58 @@ await test('écrit, avis, explications et photo : texte du bon étudiant, répon
   assert.equal((await post('photo', {image:'https://evil.test/x.jpg'})).status, 400);
   assert.match(passage('x'.repeat(9000) + ' souveraineté nationale ' + 'y'.repeat(9000), 'La souveraineté'), /souveraineté/);
 });
+await test('bibliothèque : ajout, recherche, sources, matière liée, cloisonnement', async () => {
+  const put = async (id, meta, pages, jwt = good) => {
+    const parts = Core.chunk(pages, 'p.'), o = {jwt};
+    assert.equal((await call('docs/' + id, {method:'POST', body:meta, ...o})).status, 200);
+    for (let i = 0; i < parts.length; i += 2) assert.equal((await call('docs/' + id + '/chunks?from=' + i, {method:'PUT', body:parts.slice(i, i + 2), ...o})).status, 200);
+    // Un envoi répété ne double rien.
+    await call('docs/' + id + '/chunks?from=0', {method:'PUT', body:parts.slice(0, 2), ...o});
+    const r = await (await call('docs/' + id + '/done', {method:'POST', body:{}, ...o})).json(); assert.equal(r.parts, parts.length); return parts;
+  };
+  const filler = n => Array.from({length:n}, (_, i) => ({n:i + 10, text:'Article 3' + i + '-1\nDispositions relatives à la procédure numéro ' + i + ' et aux délais applicables devant la juridiction compétente.'}));
+  await put('penal', {name:'Code pénal', kind:'code', course:'Droit pénal'}, [{n:12, text:'Article 122-5\nN’est pas pénalement responsable la personne qui accomplit, dans le même temps, un acte commandé par la nécessité de la légitime défense d’elle-même ou d’autrui.'}, {n:13, text:'Article 311-1\nLe vol est la soustraction frauduleuse de la chose d’autrui.'}, ...filler(40)]);
+  await put('psy', {name:'Notes mémoire', kind:'pirate', course:'Psychologie cognitive'}, [{n:1, text:'La mémoire de travail selon Baddeley comprend la boucle phonologique et le calepin visuo-spatial.'}]);
+  await put('secret', {name:'Autre', kind:'cours', course:'Droit pénal'}, [{n:1, text:'La légitime défense selon un autre étudiant, article 122-5.'}], other);
+  const {docs} = await (await call('docs')).json(); assert.deepEqual(docs.map(d => d.id + d.kind).sort(), ['penalcode', 'psyautre']);
+  const find = async q => (await (await call('docs/search', {method:'POST', body:{q}})).json()).found;
+  assert.match((await find('Que dit l’article 122-5 ?'))[0].text, /légitime défense/);
+  assert.match((await find('c est quoi la legitime defense'))[0].text, /122-5/);
+  assert.equal((await find('définition du vol'))[0].loc, 'p. 13');
+  assert.match((await find('boucle phonologique'))[0].text, /Baddeley/);
+  assert.equal((await find('Mon planning demain ?')).length, 0); assert.equal((await find('" OR * NEAR(')).length, 0);
+  model = {answer:'C’est l’article 122-5.', sources:[1, 9, '1'], actions:[]};
+  const a = await (await call('ask', {method:'POST', body:{question:'Que dit l’article 122-5 ?', screen:'docs', calendar:{events:[]}}})).json();
+  assert.equal(a.sources.length, 1); assert.equal(a.sources[0].name, 'Code pénal'); assert.equal(a.sources[0].loc, 'p. 12');
+  let sent = JSON.parse(groq.messages[1].content); assert(sent.library.includes('Code pénal | code | Droit pénal')); assert(!JSON.stringify(sent).includes('autre étudiant'));
+  await call('ask', {method:'POST', body:{question:'À quoi sert « Pas la forme ? » ?', screen:'dash', calendar:{events:[]}}});
+  sent = JSON.parse(groq.messages[1].content); assert.match(sent.app_help[0].text, /15 minutes/); assert.equal(sent.documents.length, 0);
+  // Les documents liés à la matière nourrissent les autres exercices, et eux seuls.
+  model = {text:'Parce que la loi le dit.'};
+  await call('ai/explain', {method:'POST', body:{chapter:'c1', course:'Droit pénal', question:'La légitime défense exclut-elle la responsabilité ?', right:'Oui'}});
+  sent = JSON.parse(groq.messages[1].content); assert.equal(sent.documents[0].nom, 'Code pénal');
+  await call('ai/explain', {method:'POST', body:{chapter:'c1', course:'Psychologie cognitive', question:'La légitime défense exclut-elle la responsabilité ?', right:'Oui'}});
+  assert.equal(JSON.parse(groq.messages[1].content).documents.length, 0);
+  model = {summary:'Le code pénal.', topics:['vol', 4], suggest:[{title:'Annales', why:'Format', kind:'sujet'}, {title:'', kind:'x'}, {title:'Manuel', kind:'roman'}], questions:['Qu’est-ce que le vol ?']};
+  const p = await (await call('ai/profile', {method:'POST', body:{doc:'penal', name:'Code pénal', course:'Droit pénal', have:[]}})).json();
+  assert.deepEqual(p.suggest.map(x => x.kind), ['sujet', 'autre']); assert.equal((await call('ai/profile', {method:'POST', body:{doc:'penal'}, jwt:other})).status, 404);
+  assert.equal((await call('docs/penal', {jwt:other})).status, 200); assert.equal((await (await call('docs/penal', {jwt:other})).json()).parts.length, 0);
+  assert.equal((await call('docs/penal', {method:'PATCH', body:{name:'Code pénal 2026', kind:'code', course:''}})).status, 200); assert.equal((await find('définition du vol'))[0].name, 'Code pénal 2026');
+  await call('docs/penal', {method:'DELETE', jwt:other}); assert.equal((await find('définition du vol')).length, 1);
+  await call('docs/penal', {method:'DELETE'}); assert.equal((await find('définition du vol')).length, 0);
+  assert.equal((await call('docs/x/chunks?from=0', {method:'PUT', body:[['', 'a']]})).status, 404); assert.equal((await call('docs/vide', {method:'POST', body:{name:'Vide'}})).status, 200); assert.equal((await call('docs/vide/done', {method:'POST', body:{}})).status, 422);
+  assert.equal((await call('docs/vide/chunks?from=0', {method:'PUT', body:'[cassé'})).status, 400); assert.equal((await call('docs', {jwt:null})).status, 401);
+});
+await test('bibliothèque : les chapitres déjà importés y entrent', async () => {
+  const r = await (await call('docs/adopt', {method:'POST', body:{chapters:[{id:'c1', name:'La Ve République', course:'Droit constitutionnel'}, {id:'inconnu', name:'x'}]}})).json(); assert.deepEqual(r, {done:1, left:0});
+  assert.equal((await (await call('docs')).json()).docs.find(d => d.id === 'ch-c1').course, 'Droit constitutionnel');
+  await call('text/c1', {method:'PUT', body:'Texte remplacé par une version plus longue. '.repeat(20), headers:{'content-type':'text/plain'}}); assert(!(await (await call('docs')).json()).docs.some(d => d.id === 'ch-c1'));
+  await call('text/c1', {method:'PUT', body:'La Constitution de 1958. '.repeat(900), headers:{'content-type':'text/plain'}});
+});
+await test('lecture de scan et modèle de secours quand la limite est atteinte', async () => {
+  model = {text:'Notes manuscrites'}; assert.equal((await (await call('ai/read', {method:'POST', body:{image:'data:image/jpeg;base64,AAAA', page:2}})).json()).text, 'Notes manuscrites'); assert.equal(groq.model, 'qwen/qwen3.8-27b');
+  busy = 'openai/gpt-oss-120b'; asked = []; model = {answer:'ok'}; assert.equal((await call('ask', {method:'POST', body:{question:'Bonjour', calendar:{events:[]}}})).status, 200); assert.deepEqual(asked, ['openai/gpt-oss-120b', 'openai/gpt-oss-20b']); busy = '';
+});
 await test('agenda distant : lecture et redirection interdite', async () => {
   assert.equal((await (await call('ics', {method:'POST', body:{url:'https://ade.test/a', tz:'Europe/Paris'}})).json()).items.length, 1);
   const r = await call('ics', {method:'POST', body:{url:'https://ade.test/redirect'}}); assert.equal(r.status, 422); assert.equal((await r.json()).error, 'url');
@@ -309,6 +381,13 @@ await test('rappels : envoyés une fois, périmés ignorés, abonnement mort ret
   assert.match(pushed[0].headers.Authorization, /^vapid t=[\w-]+\.[\w-]+\.[\w-]+, k=B/);
   await deliver(env.DB, env, now); assert.equal(pushed.length, 2);
   await deliver(env.DB, env, now + 9.05e6); assert.equal(pushed.length, 3);
+});
+await test('bibliothèque en panne : le planning et Noia continuent', async () => {
+  const db = d1(), broken = {...db, prepare:sql => { if (/fts5|library|chunks|docs/i.test(sql)) throw new Error('module absent'); return db.prepare(sql); }}, e = {...env, DB:broken}, log = console.error; console.error = () => {};
+  assert.equal((await call('state', {method:'PUT', body:{a:1}, headers:{'x-base-version':'0'}, e})).status, 200);
+  model = {answer:'Bonjour'}; assert.equal((await call('ask', {method:'POST', body:{question:'Bonjour', calendar:{events:[]}}, e})).status, 200);
+  assert.equal((await call('text/c9', {method:'PUT', body:'Texte de chapitre assez long pour être gardé. '.repeat(10), headers:{'content-type':'text/plain'}, e})).status, 200);
+  console.error = log;
 });
 await test('sans base ni clé : l’appli le dit au lieu de casser', async () => {
   assert.equal((await call('state', {e:{...env, DB:undefined}})).status, 503);

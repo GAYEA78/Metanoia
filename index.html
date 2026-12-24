@@ -1192,6 +1192,74 @@ input::placeholder,textarea::placeholder{color:#92939d}
   #mobile-bar .ask-nav{padding-inline:8px}
 }
 
+
+/* Noia et documents */
+.noia-face{width:42px;height:42px;border-radius:50%;flex:none;display:grid;place-items:center;background:linear-gradient(145deg,#ff8a7c,#d9564f);color:#fff}
+.noia-face .symbol{width:27px;height:27px;stroke-width:1.6}
+.noia-name{margin-right:auto;display:grid;line-height:1.25}
+#advisor .noia-name strong{margin:0;font-size:19px}
+.noia-name span{color:var(--muted);font-size:13px}
+.noia-head{display:flex;align-items:center;gap:13px;min-width:0}
+#advisor .ask-nav .symbol,.ask-nav .symbol{width:21px;height:21px;stroke-width:1.8}
+#answers{max-height:46dvh}
+.sources{display:grid;gap:6px;margin:0 0 10px}
+.sources summary{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;color:var(--ink-coral);list-style:none;padding:5px 2px;overflow-wrap:anywhere}
+.sources summary::-webkit-details-marker{display:none}
+.sources .symbol{width:16px;height:16px;flex:none}
+.source-text{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13.5px;line-height:1.5;color:var(--fg-2);border-left:2px solid var(--accent);padding:4px 0 4px 13px;margin:4px 0 8px;max-height:230px;overflow:auto}
+.add-list .add-noia{border-color:#6b3d3b;background:linear-gradient(120deg,#33211f,var(--surface-2) 70%)}
+.portal{border-radius:var(--r);padding:28px 20px;background:var(--surface)}
+.portal .symbol{width:30px;height:30px;color:var(--accent);margin-bottom:4px}
+#docs-drop{margin:4px 0 18px}
+#up-pick,#up-map,#up-run,#learned-body,#doc-body{display:grid;gap:14px;line-height:1.5}
+#up-pick>[hidden],#up-pick[hidden],#up-map[hidden],#up-run[hidden]{display:none}
+#up-pick p,#learned-body p,#up-run p{margin:0}
+#up-paste-box summary{cursor:pointer;color:var(--ink-coral);font-weight:560;padding:4px 0}
+#up-paste{width:100%;font:inherit;font-size:16px;background:var(--bg);color:var(--fg);border:1px solid var(--border);border-radius:10px;padding:12px;margin:8px 0;resize:vertical}
+#up-cards{display:grid;gap:14px}
+.up-card{display:grid;gap:12px;border:1px solid var(--line);border-radius:13px;background:var(--surface-2);padding:14px 16px}
+.up-card .grid-2{gap:12px}
+.up-file{display:flex;align-items:center;gap:10px;font-size:13.5px;color:var(--muted)}
+.up-file span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.up-file>.symbol{width:19px;height:19px;color:var(--accent);flex:none}
+.sr-file{position:absolute;opacity:0;width:1px;height:1px}
+.inline-link{background:none;border:0;padding:4px 0;font:inherit;color:var(--ink-coral);text-decoration:underline;cursor:pointer}
+.jobs{display:grid;gap:10px}
+.jobs:empty{display:none}
+#docs-jobs{margin-bottom:18px}
+.job{display:grid;gap:5px;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:13px 16px}
+.job strong{overflow-wrap:anywhere;font-weight:580}
+.job small{color:var(--muted);font-size:13px}
+.job progress{width:100%;height:6px;accent-color:var(--accent)}
+.job[data-error] small{color:var(--ink-coral)}
+.job .btn{justify-self:start;padding-left:0}
+.topics{display:flex;flex-wrap:wrap;gap:7px}
+.topics span{background:var(--surface-3);border-radius:99px;padding:5px 12px;font-size:13px}
+.topics.ask .btn{text-align:left;white-space:normal;border-radius:12px;line-height:1.35}
+#learned-body h3,#doc-body h3{margin:6px 0 0;font-size:15.5px;font-weight:620}
+.suggest-list{display:grid;gap:9px}
+.suggest-row{display:flex;gap:14px;align-items:center;justify-content:space-between;background:var(--surface-2);border-radius:12px;padding:13px 15px}
+.suggest-row>div{display:grid;gap:2px;min-width:0}
+.suggest-row strong{font-weight:600;font-size:15px}
+.suggest-row small{color:var(--muted);font-size:13px;line-height:1.4}
+.suggest-row .btn{flex:none}
+.docs-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:var(--gap);align-items:start}
+.docs-group .pane-head{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:40px}
+.docs-group h2{border-left:3px solid var(--c,var(--accent));padding-left:11px;overflow-wrap:anywhere}
+.docs-group .hint{margin:4px 0}
+.doc-row{display:flex;gap:13px;align-items:center;width:100%;min-height:58px;padding:10px 0;background:none;border:0;border-top:1px solid var(--line);color:var(--fg);font:inherit;text-align:left;cursor:pointer}
+.doc-row span{flex:1;min-width:0;display:grid;gap:2px}
+.doc-row strong{font-weight:560;font-size:15px;overflow-wrap:anywhere}
+.doc-row small{color:var(--muted);font-size:13px}
+.doc-row .symbol{width:20px;height:20px;color:var(--accent);flex:none}
+.doc-row .symbol:last-child{width:16px;height:16px;color:var(--muted)}
+.gaps{display:flex;flex-wrap:wrap;gap:7px;align-items:center;border-top:1px solid var(--line);margin-top:8px;padding-top:13px}
+.gap{min-height:34px;padding:5px 12px;border-style:dashed;border-radius:99px;font-size:13px}
+.doc-text{display:grid;gap:10px;max-height:46dvh;overflow:auto;font-size:14px;color:var(--fg-2)}
+.doc-text p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;border-top:1px solid var(--line);padding-top:10px}
+.doc-text small{display:block;color:var(--muted);margin-bottom:3px}
+@media(max-width:640px){.subnav button{font-size:13px;padding-inline:3px}.suggest-row{padding:12px}#advisor form .icon-btn{width:44px;height:44px}}
+
 </style><body>
 <dialog class="entry" id="entry" aria-label="Image">
   <div class="entry-bg" id="entry-bg" aria-hidden="true"></div>
@@ -1208,7 +1276,7 @@ input::placeholder,textarea::placeholder{color:#92939d}
 <header id="mobile-bar">
   <button class="wordmark" data-go="dash" aria-label="Metanoia, accueil"><span data-symbol="brand"></span>Metanoia</button>
   <button class="mini-undo" title="Annuler la dernière modification" aria-label="Annuler la dernière modification" data-symbol="undo" disabled></button>
-  <button type="button" class="ask-nav" data-advisor data-symbol="spark">Goldjon GPT</button>
+  <button type="button" class="ask-nav" data-advisor data-symbol="noia">Noia</button>
   <button type="button" class="mini-set" data-go="setup" data-symbol="settings" aria-label="Réglages"></button>
 </header>
 <aside id="rail">
@@ -1219,7 +1287,7 @@ input::placeholder,textarea::placeholder{color:#92939d}
     <button data-go="week" data-symbol="calendar">Planning</button>
     <button data-go="courses" data-symbol="book">Cours</button>
     <button data-go="muscu" data-symbol="gym">Muscu</button>
-    <button type="button" class="ask-nav" data-advisor data-symbol="spark">Goldjon GPT</button>
+    <button type="button" class="ask-nav" data-advisor data-symbol="noia">Noia</button>
   </nav>
   <div class="rail-bottom">
     <button id="exam-badge" hidden></button>
@@ -1236,13 +1304,14 @@ input::placeholder,textarea::placeholder{color:#92939d}
   <button data-go="muscu" data-symbol="gym">Muscu</button>
 </nav>
 <main class="wrap" tabindex="-1">
-  <nav class="subnav" id="study-tabs" aria-label="Cours" hidden><button data-go="courses">Matières</button><button data-go="exams">Examens</button><button data-go="progress">Progrès</button></nav>
+  <nav class="subnav" id="study-tabs" aria-label="Cours" hidden><button data-go="courses">Matières</button><button data-go="exams">Examens</button><button data-go="progress">Progrès</button><button data-go="docs">Documents</button></nav>
   <section id="view-dash" aria-labelledby="dash-title">
     <div class="view-head dash-head">
       <div>
         <h1 id="dash-title">Aujourd’hui</h1>
         <div class="dash-date" id="dash-date"></div>
       </div>
+      <div class="actions"><button type="button" class="btn" id="dash-upload" data-upload data-symbol="upload" aria-label="Ajouter un document à Noia">Document</button></div>
     </div>
     <div id="welcome" hidden>
       <div class="panorama" aria-hidden="true"><svg viewBox="0 0 760 252" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
@@ -1365,6 +1434,20 @@ input::placeholder,textarea::placeholder{color:#92939d}
     <button type="button" class="btn m-livebtn" id="muscu-live" hidden><span class="m-live-dot" aria-hidden="true"></span><span id="muscu-live-name">Séance</span><span data-chrono>0:00</span></button>
     <div id="muscu" class="muscu-body"></div></section>
 
+  <section id="view-docs" aria-labelledby="docs-title" hidden>
+    <div class="view-head">
+      <div><h1 id="docs-title">Documents</h1><div class="dash-date" id="docs-count"></div></div>
+    </div>
+    <label class="drop portal" for="docs-file" id="docs-drop" data-symbol="upload">
+      <span class="drop-title">Ajouter des documents à Noia</span>
+      <span class="drop-sub">Codes, cours, annales, corrigés, devoirs, fiches, photos de notes. Elle les lit, les retient et cite ses sources.</span>
+      <input type="file" id="docs-file" multiple>
+    </label>
+    <p class="hint" id="docs-off" hidden>Connecte-toi en ligne pour ajouter des documents.</p>
+    <div id="docs-jobs" class="jobs" aria-live="polite"></div>
+    <div id="docs-list" class="docs-list"></div>
+  </section>
+
   <section id="view-images" aria-labelledby="images-title" hidden>
     <div class="view-head">
       <div><h1 id="images-title">Images</h1><div class="dash-date" id="pic-count"></div></div>
@@ -1453,8 +1536,8 @@ input::placeholder,textarea::placeholder{color:#92939d}
       </div>
       <div class="card">
         <h2>Intelligence artificielle</h2>
-        <label class="check-line" for="s-ai"><input type="checkbox" id="s-ai"><span>Activer Goldjon GPT, les imports assistés et les questions</span></label>
-        <p class="hint">Ces fonctions passent par Groq : tes questions, les semaines utiles du planning, les emplois du temps et photos importés, tes plans et le texte des chapitres concernés. Le texte des chapitres importés est gardé dans ton espace. Désactive l’IA pour ne plus rien envoyer.</p>
+        <label class="check-line" for="s-ai"><input type="checkbox" id="s-ai"><span>Activer Noia, les imports assistés et les questions</span></label>
+        <p class="hint">Ces fonctions passent par Groq : tes questions, les semaines utiles du planning, les emplois du temps et photos importés, tes plans, les photos et scans à lire, et les extraits utiles de tes cours et documents. Le texte des cours et documents ajoutés est gardé dans ton espace. Désactive l’IA pour ne plus rien envoyer.</p>
       </div>
       </div>
     </details>
@@ -1695,11 +1778,35 @@ input::placeholder,textarea::placeholder{color:#92939d}
   <p class="hint">Écris-le comme tu le dirais. « Muscu tous les mardis de 18h à 19h30 » marche aussi.</p>
   <div class="error" id="add-error" role="status"></div>
   <div class="add-list">
+    <button type="button" data-upload data-symbol="noia" class="add-noia"><span><strong>Document pour Noia</strong><small>Code, annale, corrigé, devoir, notes… elle apprend avec</small></span></button>
     <button type="button" id="add-file" data-symbol="calendar"><span><strong>Emploi du temps</strong><small>PDF, photo ou capture d’écran</small></span></button>
     <button type="button" id="add-course" data-symbol="book"><span><strong>Cours à réviser</strong><small>PDF, Word ou PowerPoint</small></span></button>
     <button type="button" id="add-exam" data-symbol="award"><span><strong>Examen</strong><small>Les révisions se placent avant</small></span></button>
     <button type="button" id="add-form" data-symbol="list"><span><strong>Remplir une fiche</strong><small>Date, horaires, salle, enseignant</small></span></button>
   </div>
+</dialog>
+<dialog class="sheet" id="upload" aria-labelledby="upload-title">
+  <header><h2 id="upload-title">Ajouter à Noia</h2><button type="button" class="btn icon-btn" id="upload-close" aria-label="Fermer" data-symbol="close"></button></header>
+  <div id="up-pick">
+    <p class="hint" id="up-hint"></p>
+    <label class="drop portal" for="up-file" id="up-drop" data-symbol="upload"><span class="drop-title">Choisis ou dépose tes fichiers</span><span class="drop-sub">PDF, Word, PowerPoint, Excel, texte, photos ou scans</span><input type="file" id="up-file" multiple></label>
+    <details id="up-paste-box"><summary>Coller un texte</summary><textarea id="up-paste" rows="6" aria-label="Texte à ajouter" placeholder="Colle ici un article, un énoncé, des notes…"></textarea><button type="button" class="btn" id="up-use-paste">Continuer</button></details>
+    <p class="hint">Le texte est gardé dans ton espace, pas le fichier d’origine. Ajoute seulement des documents que tu as le droit d’utiliser.</p>
+  </div>
+  <div id="up-map" hidden>
+    <div id="up-cards"></div>
+    <div class="error" id="up-error" role="alert"></div>
+    <div class="actions"><button type="button" class="btn btn-primary" id="up-save">Ajouter à Noia</button><label class="btn" for="up-more">Autre fichier<input type="file" id="up-more" multiple class="sr-file"></label></div>
+  </div>
+  <div id="up-run" hidden><div id="upload-jobs" class="jobs" aria-live="polite"></div><p class="hint">Tu peux fermer cette fenêtre, la lecture continue tant que l’appli reste ouverte.</p></div>
+</dialog>
+<dialog class="sheet" id="learned" aria-labelledby="learned-title">
+  <header><div class="noia-head"><span class="noia-face" data-symbol="noia" aria-hidden="true"></span><h2 id="learned-title"></h2></div><button type="button" class="btn icon-btn" id="learned-close" aria-label="Fermer" data-symbol="close"></button></header>
+  <div id="learned-body"></div>
+</dialog>
+<dialog class="sheet" id="doc" aria-labelledby="doc-title">
+  <header><h2 id="doc-title"></h2><button type="button" class="btn icon-btn" id="doc-close" aria-label="Fermer" data-symbol="close"></button></header>
+  <div id="doc-body"></div>
 </dialog>
 <dialog class="sheet" id="wizard" aria-labelledby="wizard-title">
   <header><div><div class="eyebrow" id="wizard-step"></div><h2 id="wizard-title"></h2></div><button type="button" class="btn icon-btn" id="wizard-close" aria-label="Fermer" data-symbol="close"></button></header>
@@ -1731,14 +1838,15 @@ input::placeholder,textarea::placeholder{color:#92939d}
 </div>
 
 <dialog id="advisor" aria-labelledby="advisor-title">
-<header><strong data-symbol="spark" id="advisor-title">Goldjon GPT</strong><button class="btn" id="clear-chat">Effacer</button><button class="btn icon-btn" id="end-chat" aria-label="Fermer" data-symbol="close"></button></header>
+<header><span class="noia-face" data-symbol="noia" aria-hidden="true"></span><div class="noia-name"><strong id="advisor-title">Noia</strong><span>Ton assistante</span></div><button class="btn" id="clear-chat">Effacer</button><button class="btn icon-btn" id="end-chat" aria-label="Fermer" data-symbol="close"></button></header>
 <small id="privacy"></small>
-<div class="prompts"><button class="btn">Mon planning demain ?</button><button class="btn">Mes prochains examens ?</button><button class="btn">Quand suis-je libre aujourd’hui ?</button><button class="btn">Déplace ma prochaine révision à demain</button></div>
+<div class="prompts"><button class="btn">Mon planning demain ?</button><button class="btn">À quoi sert « Pas la forme ? » ?</button><button class="btn">Que sais-tu de mes cours ?</button><button class="btn">Déplace ma prochaine révision à demain</button></div>
 <div id="answers" role="log" aria-live="polite"></div>
-<form><input aria-label="Ta question" placeholder="Pose ta question…" maxlength="800" autocomplete="off" required autofocus><button class="btn btn-primary">Envoyer</button></form>
+<form><button type="button" class="btn icon-btn" data-upload data-symbol="clip" aria-label="Ajouter un document à Noia" title="Ajouter un document"></button><input aria-label="Ta question" placeholder="Demande-moi n’importe quoi…" maxlength="800" autocomplete="off" required autofocus><button class="btn btn-primary">Envoyer</button></form>
 </dialog>
 
 <script src="core.js"></script>
+<script src="guide.js"></script>
 <script src="images.js"></script>
 <script>
 (function () {
@@ -1945,7 +2053,7 @@ input::placeholder,textarea::placeholder{color:#92939d}
       delete: function (id) { return api('images/' + id, { method: 'DELETE' }); }
     };
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
-    render(); refreshFeeds();
+    render(); refreshFeeds(); loadDocs().then(adoptChapters);
   }
   function trouble(e) {
     var code = e && e.code;
@@ -2101,6 +2209,9 @@ input::placeholder,textarea::placeholder{color:#92939d}
     sun:'<circle cx="12" cy="12" r="4.5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/>',
     calendar:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7.5 3v4m9-4v4M3 10h18M8 14h1m3 0h1m3 0h.5M8 17h1m3 0h1"/>',
     book:'<path d="M12 6C8 3.5 5 4 2 4.5V19c3.5-1 6.5-1 10 1 3.5-2 6.5-2 10-1V4.5C18.5 4 15 4 12 6Zm0 0v14"/>',
+    noia:'<circle cx="12" cy="8.6" r="4"/><path d="M5.6 9V8.4a6.4 6.4 0 0 1 12.8 0V9M18.4 11.6c0 2.3-1.7 3.4-4.3 3.4"/><path d="M5.6 8.2v3.6M18.4 8.2v3.6" stroke-width="3.2"/><path d="M4 21.5c.6-3 3.8-4.6 8-4.6s7.4 1.6 8 4.6"/>',
+    file:'<path d="M13.5 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8.5L13.5 3Z"/><path d="M13.5 3v5.5H19M9 13h6m-6 3.5h4"/>',
+    clip:'<path d="m20 11.5-8.2 8.2a5 5 0 0 1-7.1-7.1l8.6-8.6a3.4 3.4 0 0 1 4.8 4.8l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8"/>',
     heart:'<path d="M12 20.5S3.5 15.6 3.5 9.3A4.8 4.8 0 0 1 12 6.6a4.8 4.8 0 0 1 8.5 2.7c0 6.3-8.5 11.2-8.5 11.2Z"/>',
     download:'<path d="M12 3v12m-5-5 5 5 5-5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>',
     award:'<path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2M8.5 13l2.5 2.5 5-5"/><rect x="8" y="2" width="8" height="4" rx="1.5"/>',
@@ -2164,9 +2275,9 @@ input::placeholder,textarea::placeholder{color:#92939d}
       if(button.dataset.go===active&&!button.classList.contains('wordmark'))button.setAttribute('aria-current','page');
       else button.removeAttribute('aria-current');
     });
-    byId('study-tabs').hidden=volet!=='etudes'||!['courses','exams','progress'].includes(view);
+    byId('study-tabs').hidden=volet!=='etudes'||!['courses','exams','progress','docs'].includes(view);
     // Examens et Progrès vivent dans Cours : l'onglet principal reste allumé.
-    if(volet==='etudes'&&['exams','progress'].includes(view))document.querySelectorAll('#rail [data-go=courses],#dock [data-go=courses]').forEach(b=>b.setAttribute('aria-current','page'));
+    if(volet==='etudes'&&['exams','progress','docs'].includes(view))document.querySelectorAll('#rail [data-go=courses],#dock [data-go=courses]').forEach(b=>b.setAttribute('aria-current','page'));
   }
   document.querySelectorAll('[data-symbol]').forEach(n=>n.prepend(symbol(n.dataset.symbol)));
   document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>navigate(b.dataset.go));
@@ -2218,7 +2329,7 @@ input::placeholder,textarea::placeholder{color:#92939d}
     memo = {};
     document.body.dataset.volet = volet;
     document.getElementById('view-muscu').hidden = volet !== 'muscu';
-    ['dash','week','courses','exams','progress','images','setup'].forEach(function (v) {
+    ['dash','week','courses','exams','progress','docs','images','setup'].forEach(function (v) {
       byId('view-' + v).hidden = v !== view || volet !== 'etudes';
     });
     activeNavigation();
@@ -2230,6 +2341,7 @@ input::placeholder,textarea::placeholder{color:#92939d}
     if (view === 'exams') renderExams();
     if (view === 'progress') { byId('progress').hidden = plateState.demo; if (!plateState.demo) renderProgress(); renderPlate(); }
     if (view === 'images') renderGallery();
+    if (view === 'docs') renderDocs();
     renderExamBadge();
 
     renderEntry();
@@ -2662,6 +2774,7 @@ input::placeholder,textarea::placeholder{color:#92939d}
       var hasDoc = m.chapters.some(function (c) { return c.doc; });
       var imp = el('button', m.subject.partial ? 'btn btn-primary' : 'btn', hasDoc ? 'Mettre à jour le cours' : 'Importer le cours'); imp.type = 'button';
       imp.addEventListener('click', function () { openCourseImport(m.name); });
+      if (remote.on) { var dn = docsOf(m.name).filter(function (d) { return d.kind !== 'chapitre'; }).length; foot.appendChild(button(dn ? plural(dn, 'document') : '+ Document', '', function () { if (dn) navigate('docs'); else openUpload({ course: m.name }); })); }
       if (aiOn() && m.chapters.length) foot.appendChild(button('S\'entraîner à l\'écrit', '', function () { openEssay(m.name); }));
       var add = el('button', 'btn', '+ Chapitre à la main'); add.type = 'button';
       add.addEventListener('click', function () { openChapter(null, m); });
@@ -6330,6 +6443,7 @@ input::placeholder,textarea::placeholder{color:#92939d}
       if (!ok.length) return;
       state.chapters.forEach(function (c) { if (ok.indexOf(c.id) >= 0) c.txt = true; });
       lastSaved = snapshot(); writeLocal(); pushSoon();
+      docs.adopting = ''; docs.list = docs.list.filter(function (d) { return ok.indexOf(d.id.slice(3)) < 0; }); adoptChapters();
     });
   }
   // ---------- points faibles ----------
@@ -6372,7 +6486,7 @@ input::placeholder,textarea::placeholder{color:#92939d}
     var best = list.filter(function (c) { return c.stage >= 1; }).sort(function (a, b) { return b.stage - a.stage; })[0]; if (best) sel.value = best.id;
     renderEssay(); if (!byId('essay').open) byId('essay').showModal();
   }
-  function essayError(e) { return e.code === 'no_text' ? 'Le texte de ce chapitre n\'est pas enregistré. Réimporte le document : ton avancement est conservé.' : e.code === 'rate_limited' ? 'Trop de demandes. Réessaie dans une minute.' : e.code === 'offline' ? 'Tu es hors ligne. Ton texte est gardé.' : 'Goldjon n\'a pas répondu. Réessaie, ton texte est gardé.'; }
+  function essayError(e) { return e.code === 'no_text' ? 'Le texte de ce chapitre n\'est pas enregistré. Réimporte le document : ton avancement est conservé.' : e.code === 'rate_limited' ? 'Trop de demandes. Réessaie dans une minute.' : e.code === 'offline' ? 'Tu es hors ligne. Ton texte est gardé.' : 'Noia n\'a pas répondu. Réessaie, ton texte est gardé.'; }
   function setEssay(patch) { state.essays = state.essays.map(function (x) { return x.id === essay.id ? Object.assign({}, x, patch) : x; }); lastSaved = snapshot(); writeLocal(); pushSoon(); }
   function renderEssay(note) {
     var b = byId('essay-body'); b.textContent = '';
@@ -6383,7 +6497,7 @@ input::placeholder,textarea::placeholder{color:#92939d}
       acts.appendChild(button('Donne-moi un sujet', 'btn-primary', function () {
         var c = chapterById(byId('essay-ch').value), kind = byId('essay-kind').value, me = this; if (!c) return;
         var past = state.essays.filter(function (x) { return x.ch === c.id; });
-        me.disabled = true; me.textContent = 'Goldjon lit ton cours…';
+        me.disabled = true; me.textContent = 'Noia lit ton cours…';
         aiCall('essay', { chapter: c.id, name: c.name, course: c.course, kind: kind, part: past.length, avoid: past.map(function (x) { return x.q; }) }).then(function (r) {
           var x = { id: uid(), ch: c.id, course: c.course, kind: kind, q: r.question, hint: r.hint, text: '', fb: null, at: new Date().toISOString() };
           state.essays = state.essays.slice(-29).concat([x]); essay.id = x.id; setEssay({}); renderEssay();
@@ -6698,22 +6812,359 @@ input::placeholder,textarea::placeholder{color:#92939d}
     if (window.history.replaceState) window.history.replaceState(null, '', location.pathname);
     if (m) { var e = eventById(m[1]); navigate('dash'); if (e) openEvent(e); }
     else if (key === 'maintenant') navigate('dash');
-    else if (['week', 'exams', 'today', 'courses', 'images'].indexOf(key) >= 0) navigate(key);
+    else if (['week', 'exams', 'today', 'courses', 'images', 'docs'].indexOf(key) >= 0) navigate(key);
   }
 
 
+  // ---------- documents de Noia ----------
+  // Le navigateur lit le fichier ; seul le texte part vers l'espace personnel, découpé en extraits.
+  var DOCS_KEY = 'metanoia-docs', docs = { list: [], ready: false, jobs: [], cards: [], running: false };
+  try { docs.list = JSON.parse(localStorage.getItem(DOCS_KEY)) || []; } catch (e) {}
+  var KIND_NAMES = {}; Core.docKinds.forEach(function (k) { KIND_NAMES[k[0]] = k[1]; }); KIND_NAMES.chapitre = 'Chapitre';
+  function ownDocs() { return docs.list.filter(function (d) { return d.kind !== 'chapitre'; }); }
+  function docsOf(course) { var k = skey(course); return docs.list.filter(function (d) { return d.course && skey(d.course) === k; }); }
+  function gapsOf(course) { return Core.gaps(docsOf(course).map(function (d) { return d.kind === 'chapitre' ? 'cours' : d.kind; }), course); }
+  function docApi(path, method, body) { return apiJson('docs/' + path, body || {}, method).then(function (r) { if (!r.ok) throw { code: r.status === 409 ? 'full' : r.status === 413 ? 'size' : r.status === 422 ? 'empty' : 'error' }; return r.json(); }); }
+  function loadDocs() {
+    if (!remote.on) return Promise.resolve();
+    return api('docs').then(function (r) { if (!r.ok) throw r; return r.json(); }).then(function (x) {
+      docs.list = x.docs; docs.ready = true;
+      // Une matière renommée garde ses documents.
+      docs.list.forEach(function (d) { var sj = d.course && subjectByKey(skey(d.course)); if (sj && sj.name !== d.course) { d.course = sj.name; if (d.kind !== 'chapitre') docApi(d.id, 'PATCH', d).catch(function () {}); } });
+      try { localStorage.setItem(DOCS_KEY, JSON.stringify(docs.list)); } catch (e) {}
+      if (view === 'docs' && volet === 'etudes') renderDocs();
+    }).catch(function () {});
+  }
+  // Les chapitres importés dans Matières rejoignent la bibliothèque, sans rien demander.
+  function adoptChapters() {
+    if (!aiOn()) return;
+    var list = state.chapters.filter(function (c) { return c.txt; }).map(function (c) { return { id: c.id, name: c.name, course: c.course }; }), sig = list.map(function (c) { return c.id; }).join();
+    var known = {}; docs.list.forEach(function (d) { known[d.id] = true; });
+    if (!list.length || list.every(function (c) { return known['ch-' + c.id]; }) || docs.adopting === sig) return;
+    docs.adopting = sig;
+    var step = function (n) { return docApi('adopt', 'POST', { chapters: list }).then(function (x) { return x.left && x.done && n < 40 ? step(n + 1) : loadDocs(); }); };
+    step(0).catch(function () { docs.adopting = ''; });
+  }
+  function subjectNames() { return state.subjects.filter(function (s) { return !s.hidden; }).map(function (s) { return s.name; }).sort(function (a, b) { return a.localeCompare(b); }); }
+  function guessCourse(name) {
+    var words = skey(name.replace(/[_.-]+/g, ' ')).split(' ').filter(function (w) { return w.length > 3; }), best = '', top = 0;
+    subjectNames().forEach(function (s) { var n = skey(s).split(' ').filter(function (w) { return w.length > 3 && words.indexOf(w) >= 0; }).length; if (n > top) { top = n; best = s; } });
+    return best;
+  }
+
+  // ----- lecture des fichiers -----
+  var MAX_SCAN = 15;
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function toJpeg(canvas) { return canvas.toDataURL('image/jpeg', 0.82); }
+  function imageToJpeg(file) {
+    return new Promise(function (ok, no) {
+      var url = URL.createObjectURL(file), im = new Image();
+      im.onerror = function () { URL.revokeObjectURL(url); no({ code: 'image' }); };
+      im.onload = function () { var k = Math.min(1, 1800 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url); ok(toJpeg(c)); };
+      im.src = url;
+    });
+  }
+  // Une page photographiée ou scannée est lue par l'IA. Si la limite par minute est atteinte, on patiente.
+  function readImage(image, page, job, tries) {
+    if (!aiOn()) return Promise.reject({ code: 'needs_ai' });
+    return aiCall('read', { image: image, page: page }).then(function (r) { return r.text; }).catch(function (e) {
+      if (e.code !== 'rate_limited' || (tries || 0) >= 8) throw e;
+      job.note = 'Pause de quelques secondes, puis la lecture reprend…'; drawJobs();
+      return wait(15000).then(function () { job.note = ''; return readImage(image, page, job, (tries || 0) + 1); });
+    });
+  }
+  function pdfLines(tc) {
+    var rows = [];
+    tc.items.forEach(function (it) {
+      if (!it.str || !it.str.trim()) return;
+      var y = it.transform[5], row = null, h = Math.abs(it.transform[3]) || 10;
+      for (var r = rows.length - 1; r >= 0 && r >= rows.length - 3; r--) if (Math.abs(rows[r].y - y) < Math.max(3, h * 0.4)) { row = rows[r]; break; }
+      if (!row) { row = { y: y, parts: [] }; rows.push(row); } row.parts.push(it.str);
+    });
+    return rows.map(function (r) { return cleanLine(r.parts.join(' ')); }).filter(Boolean).join('\n');
+  }
+  function readPdfPages(file, job) {
+    return loadPdfJs().then(function (lib) { return file.arrayBuffer().then(function (buf) { return lib.getDocument({ data: new Uint8Array(buf) }).promise; }); }).then(function (pdf) {
+      var pages = [], n = pdf.numPages;
+      var next = function (i) {
+        if (i > n) return Promise.resolve();
+        return pdf.getPage(i).then(function (p) { return p.getTextContent().then(function (tc) { pages.push({ n: i, text: pdfLines(tc) }); p.cleanup(); }); }).then(function () { if (i % 10 === 0 || i === n) { step(job, 'Lecture', i / n * 0.6); return wait(0).then(function () { return next(i + 1); }); } return next(i + 1); });
+      };
+      return next(1).then(function () {
+        var chars = pages.reduce(function (t, p) { return t + p.text.length; }, 0);
+        if (chars / n >= 40) return { pages: pages, label: 'p.' };
+        // Scan : pas de texte dans le fichier, on photographie les pages.
+        var count = Math.min(n, MAX_SCAN), out = [];
+        var scan = function (i) {
+          if (i > count) return { pages: out, label: 'p.', partial: n > count ? 'Les ' + count + ' premières pages sur ' + n + ' ont été lues : c\'est un scan. Ajoute la suite en plusieurs fichiers.' : '' };
+          step(job, 'Lecture du scan, page ' + i + ' sur ' + count, (i - 1) / count * 0.9);
+          return pdf.getPage(i).then(function (p) { var v = p.getViewport({ scale: 1 }), k = Math.min(2.2, 1700 / Math.max(v.width, v.height)), vp = p.getViewport({ scale: k }), c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height; return p.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise.then(function () { return readImage(toJpeg(c), i, job); }); }).then(function (t) { out.push({ n: i, text: t }); return scan(i + 1); });
+        };
+        return scan(1);
+      });
+    });
+  }
+  function readZip(file, fn) { return loadJsZip().then(function (Z) { return Z.loadAsync(file); }).then(fn); }
+  function readXlsx(file) {
+    return readZip(file, function (zip) {
+      var names = Object.keys(zip.files).filter(function (f) { return /^xl\/worksheets\/sheet\d+\.xml$/.test(f); }).sort(function (a, b) { return a.match(/\d+/)[0] - b.match(/\d+/)[0]; }).slice(0, 40), ss = zip.file('xl/sharedStrings.xml');
+      return Promise.all([ss ? ss.async('string') : ''].concat(names.map(function (f) { return zip.file(f).async('string'); }))).then(function (x) {
+        var shared = x[0] ? tags(xmlDoc(x[0]), 'si').map(function (s) { return tags(s, 't').map(function (t) { return t.textContent; }).join(''); }) : [];
+        return { label: 'feuille', pages: x.slice(1).map(function (s, i) { return { n: i + 1, text: tags(xmlDoc(s), 'row').map(function (r) { return tags(r, 'c').map(function (c) { var v = tags(c, 'v')[0], t = c.getAttribute('t'); return t === 's' ? shared[v && +v.textContent] || '' : t === 'inlineStr' ? tags(c, 't').map(function (y) { return y.textContent; }).join('') : v ? v.textContent : ''; }).filter(Boolean).join(' | '); }).filter(Boolean).join('\n') }; }) };
+      });
+    });
+  }
+  function readOdt(file) { return readZip(file, function (zip) { return zip.file('content.xml').async('string'); }).then(function (x) { var d = xmlDoc(x), out = []; Array.prototype.forEach.call(d.getElementsByTagName('*'), function (n) { if (n.nodeName === 'text:p' || n.nodeName === 'text:h') out.push(n.textContent); }); return { label: '', pages: [{ n: '', text: out.join('\n') }] }; }); }
+  function readPlain(file) {
+    return file.text().then(function (t) {
+      if (/\u0000/.test(t.slice(0, 4000)) || (t.slice(0, 4000).match(/\uFFFD/g) || []).length > 40) throw { code: 'format' };
+      if (/\.html?$/i.test(file.name)) { var d = new DOMParser().parseFromString(t, 'text/html'); d.querySelectorAll('script,style,nav').forEach(function (n) { n.remove(); }); d.querySelectorAll('p,div,li,h1,h2,h3,h4,br,tr').forEach(function (n) { n.append('\n'); }); t = d.body.textContent; }
+      if (/\.rtf$/i.test(file.name)) t = t.replace(/\\par[d]?\b/g, '\n').replace(/\\'([0-9a-f]{2})/gi, function (m, h) { return String.fromCharCode(parseInt(h, 16)); }).replace(/\{\\\*[^{}]*\}|\\[a-z]+-?\d* ?|[{}]/gi, '');
+      return { label: '', pages: [{ n: '', text: t }] };
+    });
+  }
+  function readAny(job) {
+    if (job.text != null) return Promise.resolve({ label: '', pages: [{ n: '', text: job.text }] });
+    var f = job.files[0], n = f.name.toLowerCase();
+    if (/^image\//.test(f.type) || /\.(heic|heif)$/.test(n)) {
+      var out = [];
+      return job.files.reduce(function (p, file, i) { return p.then(function () { step(job, 'Lecture de la photo ' + (i + 1) + ' sur ' + job.files.length, i / job.files.length * 0.9); return imageToJpeg(file); }).then(function (im) { return readImage(im, i + 1, job); }).then(function (t) { out.push({ n: i + 1, text: t }); }); }, Promise.resolve()).then(function () { return { label: job.files.length > 1 ? 'photo' : '', pages: out }; });
+    }
+    if (/^(audio|video)\//.test(f.type) || /\.(mp3|m4a|wav|mp4|mov|avi)$/.test(n)) return Promise.reject({ code: 'media' });
+    if (/\.pdf$/.test(n) || /pdf$/.test(f.type)) return readPdfPages(f, job);
+    if (/\.(docx|pptx|doc|ppt)$/.test(n)) return readCourseFile(f).then(function (d) { return { label: d.unit === 'diapo' ? 'diapo' : 'p.', pages: d.pages }; });
+    if (/\.xlsx$/.test(n)) return readXlsx(f);
+    if (/\.(odt|odp|ods)$/.test(n)) return readOdt(f);
+    if (/\.(zip|rar|7z|exe|dmg|pages|key|numbers|epub|xls)$/.test(n)) return Promise.reject({ code: 'format' });
+    return readPlain(f);
+  }
+  var DOC_ERRORS = { old: 'Ancien format (.doc ou .ppt). Enregistre-le en .docx, .pptx ou PDF, puis réessaie.', format: 'Ce format ne contient pas de texte lisible. Essaie en PDF, Word, PowerPoint, Excel, texte ou photo.', media: 'L\'audio et la vidéo ne sont pas pris en charge. Ajoute plutôt tes notes ou une transcription.', image: 'Cette photo ne s\'ouvre pas ici. Essaie en JPEG ou avec une capture d\'écran.', needs_ai: 'Lire une photo ou un scan demande l\'IA. Active-la dans les réglages avancés.', empty: 'Aucun texte trouvé dans ce document.', size: 'Ce document est trop long. Coupe-le en plusieurs fichiers.', full: 'La bibliothèque est pleine. Supprime d\'anciens documents.', rate_limited: 'La lecture a atteint la limite de l\'IA. Réessaie dans quelques minutes.', offline: 'Tu es hors ligne. Réessaie avec une connexion.', login: 'Ta session a expiré. Recharge la page.', heavy: 'Ce fichier dépasse 80 Mo.' };
+  function step(job, text, p) { job.status = text; job.p = p; drawJobs(); }
+
+  function runJob(job) {
+    var started = false;
+    if (job.files && job.files.some(function (f) { return f.size > 80e6; })) return Promise.reject({ code: 'heavy' });
+    step(job, 'Ouverture', 0.02);
+    return readAny(job).then(function (r) {
+      var parts = Core.chunk(r.pages, r.label), size = parts.reduce(function (t, p) { return t + p[1].length; }, 0);
+      if (size < 20) throw { code: 'empty' };
+      if (size > 7.8e6) throw { code: 'size' };
+      job.partial = r.partial || '';
+      if (!job.kind) job.kind = Core.guessDoc(job.name, parts.slice(0, 3).map(function (p) { return p[1]; }).join(' '));
+      return docApi(job.id, 'POST', { name: job.name, kind: job.kind, course: job.course, note: job.note2 || '' }).then(function () {
+        started = true; var B = 150;
+        var send = function (i) {
+          if (i >= parts.length) return docApi(job.id + '/done', 'POST');
+          step(job, 'Noia apprend', 0.6 + 0.4 * i / parts.length);
+          return api('docs/' + job.id + '/chunks?from=' + i, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(parts.slice(i, i + B)) }).then(function (x) { if (!x.ok) throw { code: 'error' }; return send(i + B); });
+        };
+        return send(0);
+      });
+    }).then(function () { job.done = true; step(job, 'Appris', 1); }, function (e) {
+      if (started) api('docs/' + job.id, { method: 'DELETE' }).catch(function () {});
+      throw e;
+    });
+  }
+  function startJobs(list) {
+    docs.jobs = docs.jobs.filter(function (j) { return !j.done; }).concat(list); drawJobs();
+    if (docs.running) return; docs.running = true;
+    var ok = [];
+    var next = function () {
+      var job = docs.jobs.filter(function (j) { return !j.done && !j.error; })[0]; if (!job) return Promise.resolve();
+      return runJob(job).then(function () { ok.push(job); }, function (e) { job.error = DOC_ERRORS[e && e.code] || 'La lecture a échoué. Réessaie.'; job.p = 0; drawJobs(); }).then(next);
+    };
+    next().then(function () { docs.running = false; return loadDocs(); }).then(function () {
+      drawJobs(); if (ok.length) showLearned(ok);
+      docs.jobs = docs.jobs.filter(function (j) { return !j.done; });
+    });
+  }
+  function drawJobs() {
+    ['upload-jobs', 'docs-jobs'].forEach(function (id) {
+      var box = byId(id); box.textContent = '';
+      docs.jobs.forEach(function (j) {
+        var r = el('div', 'job'); if (j.error) r.dataset.error = 'true';
+        r.appendChild(el('strong', null, j.name)); r.appendChild(el('small', null, j.error || j.note || j.status || 'En attente'));
+        if (!j.error) { var p = el('progress'); p.max = 1; p.value = j.p || 0; p.setAttribute('aria-label', 'Avancement de ' + j.name); r.appendChild(p); }
+        else { var x = button('Fermer', 'btn-quiet', function () { docs.jobs = docs.jobs.filter(function (y) { return y !== j; }); drawJobs(); if (!docs.jobs.length && !docs.cards.length && byId('upload').open && byId('upload').dataset.step === 'run') byId('upload').close(); }); r.appendChild(x); }
+        box.appendChild(r);
+      });
+    });
+  }
+
+  // ----- fenêtre d'ajout -----
+  function openUpload(o) {
+    o = o || {}; docs.preset = o; docs.cards = [];
+    if (!remote.on) { toast(remote.problem === 'login' ? DOC_ERRORS.login : 'Ajouter des documents demande une connexion.', 5000); return; }
+    ['add', 'advisor', 'learned'].forEach(function (id) { if (byId(id).open) byId(id).close(); });
+    byId('up-hint').textContent = o.title ? 'Conseillé : ' + o.title + (o.course ? ' · ' + o.course : '') : 'Cours, codes, annales, corrigés, devoirs, fiches, notes manuscrites… Noia les lit et s\'en sert pour t\'aider.';
+    byId('up-paste').value = ''; byId('up-paste-box').open = false; byId('up-error').textContent = '';
+    uploadStep(docs.running ? 'run' : 'pick'); if (!byId('upload').open) byId('upload').showModal();
+    if (o.files) takeFiles(o.files);
+  }
+  function uploadStep(s) { byId('upload').dataset.step = s; byId('up-pick').hidden = s !== 'pick'; byId('up-map').hidden = s !== 'map'; byId('up-run').hidden = s !== 'run'; byId('upload-title').textContent = s === 'map' ? 'Qu\'est-ce que c\'est ?' : s === 'run' ? 'Noia lit tes documents' : 'Ajouter à Noia'; if (s === 'run') drawJobs(); }
+  function takeFiles(files) {
+    var list = Array.prototype.slice.call(files || []); if (!list.length) return;
+    var imgs = list.filter(function (f) { return /^image\//.test(f.type); }), rest = list.filter(function (f) { return imgs.indexOf(f) < 0; });
+    rest.slice(0, 20).forEach(function (f) { addCard({ files: [f], name: f.name.replace(/\.[a-z0-9]{2,5}$/i, '').replace(/[_]+/g, ' ').trim() }); });
+    if (imgs.length) addCard({ files: imgs.slice(0, MAX_SCAN), name: imgs.length > 1 ? 'Photos du ' + shortDate(todayKey()) : imgs[0].name.replace(/\.[a-z0-9]+$/i, '').replace(/[_]+/g, ' ') });
+    drawCards(); uploadStep('map');
+  }
+  function addCard(c) {
+    var g = Core.guessDoc(c.name, c.text || ''), pre = docs.preset || {};
+    docs.cards.push(Object.assign({ id: uid(), kind: pre.kind && pre.kind !== 'autre' ? pre.kind : g === 'autre' ? '' : g, course: pre.course || guessCourse(c.name) || '' , touched: false }, c));
+  }
+  function drawCards() {
+    var box = byId('up-cards'); box.textContent = '';
+    docs.cards.forEach(function (c) {
+      var w = el('div', 'up-card'), name = el('input'), kind = el('select'), course = el('select'), fresh = el('input');
+      name.type = 'text'; name.value = c.name; name.maxLength = 160; name.addEventListener('input', function () { c.name = name.value; });
+      [['', 'Choisis…']].concat(Core.docKinds).forEach(function (k) { var o = el('option', null, k[1]); o.value = k[0]; kind.appendChild(o); }); kind.value = c.kind; kind.addEventListener('change', function () { c.kind = kind.value; hint(); });
+      [['', 'Choisis…']].concat(subjectNames().map(function (s) { return [s, s]; }), [['*', 'Toutes mes matières'], ['+', 'Nouvelle matière…']]).forEach(function (k) { var o = el('option', null, k[1]); o.value = k[0]; course.appendChild(o); }); course.value = c.course;
+      fresh.type = 'text'; fresh.placeholder = 'Nom de la matière'; fresh.setAttribute('aria-label', 'Nom de la nouvelle matière'); fresh.hidden = c.course !== '+'; fresh.value = c.fresh || ''; fresh.addEventListener('input', function () { c.fresh = fresh.value; });
+      course.addEventListener('change', function () { c.course = course.value; fresh.hidden = c.course !== '+'; if (!fresh.hidden) fresh.focus(); });
+      var head = el('div', 'up-file'); head.appendChild(symbol('file')); head.appendChild(el('span', null, c.text != null ? 'Texte collé' : c.files.length > 1 ? c.files.length + ' photos réunies' : c.files[0].name));
+      var rm = button('', 'icon-btn btn-quiet', function () { docs.cards = docs.cards.filter(function (x) { return x !== c; }); if (docs.cards.length) drawCards(); else uploadStep('pick'); }); rm.setAttribute('aria-label', 'Retirer ' + c.name); rm.appendChild(symbol('close')); head.appendChild(rm); w.appendChild(head);
+      w.appendChild(field('Nom', name));
+      var g = el('div', 'grid-2'); g.appendChild(field('Type de document', kind)); g.appendChild(field('Matière', course)); w.appendChild(g); w.appendChild(fresh);
+      var h = el('div', 'hint'); w.appendChild(h);
+      function hint() {
+        h.textContent = '';
+        if (c.files && c.files.length > 1) { h.append('Lues comme un seul document. '); h.appendChild(link('Séparer', function () { var i = docs.cards.indexOf(c); docs.cards.splice.apply(docs.cards, [i, 1].concat(c.files.map(function (f, n) { return Object.assign({}, c, { id: uid(), files: [f], name: c.name + ' ' + (n + 1) }); }))); drawCards(); })); return; }
+        if (c.kind === 'cours' && c.files && /\.(pdf|docx|pptx)$/i.test(c.files[0].name)) { h.append('Tu veux aussi planifier ses révisions ? '); h.appendChild(link('Importer comme cours à réviser', function () { var f = c.files[0], cs = c.course === '+' ? c.fresh : c.course === '*' ? '' : c.course; byId('upload').close(); openCourseImport(cs || ''); if (cs) handleCourseFile(f); else toast('Choisis la matière, puis le fichier.', 4000); })); }
+      }
+      hint(); box.appendChild(w);
+    });
+    byId('up-save').textContent = docs.cards.length > 1 ? 'Ajouter ' + docs.cards.length + ' documents' : 'Ajouter à Noia';
+  }
+  function link(text, fn) { var b = el('button', 'inline-link', text); b.type = 'button'; b.addEventListener('click', fn); return b; }
+  function saveUpload() {
+    var err = byId('up-error'); err.textContent = '';
+    for (var i = 0; i < docs.cards.length; i++) {
+      var c = docs.cards[i], label = docs.cards.length > 1 ? ' pour « ' + c.name + ' »' : '';
+      if (!c.name.trim()) { err.textContent = 'Donne un nom à chaque document.'; return; }
+      if (!c.kind) { err.textContent = 'Choisis le type de document' + label + '.'; return; }
+      if (!c.course || (c.course === '+' && !(c.fresh || '').trim())) { err.textContent = 'Choisis la matière' + label + '.'; return; }
+    }
+    var made = false;
+    var jobs = docs.cards.map(function (c) {
+      var course = c.course === '*' ? '' : c.course;
+      if (c.course === '+') {
+        var known = subjectByKey(skey(c.fresh)); course = known ? known.name : c.fresh.trim();
+        if (!known) { state.subjects.push({ id: uid(), name: course, formation: state.formations[0].id, source: 'manuel', added: todayKey() }); made = true; }
+      }
+      return { id: c.id, name: c.name.trim(), kind: c.kind, course: course, files: c.files, text: c.text, p: 0 };
+    });
+    if (made) save();
+    docs.cards = []; uploadStep('run'); startJobs(jobs);
+  }
+  byId('upload-close').onclick = function () { byId('upload').close(); };
+  byId('upload').addEventListener('close', function () { docs.cards = []; if (docs.running) toast('La lecture continue. Garde l\'appli ouverte, je te préviens quand c\'est fini.', 5000); });
+  byId('up-file').addEventListener('change', function (e) { takeFiles(e.target.files); e.target.value = ''; });
+  byId('up-more').addEventListener('change', function (e) { takeFiles(e.target.files); e.target.value = ''; });
+  byId('up-save').onclick = saveUpload;
+  byId('up-use-paste').onclick = function () { var t = byId('up-paste').value.trim(); if (t.length < 20) { byId('up-paste').focus(); return; } addCard({ text: t, name: t.split('\n')[0].slice(0, 60) }); drawCards(); uploadStep('map'); };
+  ['up-drop', 'docs-drop'].forEach(function (id) {
+    var d = byId(id);
+    ['dragenter', 'dragover'].forEach(function (t) { d.addEventListener(t, function (e) { e.preventDefault(); d.dataset.over = 'true'; }); });
+    ['dragleave', 'drop'].forEach(function (t) { d.addEventListener(t, function () { d.dataset.over = 'false'; }); });
+    d.addEventListener('drop', function (e) { e.preventDefault(); if (id === 'docs-drop') openUpload({ files: e.dataTransfer.files }); else takeFiles(e.dataTransfer.files); });
+  });
+  byId('docs-file').addEventListener('change', function (e) { var f = Array.prototype.slice.call(e.target.files); e.target.value = ''; openUpload({ files: f }); });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-upload]'), function (b) { b.addEventListener('click', function () { openUpload(); }); });
+
+  // ----- après la lecture : ce que Noia a appris et ce qui l'aiderait -----
+  function showLearned(jobs) {
+    var main = jobs[jobs.length - 1], course = main.course, partial = jobs.map(function (j) { return j.partial; }).filter(Boolean)[0];
+    var show = function (ai) {
+      var open = function () {
+        if (byId('upload').open && !docs.cards.length) byId('upload').close();
+        if (editing()) { toast('Noia a lu ' + (jobs.length > 1 ? jobs.length + ' documents.' : '« ' + main.name + ' ».'), 5000); return; }
+        drawLearned(jobs, main, course, ai, partial); byId('learned').showModal();
+      };
+      open();
+    };
+    if (!aiOn()) { show(null); return; }
+    drawJobs(); byId('upload-title').textContent = 'Noia retient l\'essentiel…';
+    aiCall('profile', { doc: main.id, name: main.name, kind: KIND_NAMES[main.kind], course: course, have: docsOf(course).map(function (d) { return (KIND_NAMES[d.kind] || '') + ' : ' + d.name; }) }).then(show, function () { show(null); });
+  }
+  function drawLearned(jobs, main, course, ai, partial) {
+    byId('learned-title').textContent = jobs.length > 1 ? 'J\'ai lu ' + jobs.length + ' documents' : 'J\'ai lu « ' + main.name + ' »';
+    var b = byId('learned-body'); b.textContent = '';
+    b.appendChild(el('p', null, ai && ai.summary || 'C\'est enregistré' + (course ? ' avec ' + course : '') + '. Je m\'en servirai pour répondre à tes questions, créer des exercices et corriger.'));
+    if (partial) b.appendChild(el('p', 'hint', partial));
+    if (ai && ai.topics.length) { var t = el('div', 'topics'); ai.topics.forEach(function (x) { t.appendChild(el('span', null, x)); }); b.appendChild(t); }
+    var have = {}; docsOf(course).forEach(function (d) { have[d.kind === 'chapitre' ? 'cours' : d.kind] = true; });
+    var list = (ai && ai.suggest || []).slice(), kinds = {}; list.forEach(function (x) { kinds[x.kind] = true; });
+    if (course) gapsOf(course).forEach(function (g) { if (list.length < 3 && !kinds[g.kind]) list.push(g); });
+    if (list.length) {
+      b.appendChild(el('h3', null, course ? 'Pour mieux t\'aider en ' + course : 'Pour mieux t\'aider'));
+      var ul = el('div', 'suggest-list');
+      list.forEach(function (x) { var r = el('div', 'suggest-row'), c = el('div'); c.appendChild(el('strong', null, x.title)); c.appendChild(el('small', null, x.why)); r.appendChild(c); r.appendChild(button('Ajouter', '', function () { openUpload({ kind: x.kind, course: course, title: x.title }); })); ul.appendChild(r); });
+      b.appendChild(ul);
+    }
+    if (ai && ai.questions.length) { b.appendChild(el('h3', null, 'Essaie de me demander')); var q = el('div', 'topics ask'); ai.questions.forEach(function (x) { q.appendChild(button(x, '', function () { byId('learned').close(); askNoia(x); })); }); b.appendChild(q); }
+    var a = el('div', 'actions'); a.appendChild(button(list.length ? 'Plus tard' : 'Parfait', 'btn-primary', function () { byId('learned').close(); })); a.appendChild(button('Voir mes documents', '', function () { byId('learned').close(); navigate('docs'); })); b.appendChild(a);
+  }
+  byId('learned-close').onclick = function () { byId('learned').close(); };
+
+  // ----- écran Documents -----
+  function docRow(d) {
+    var b = el('button', 'doc-row'); b.type = 'button'; b.appendChild(symbol('file'));
+    var c = el('span'); c.appendChild(el('strong', null, d.name)); c.appendChild(el('small', null, KIND_NAMES[d.kind] + ' · ' + fmtWords(Math.max(1, Math.round(d.chars / 6.2))) + ' · ' + shortDate(d.created.slice(0, 10)))); b.appendChild(c); b.appendChild(symbol('forward'));
+    b.addEventListener('click', function () { openDoc(d); }); return b;
+  }
+  function renderDocs() {
+    byId('docs-off').hidden = remote.on; byId('docs-drop').hidden = !remote.on; drawJobs();
+    var box = byId('docs-list'), own = ownDocs(), groups = subjectNames().filter(function (s) { return docsOf(s).length || state.chapters.some(function (c) { return skey(c.course) === skey(s); }); }); box.textContent = '';
+    var names = {}; groups.forEach(function (s) { names[skey(s)] = true; });
+    byId('docs-count').textContent = own.length ? plural(own.length, 'document') + ' dans la mémoire de Noia' : 'La mémoire de Noia';
+    groups.forEach(function (s) {
+      var list = docsOf(s), mine = list.filter(function (d) { return d.kind !== 'chapitre'; }), ch = list.length - mine.length, p = el('section', 'pane docs-group'), sj = subjectByKey(skey(s));
+      var h = el('div', 'pane-head'), t = el('h2', null, s); if (sj) t.style.setProperty('--c', formation(sj.formation).color); h.appendChild(t); h.appendChild(button('Ajouter', 'btn-quiet', function () { openUpload({ course: s }); })); p.appendChild(h);
+      if (ch) p.appendChild(el('p', 'hint', plural(ch, 'chapitre') + ' déjà connu' + (ch > 1 ? 's' : '') + ' grâce à Matières.'));
+      mine.forEach(function (d) { p.appendChild(docRow(d)); });
+      var g = gapsOf(s).slice(0, 3); if (g.length) { var w = el('div', 'gaps'); w.appendChild(el('span', 'hint', 'Il me manque :')); g.forEach(function (x) { w.appendChild(button('+ ' + KIND_NAMES[x.kind], 'gap', function () { openUpload({ kind: x.kind, course: s, title: x.title }); })); }); p.appendChild(w); }
+      box.appendChild(p);
+    });
+    var rest = own.filter(function (d) { return !d.course || !names[skey(d.course)]; });
+    if (rest.length) { var p = el('section', 'pane docs-group'), h = el('div', 'pane-head'); h.appendChild(el('h2', null, 'Toutes matières')); p.appendChild(h); rest.forEach(function (d) { p.appendChild(docRow(d)); }); box.appendChild(p); }
+    if (!groups.length && !rest.length && remote.on) box.appendChild(el('p', 'hint', 'Rien pour l\'instant. Commence par le cours ou le code le plus important du semestre.'));
+  }
+  var openedDoc = null;
+  function openDoc(d) {
+    openedDoc = d; byId('doc-title').textContent = d.name;
+    var b = byId('doc-body'), name = el('input'), kind = el('select'), course = el('select'), text = el('div', 'doc-text'), from = 0; b.textContent = '';
+    name.type = 'text'; name.value = d.name; name.maxLength = 160;
+    Core.docKinds.forEach(function (k) { var o = el('option', null, k[1]); o.value = k[0]; kind.appendChild(o); }); kind.value = d.kind;
+    [['', 'Toutes mes matières']].concat(subjectNames().map(function (s) { return [s, s]; })).forEach(function (k) { var o = el('option', null, k[1]); o.value = k[0]; course.appendChild(o); }); if (d.course && ![].some.call(course.options, function (o) { return o.value === d.course; })) { var x = el('option', null, d.course); x.value = d.course; course.appendChild(x); } course.value = d.course;
+    b.appendChild(field('Nom', name)); var g = el('div', 'grid-2'); g.appendChild(field('Type de document', kind)); g.appendChild(field('Matière', course)); b.appendChild(g);
+    var change = function () { if (!name.value.trim()) { name.value = d.name; return; } var n = { name: name.value.trim(), kind: kind.value, course: course.value }; docApi(d.id, 'PATCH', n).then(function () { Object.assign(d, n); byId('doc-title').textContent = d.name; toast('Enregistré.', 1800); renderDocs(); }, function () { toast('Modification impossible pour l\'instant.'); }); };
+    [name, kind, course].forEach(function (i) { i.addEventListener('change', change); });
+    var a = el('div', 'actions'); a.appendChild(button('Interroger Noia', 'btn-primary', function () { byId('doc').close(); openAdvisor('Dans « ' + d.name + ' », '); }));
+    var del = button('Supprimer', 'btn-danger', function () { if (del.dataset.confirm !== '1') { del.dataset.confirm = '1'; del.textContent = 'Confirmer'; return; } api('docs/' + d.id, { method: 'DELETE' }).then(function (r) { if (!r.ok) throw r; docs.list = docs.list.filter(function (x) { return x.id !== d.id; }); byId('doc').close(); toast('Noia a oublié ce document.'); renderDocs(); loadDocs(); }).catch(function () { toast('Suppression impossible pour l\'instant.'); }); }); a.appendChild(del); b.appendChild(a);
+    b.appendChild(el('h3', null, 'Ce que Noia a lu')); b.appendChild(text);
+    var more = button('Voir la suite', '', function () { load(); }); b.appendChild(more);
+    function load() { more.disabled = true; api('docs/' + d.id + '?from=' + from).then(function (r) { return r.json(); }).then(function (x) { x.parts.forEach(function (p) { var q = el('p', null, p.body); if (p.loc) q.prepend(el('small', null, p.loc)); text.appendChild(q); from = p.n + 1; }); more.disabled = false; more.hidden = x.parts.length < 12; }).catch(function () { more.disabled = false; text.appendChild(el('p', 'hint', 'Texte indisponible hors connexion.')); }); }
+    load(); byId('doc').showModal();
+  }
+  byId('doc-close').onclick = function () { byId('doc').close(); };
+
   // Planner questions. Keep the conversation in memory only.
+  var openAdvisor = null, askNoia = null;
   (function setupAdvisor(){
     const dialog = document.querySelector('#advisor');
     const form = dialog.querySelector('form'), input = form.querySelector('input');
     const log = dialog.querySelector('#answers'), clear = dialog.querySelector('#clear-chat');
+    const send = form.querySelector('.btn-primary'), Guide = window.MetaGuide;
+    const screen = () => volet==='muscu'?'muscu':view;
     let recent = [], busy = false;
     const online = () => state.settings.useAI && /^https?:$/.test(location.protocol);
     const clock = n => pad(Math.floor(n/60))+':'+pad(n%60);
     const nowMinutes = d => d.getHours()*60+d.getMinutes();
     // Seuls les jours utiles partent avec la question : le reste du calendrier reste ici.
     let refs = {};
-    const MAX_EVENTS=9000;
+    // Une question de cours ou sur l'appli n'a pas besoin de tout le planning.
+    const aboutTime=q=>/\d{1,2}\s?h|\d\/\d|\b(planning|agenda|calendrier|demain|hier|aujourd|semaine|mois|jour|soir|matin|midi|libre|dispo|quand|heure|horaire|salle|exam|partiel|ajoute|deplace|decale|annule|supprime|reporte|seance|revis|reviser|charge|retard|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|today|tomorrow|week|free|when|schedule|move|add|delete)/.test(fold(q))||MONTHS.some(m=>fold(q).includes(fold(m)));
     function wantedDays(q,now){
       const today=keyOf(now), wanted=new Set(), text=fold(q);
       const span=(k,a,b)=>{for(let i=a;i<=b;i++)wanted.add(Core.addKey(k,i));};
@@ -6746,6 +7197,7 @@ input::placeholder,textarea::placeholder{color:#92939d}
         weekly[day] = eventsOn(keyOf(addDays(mondayOf(now),i))).filter(e=>e.reserved)
           .map(e=>({title:e.title,start:e.start,end:e.end}));
       });
+      const max=aboutTime(q||'')?8000:1200;
       refs={};let n=0,size=0;
       const byDay={};state.events.forEach(e=>(byDay[e.date]=byDay[e.date]||[]).push(e));
       const events=[],covered=[],taken=new Set();
@@ -6756,9 +7208,9 @@ input::placeholder,textarea::placeholder{color:#92939d}
         if(e.room)out.room=e.room;if(e.teacher)out.teacher=e.teacher;if(e.done)out.done=true;
         size+=JSON.stringify(out).length+1;return out;
       };
-      upcomingExams().slice(0,15).forEach(e=>events.push(details(e)));
+      upcomingExams().slice(0,max>2000?15:4).forEach(e=>events.push(details(e)));
       for(const day of wantedDays(q||'',now)){
-        if(size>MAX_EVENTS)break;
+        if(size>max)break;
         (byDay[day]||[]).forEach(e=>{if(!taken.has(e.id))events.push(details(e));});
         covered.push(day);
       }
@@ -6771,12 +7223,12 @@ input::placeholder,textarea::placeholder{color:#92939d}
         range:range.map(r=>r[0]===r[1]?r[0]:r[0]+' to '+r[1]),
         dayStart:st.dayStart,dayEnd:st.dayEnd,
         travelMinutes:st.travel,maxStudyMinutes:st.maxPerDay,weekly,
-        events,subjects:state.subjects.filter(s=>!s.hidden).slice(0,40).map(s=>s.name),
+        events,subjects:state.subjects.filter(s=>!s.hidden).slice(0,max>2000?30:15).map(s=>s.name),
         chapterCount:{open:open.length,mastered:state.chapters.length-open.length},
-        chapters:open.map(c=>({c,t:nextTask(c)})).filter(x=>x.t&&!x.t.blocked).sort((a,b)=>a.t.due<b.t.due?-1:1).slice(0,20)
-          .map(x=>({course:x.c.course,name:x.c.name,stage:STAGE_NAMES[x.c.stage],next:x.t.task,due:x.t.due}))};
+        chapters:open.map(c=>({c,t:nextTask(c)})).filter(x=>x.t&&!x.t.blocked).sort((a,b)=>a.t.due<b.t.due?-1:1)
+          .slice(0,max>2000?15:4).map(x=>({course:x.c.course,name:x.c.name,stage:STAGE_NAMES[x.c.stage],next:x.t.task,due:x.t.due}))};
     }
-    // Goldjon propose, l'étudiant décide. Rien ne change avant « Appliquer ».
+    // Noia propose, l'étudiant décide. Rien ne change avant « Appliquer ».
     const day=k=>dateLabel(k).toLowerCase();
     function propose(actions){
       const list=(Array.isArray(actions)?actions:[]).map(a=>{
@@ -6806,7 +7258,7 @@ input::placeholder,textarea::placeholder{color:#92939d}
       let n=0,plan=false;
       list.forEach(({a,e})=>{
         if(a.type==='replan'){plan=true;n++;return;}
-        if(a.type==='add'){state.events.push({id:uid(),date:a.date,start:a.start,end:a.end,title:a.title,kind:a.kind,formation:a.kind==='activite'&&state.formations.some(f=>f.id==='act')?'act':state.formations[0].id,room:'',teacher:'',source:'goldjon'});n++;return;}
+        if(a.type==='add'){state.events.push({id:uid(),date:a.date,start:a.start,end:a.end,title:a.title,kind:a.kind,formation:a.kind==='activite'&&state.formations.some(f=>f.id==='act')?'act':state.formations[0].id,room:'',teacher:'',source:'noia'});n++;return;}
         const now=eventById(e.id);if(!now)return;
         if(a.type==='delete')dropEvent(now.id);
         else state.events=state.events.map(x=>x.id===now.id?Object.assign({},x,{date:a.date,start:a.start,end:a.end,allDay:false,missed:false},x.chapterId||x.examId?{pinned:true}:{}):x);
@@ -6814,6 +7266,17 @@ input::placeholder,textarea::placeholder{color:#92939d}
       });
       if(plan)planWeek(true);else if(n)replan();
       return n;
+    }
+    function helpFor(q){
+      const g=Guide.pick(q,screen(),1)[0];
+      if(!g||!(Guide.about(q)||g.score>=6)||/\b(demain|aujourd|\d{4})/.test(fold(q)))return '';
+      return g.title+'\n'+g.text;
+    }
+    function showSources(list,after){
+      if(!Array.isArray(list)||!list.length)return;
+      const box=el('div','sources');
+      list.forEach(x=>{const d=el('details'),t=el('summary',null,x.name+(x.loc?' · '+x.loc:''));t.prepend(symbol('file'));d.append(t,el('div','source-text',x.text));box.append(d);});
+      after.after(box);log.scrollTop=log.scrollHeight;
     }
     function local(q,now){
       const en=/\b(what|when|where|today|tomorrow|my|free|next|schedule|exams|do i)\b/i.test(q);
@@ -6845,12 +7308,17 @@ input::placeholder,textarea::placeholder{color:#92939d}
     function add(text,cls){
       const p=el('p',cls,text);log.append(p);log.scrollTop=log.scrollHeight;return p;
     }
-    document.querySelectorAll('[data-advisor]').forEach(b=>b.onclick=()=>{
+    openAdvisor=start=>{
+      const n=ownDocs().length;
       dialog.querySelector('small').textContent=online()?
-        'Groq reçoit ta question, les derniers échanges, les semaines utiles de ton planning (salles et enseignants inclus), tes matières et ta progression. Tu peux désactiver l’IA dans Réglages.':
-        'Mode local · Planning par date, disponibilités et prochains examens. Aucune donnée envoyée.';
-      dialog.showModal();input.focus();
-    });
+        'Planning, cours, révisions, fonctionnement de l’appli : demande-moi.'+(n?' J’ai '+plural(n,'document')+' en mémoire.':' Ajoute tes documents avec le trombone pour que je connaisse tes cours.'):
+        'Mode local · Planning, examens et aide de l’appli. Aucune donnée envoyée.';
+      if(!dialog.open)dialog.showModal();
+      if(start){input.value=start;input.setSelectionRange(start.length,start.length);}
+      input.focus();
+    };
+    askNoia=q=>{openAdvisor();if(!busy){input.value=q;form.requestSubmit();}};
+    document.querySelectorAll('[data-advisor]').forEach(b=>b.onclick=()=>openAdvisor());
     dialog.querySelector('#end-chat').onclick=()=>dialog.close();
     clear.onclick=()=>{recent=[];log.replaceChildren();input.focus();};
     dialog.querySelectorAll('.prompts button').forEach(b=>b.onclick=()=>{
@@ -6860,22 +7328,23 @@ input::placeholder,textarea::placeholder{color:#92939d}
       ev.preventDefault();
       const question=input.value.trim(), now=new Date();
       if(!question || busy)return;
-      busy=clear.disabled=form.querySelector('button').disabled=true;
+      busy=clear.disabled=send.disabled=true;
       input.value='';add(question,'question');
       const output=add('…','answer');
       let prefix='Mode local';
       try{
         if(online()){
           const res=await fetch('/api/ask',{method:'POST',redirect:'manual',headers:{'Content-Type':'application/json'},
-            body:JSON.stringify({question,recent,calendar:calendar(now,question)}),signal:AbortSignal.timeout(30000)});
+            body:JSON.stringify({question,recent,screen:screen(),calendar:calendar(now,question)}),signal:AbortSignal.timeout(30000)});
           if(res.status===429)prefix+=' · Limite atteinte';
-          else if(res.status===413)prefix+=' · Planning trop volumineux';
+          else if(res.status===413)prefix+=' · Question trop longue';
           else prefix+=' · IA indisponible';
           if(res.ok){
-            const {answer,actions}=await res.json();
+            const {answer,actions,sources}=await res.json();
             const offered=propose(actions);
             if(typeof answer==='string' && answer.trim() || offered){
               output.textContent=answer||'Voici ce que je te propose :';
+              showSources(sources,output);
               recent=recent.concat({question,answer:String(answer).slice(0,900)}).slice(-4);
               return;
             }
@@ -6883,10 +7352,18 @@ input::placeholder,textarea::placeholder{color:#92939d}
         }
       }catch{prefix+=' · IA indisponible';}
       finally{
-        busy=clear.disabled=form.querySelector('button').disabled=false;
+        busy=clear.disabled=send.disabled=false;
         log.scrollTop=log.scrollHeight;
       }
-      output.textContent=prefix+'\n'+local(question,now);
+      const help=helpFor(question);
+      if(help)output.textContent=help;
+      else{
+        // Sans réponse de l'IA, on montre au moins les passages trouvés dans les documents.
+        let found=[];
+        if(remote.on&&docs.list.length&&!aboutTime(question))try{found=(await docApi('search','POST',{q:question})).found;}catch{}
+        output.textContent=found.length?prefix+'\nVoici ce que j’ai trouvé dans tes documents :':prefix+'\n'+local(question,now);
+        showSources(found,output);
+      }
       log.scrollTop=log.scrollHeight;
     };
   })();

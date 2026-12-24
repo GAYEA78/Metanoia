@@ -1,6 +1,7 @@
 import {identify} from './lib/access.mjs';
 import {open, readState, writeState, MAX_STATE} from './lib/store.mjs';
 import {routes as ai} from './lib/ai.mjs';
+import {listDocs, startDoc, addChunks, endDoc, editDoc, dropDoc, readDoc, adoptChapters, search} from './lib/docs.mjs';
 import {readFeed} from './lib/ics.mjs';
 import {vapid, send, deliver, subject, PUSH_HOSTS} from './lib/push.mjs';
 
@@ -10,7 +11,7 @@ const IMAGE = /^image\/(png|jpeg|webp|gif)$/;
 const tooBig = (request, max) => { const n = Number(request.headers.get('content-length')); return n > max; };
 
 async function api(request, env, url) {
-  const method = request.method, path = url.pathname.slice(5), [head, id = ''] = path.split('/');
+  const method = request.method, path = url.pathname.slice(5), [head, id = '', sub = ''] = path.split('/').map(x => { try { return decodeURIComponent(x); } catch { return ''; } });
   // Seule l'application elle-même peut écrire.
   if (method !== 'GET' && request.headers.get('origin') !== url.origin) return reply(403);
   const user = await identify(request, env);
@@ -29,20 +30,42 @@ async function api(request, env, url) {
     if (!env.ASK_LIMIT) return reply(503);
     if (head !== 'ics' && !env.GROQ_API_KEY) return reply(503);
     if (!(await env.ASK_LIMIT.limit({key:(head === 'ics' ? 'ics:' : '') + user})).success) return reply(429);
-    const body = await json(id === 'photo' ? 3500000 : 60000);
+    const body = await json(id === 'photo' || id === 'read' ? 3500000 : 60000);
     if (head === 'ics') {
       const out = await readFeed(body.url, body.tz).catch(() => ({error:'fetch'}));
       return reply(out.error ? 422 : 200, out);
     }
     const name = head === 'ask' ? 'ask' : id;
     if (!Object.hasOwn(ai, name)) return reply(404);
-    let text = '';
+    let text = '', found = [], library = [];
+    if (name === 'ask' && db) {
+      await open(db);
+      try {
+      const q = String(body.question || '').slice(0, 800), last = Array.isArray(body.recent) ? String(body.recent.at(-1)?.question || '').slice(0, 300) : '';
+      library = (await db.prepare("SELECT name, kind, course FROM docs WHERE user = ? AND ready = 1 ORDER BY kind = 'chapitre', created DESC LIMIT 40").bind(user).all()).results;
+      if (library.length) {
+        found = await search(db, user, q);
+        // « Et l'exception ? » : une relance courte se comprend avec la question d'avant.
+        if (found.length < 2 && last && q.length < 60) found = await search(db, user, q + ' ' + last);
+      }
+      } catch (e) { console.error('recherche', e?.message); }
+    }
+    if (name === 'profile') {
+      if (!db) return reply(503);
+      await open(db);
+      text = (await readDoc(db, user, String(body.doc || ''), 0, 8)).map(c => c.body).join('\n');
+    }
     if (['cards', 'essay', 'feedback', 'explain'].includes(name)) {
       if (!db) return reply(503);
       await open(db);
-      text = (await db.prepare('SELECT body FROM texts WHERE user = ? AND chapter = ?').bind(user, String(body.chapter || '')).first())?.body || '';
+      const chapter = String(body.chapter || ''), course = String(body.course || '').slice(0, 120);
+      text = (await db.prepare('SELECT body FROM texts WHERE user = ? AND chapter = ?').bind(user, chapter).first())?.body || '';
+      try { if (course) found = (await search(db, user, [body.name, body.question, body.answer].filter(Boolean).join(' ').slice(0, 600), {course, limit:4, budget:3000})).filter(f => f.doc !== 'ch-' + chapter).slice(0, 3); } catch (e) { console.error('recherche', e?.message); }
+      // Pas de texte pour ce chapitre, mais des documents liés à la matière en parlent.
+      if (!text && found.length) text = found.map(f => f.body).join('\n\n');
+      if (text.length < 200) text = '';
     }
-    return reply(200, await ai[name](env, body, text));
+    return reply(200, await ai[name](env, body, text, found, library));
   }
 
   if (!db) return reply(503, {error:'db'});
@@ -91,16 +114,36 @@ async function api(request, env, url) {
     }
     if (method === 'DELETE') { await db.prepare('DELETE FROM images WHERE id = ? AND user = ?').bind(id, user).run(); return reply(200); }
   }
+  if (head === 'docs') {
+    const status = n => reply(n);
+    if (!id) return method === 'GET' ? reply(200, {docs:await listDocs(db, user)}) : reply(405);
+    if (id === 'search' && method === 'POST') return reply(200, {found:(await search(db, user, String((await json(4000)).q || '').slice(0, 800), {limit:3, budget:3300})).map(f => ({doc:f.doc, name:f.name, kind:f.kind, loc:f.loc, text:f.body}))});
+    if (id === 'adopt' && method === 'POST') { const list = (await json(60000)).chapters; return Array.isArray(list) ? reply(200, await adoptChapters(db, user, list)) : reply(400); }
+    if (!/^[\w-]{1,64}$/.test(id)) return reply(400);
+    if (!sub && method === 'GET') return reply(200, {parts:await readDoc(db, user, id, Math.max(0, +url.searchParams.get('from') || 0))});
+    if (!sub && method === 'POST') return status(await startDoc(db, user, id, await json(4000)));
+    if (!sub && method === 'PATCH') return status(await editDoc(db, user, id, await json(4000)));
+    if (!sub && method === 'DELETE') { await dropDoc(db, user, id); return reply(200); }
+    if (sub === 'chunks' && method === 'PUT') {
+      if (tooBig(request, 900000)) return reply(413);
+      const text = await request.text(); if (!text.startsWith('[') || text.length > 900000) return reply(400);
+      return status(await addChunks(db, user, id, Math.max(0, Math.floor(+url.searchParams.get('from') || 0)), text));
+    }
+    if (sub === 'done' && method === 'POST') { const t = await endDoc(db, user, id); return t ? reply(t.error ? 413 : 200, t) : reply(422); }
+    return reply(405);
+  }
   if (head === 'text' && id) {
     if (method === 'PUT') {
       if (tooBig(request, 400000)) return reply(413);
       const text = (await request.text()).slice(0, 120000);
       if (text.trim().length < 200) return reply(400);
       await db.prepare('INSERT INTO texts (user, chapter, body) VALUES (?, ?, ?) ON CONFLICT (user, chapter) DO UPDATE SET body = excluded.body').bind(user, id.slice(0, 60), text).run();
+      await dropDoc(db, user, 'ch-' + id.slice(0, 60)).catch(() => {}); // Relu à la prochaine mise à jour de la bibliothèque.
       return reply(200);
     }
     if (method === 'DELETE') {
       await db.prepare('DELETE FROM texts WHERE user = ? AND (chapter = ? OR ? = ?)').bind(user, id, id, 'all').run();
+      if (id !== 'all') await dropDoc(db, user, 'ch-' + id).catch(() => {});
       return reply(200);
     }
   }
