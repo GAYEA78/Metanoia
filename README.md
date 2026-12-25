@@ -50,9 +50,13 @@ Un push sur `main` déploie automatiquement (Workers Builds). À la main : `npx 
 
 Dans Cloudflare Zero Trust : ajouter la méthode de connexion **One-time PIN**, l'autoriser pour l'application Metanoia, puis ajouter l'adresse e-mail à une règle *Allow*. Chaque adresse a ses propres données.
 
+## Apparence
+
+Les couleurs sont des variables CSS en haut de `index.html` : un bloc clair, un bloc sombre (`data-theme="dark"`). Réglages, « Apparence » : automatique, clair ou sombre, gardé dans le navigateur (`metanoia-theme`). Un petit script en tête de page applique le choix avant l'affichage. Règles : police du système, un seul rouge (`--accent` pour les fonds, `--ink` pour le texte), pas de capitales ni de contours. Au planning, un cours prend la couleur de sa formation, le travail personnel est gris, un examen rouge.
+
 ## Widgets iPhone
 
-Les adresses `/api/w/<lien>/…` sont en lecture seule et répondent sans connexion : le lien, tiré au hasard (256 bits), tient lieu d'accès et seule son empreinte est enregistrée. Cloudflare Access protège tout le site : il faut donc une application Access limitée au chemin `metanoia.gayea.workers.dev/api/w/*` avec une règle « Bypass / Everyone ». Rien d'autre ne doit être ouvert.
+Les adresses `/api/w/<lien>/…` sont en lecture seule et répondent sans connexion : le lien, tiré au hasard (256 bits), tient lieu d'accès et seule son empreinte est enregistrée. Cloudflare Access protège tout le site : l'application Access « metanoia » a donc un chemin public, `/api/w/*` (réglage « overrides » de sa destination). Rien d'autre ne doit être ouvert.
 
 ## Données
 

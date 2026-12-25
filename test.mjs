@@ -18,10 +18,10 @@ const html = fs.readFileSync('index.html', 'utf8'), script = html.split('<script
 await test('page : script valide, libellés Noia, scripts intégrables', () => {
   new Function(script);
   assert.equal(html.match(/data-advisor[^>]*>Noia<\/button>/g)?.length, 2);
-  assert(html.includes('id="advisor-title">Noia</strong>'));
+  assert.match(html, /<h1 id="advisor-title"[^>]*>Noia<\/h1>/);
   for (const f of ['index.html', 'guide.js', 'lib/ai.mjs', 'worker.mjs', 'README.md']) assert(!/goldjon/i.test(fs.readFileSync(f, 'utf8')), 'ancien nom dans ' + f);
   assert.equal(html.split('<script src="core.js"></script>').length, 2);
-  const ids = [...html.split('<script')[0].matchAll(/\sid="([^"]+)"/g)].map(m => m[1]);
+  const ids = [...html.split('<script src="core.js"')[0].matchAll(/\sid="([^"]+)"/g)].map(m => m[1]);
   assert.equal(new Set(ids).size, ids.length, 'identifiants en double');
   for (const [, id] of script.matchAll(/byId\('([\w-]+)'\)/g)) assert(ids.includes(id) || ['quit-demo', 'essay-fb'].includes(id), 'élément absent : ' + id);
 });
@@ -55,7 +55,7 @@ await test('phrase : dates, heures, salles et répétitions en français', () =>
 
 await test('mode d’emploi : la bonne rubrique pour des questions réelles', () => {
   const first = (q, screen) => Guide.pick(q, screen, 1)[0]?.title;
-  for (const [q, t] of [['c quoi passer 2 sujets en condition reel', '2 sujets en conditions réelles'], ['À quoi sert « Pas la forme ? » ?', 'Pas la forme ?'], ['où sont les images', 'Images'], ['comment marche la muscu', 'Musculation'], ['what does the + button do', 'Bouton + (Ajouter)'], ['comment ajouter le code pénal', 'Documents de Noia'], ['c est quoi l indice de préparation', 'Examens et indice de préparation'], ['comment recevoir une notification', 'Rappels'], ['comment exporter mes données', 'Synchronisation et sauvegarde']]) { assert(Guide.about(q) || Guide.pick(q)[0].score >= 6, q); assert.equal(first(q), t, q); }
+  for (const [q, t] of [['c quoi passer 2 sujets en condition reel', '2 sujets en conditions réelles'], ['À quoi sert « Pas la forme ? » ?', 'Pas la forme ?'], ['où sont les images', 'Images'], ['comment marche la muscu', 'Musculation'], ['what does the + button do', 'Bouton + (Ajouter)'], ['comment ajouter le code pénal', 'Documents de Noia'], ['c est quoi l indice de préparation', 'Examens et indice de préparation'], ['comment recevoir une notification', 'Rappels'], ['comment exporter mes données', 'Synchronisation et sauvegarde'], ['comment passer en mode sombre', 'Clair ou sombre']]) { assert(Guide.about(q) || Guide.pick(q)[0].score >= 6, q); assert.equal(first(q), t, q); }
   assert.equal(first('ça sert à quoi ici ?', 'week'), 'Planning');
   assert.equal(Guide.pick('Qu’est-ce que la légitime défense ?').length, 0);
   // Chaque bouton cité entre guillemets dans le guide existe vraiment.
@@ -522,7 +522,7 @@ await test('widgets iPhone : lien secret, lecture seule, contenu et agenda', asy
   await call('widgets/scores', {method:'PUT', body:{x:41.6, y:'abc'}, e});
   // Aucun en-tête de connexion : le lien suffit, et seulement pour lire.
   const open = (path, init) => worker.fetch(new Request('https://app.test/api/w/' + path, init), e), x = await (await open(token + '/data?d=' + today)).json();
-  assert.deepEqual(x.days[0].items.map(i => i.title), ['Droit pénal, TD', 'Lire : Le vol']); assert.equal(x.days[1].items.length, 2); assert.equal(x.days[1].items[1].title, 'Muscu · Push'); assert.equal(x.days[1].items[1].end, '20:15');
+  assert.deepEqual(x.days[0].items.map(i => i.title), ['Droit pénal, TD', 'Lire Le vol']); assert.equal(x.days[1].items.length, 2); assert.equal(x.days[1].items[1].title, 'Push'); assert.equal(x.days[1].items[1].end, '20:15');
   assert.deepEqual(x.exams.map(i => [i.title, i.score]), [['Partiel', 42]]); assert.equal(x.muscu.sessions, 1); assert.equal(x.muscu.zones.dorsaux, 1); assert.deepEqual(x.muscu.next, {name:'Push', date:plus(1), start:'19:00'});
   assert(!JSON.stringify(x).includes('@'), 'aucune adresse e-mail'); assert(fs.existsSync('widget/' + x.image.file));
   const ics = await (await open(token + '/calendar.ics')).text();
