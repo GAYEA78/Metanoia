@@ -2,6 +2,7 @@ import {identify} from './lib/access.mjs';
 import {open, readState, writeState, MAX_STATE} from './lib/store.mjs';
 import {routes as ai, understand, aboutTime} from './lib/ai.mjs';
 import {hasModel} from './lib/model.mjs';
+import {workout} from './lib/workout.mjs';
 import {listDocs, startDoc, addChunks, endDoc, editDoc, dropDoc, readDoc, adoptChapters, search, gather} from './lib/docs.mjs';
 import {step, readNotes, retry, carryOn, allowed} from './lib/read.mjs';
 import {similar, forget, hasVectors} from './lib/vectors.mjs';
@@ -42,6 +43,10 @@ async function api(request, env, url) {
     }
     const name = head === 'ask' ? 'ask' : id;
     if (!Object.hasOwn(ai, name)) return reply(404);
+    // Une séance de muscu décrite à Noia a sa propre consigne. Si ce n'en est pas une, la question suit son cours.
+    if (name === 'ask' && body.muscu && typeof body.question === 'string' && body.question.trim() && body.question.length <= 3000) {
+      const made = await workout(env, body); if (made) return reply(200, made);
+    }
     let text = '', found = [], library = [];
     if (name === 'ask' && db) {
       await open(db);

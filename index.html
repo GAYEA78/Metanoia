@@ -1287,6 +1287,26 @@ input::placeholder,textarea::placeholder{color:#92939d}
 .m-ico.has-img{background:#2c2e36;overflow:hidden;box-shadow:none!important;border-radius:11px}
 .m-ico img{width:100%;height:100%;object-fit:cover;display:block}
 @media(max-width:860px){.b3>.b3-stage{position:relative;top:0}.b3-side{flex-direction:column}.b3-side .btn{padding:4px 11px;min-height:40px}.b3-legend{flex-direction:column;align-items:flex-start;gap:7px!important}.b3{grid-template-columns:minmax(0,1fr)}.b3-stage{height:min(62vh,560px)}.b3-ex{grid-template-columns:minmax(0,1fr)}.b3-ex .b3-stage{height:320px}.b3-grid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:9px}.b3-card b{font-size:13px;padding:9px 10px 1px}.b3-card span{font-size:12px;padding:0 10px}.b3-legend{font-size:11px;gap:8px;padding:7px 9px}}
+.w-card{gap:10px}
+.w-card>strong{font-size:17px;letter-spacing:-.02em}
+.w-card>small{color:var(--muted)}
+.w-list{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.w-list li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:11px;padding:9px 0;border-top:1px solid var(--line);align-items:start}
+.w-list li>div{display:grid;gap:2px;font-size:14px;line-height:1.4;color:var(--fg-2)}
+.w-list b{font-weight:600;color:var(--fg)}
+.w-list .w-note{color:var(--muted);font-size:13px}
+.w-super{font-style:normal;font-size:12px;font-weight:550;margin-left:8px;padding:2px 8px;border-radius:99px;background:var(--accent-wash);color:var(--ink-coral);white-space:nowrap}
+.w-flag{background:var(--surface-3);border-radius:10px;padding:10px 13px;font-size:13.5px;line-height:1.45}
+.w-flag b{font-weight:600}
+.w-flag ul{margin:3px 0 0;padding-left:17px;color:var(--fg-2)}
+.w-state[data-ok]{color:var(--ink-coral)!important}
+.w-plan{display:grid;gap:7px}
+.w-plan>div{display:grid;grid-template-columns:26px minmax(0,1fr) minmax(0,1fr) 40px;gap:8px;align-items:center;font-size:14px}
+.w-plan .w-h{color:var(--muted);font-size:12.5px}
+.w-plan input{width:100%;min-height:42px!important}
+.w-plan small{grid-column:2/-1;color:var(--muted);margin-top:-3px}
+#advisor form textarea{background:var(--bg);min-width:0;flex:1;border-radius:9px;border:1px solid var(--border);resize:none;min-height:44px;max-height:190px;line-height:1.4;overflow-y:auto}
+#advisor form{align-items:flex-end}
 .topics{display:flex;flex-wrap:wrap;gap:7px}
 .topics span{background:var(--surface-3);border-radius:99px;padding:5px 12px;font-size:13px}
 .topics.ask .btn{text-align:left;white-space:normal;border-radius:12px;line-height:1.35}
@@ -1907,9 +1927,9 @@ input::placeholder,textarea::placeholder{color:#92939d}
 <dialog id="advisor" aria-labelledby="advisor-title">
 <header><span class="noia-face" data-symbol="noia" aria-hidden="true"></span><div class="noia-name"><strong id="advisor-title">Noia</strong><span>Ton assistante</span></div><button class="btn" id="clear-chat">Effacer</button><button class="btn icon-btn" id="end-chat" aria-label="Fermer" data-symbol="close"></button></header>
 <small id="privacy"></small>
-<div class="prompts"><button class="btn">Mon planning demain ?</button><button class="btn">À quoi sert « Pas la forme ? » ?</button><button class="btn">Que sais-tu de mes cours ?</button><button class="btn">Déplace ma prochaine révision à demain</button></div>
+<div class="prompts"><button class="btn">Mon planning demain ?</button><button class="btn">À quoi sert « Pas la forme ? » ?</button><button class="btn">Que sais-tu de mes cours ?</button><button class="btn" data-start="Crée-moi une séance : ">Crée-moi une séance de muscu</button><button class="btn">Déplace ma prochaine révision à demain</button></div>
 <div id="answers" role="log" aria-live="polite"></div>
-<form><button type="button" class="btn icon-btn" data-upload data-symbol="clip" aria-label="Ajouter un document à Noia" title="Ajouter un document"></button><input aria-label="Ta question" placeholder="Demande-moi n’importe quoi…" maxlength="800" autocomplete="off" required autofocus><button class="btn btn-primary">Envoyer</button></form>
+<form><button type="button" class="btn icon-btn" data-upload data-symbol="clip" aria-label="Ajouter un document à Noia" title="Ajouter un document"></button><textarea rows="1" aria-label="Ta question" placeholder="Écris à Noia…" maxlength="3000" autocomplete="off" required autofocus></textarea><button class="btn btn-primary">Envoyer</button></form>
 </dialog>
 
 <script src="core.js"></script>
@@ -5123,8 +5143,13 @@ input::placeholder,textarea::placeholder{color:#92939d}
     return null;
   }
   function activeLog() { return (mstate().logs || []).filter(function (l) { return !l.done; })[0] || null; }
-  function makeEntry(name, nSets, reps, rest) {
+  function makeEntry(name, nSets, reps, rest, x) {
     var last = lastSetsFor(name), sets = [], n = Math.max(1, +nSets || 3);
+    if (x && x.plan) {
+      // Séance détaillée : chaque série garde sa charge et ses répétitions prévues.
+      sets = x.plan.map(function (s, i) { var p = last && last.sets[Math.min(i, last.sets.length - 1)]; return { w: null, r: null, ok: false, pw: s.kg != null ? s.kg : p ? p.w : null, pr: parseInt(s.reps, 10) || (p ? p.r : null) }; });
+      return Object.assign({ id: uid(), name: name, target: planText(x.plan), rest: rest == null ? mstate().rest : rest, sets: sets }, x.note ? { note: x.note } : {}, x.superset ? { superset: x.superset } : {});
+    }
     for (var i = 0; i < n; i++) {
       var p = last && last.sets[Math.min(i, last.sets.length - 1)];
       sets.push({ w: null, r: null, ok: false, pw: p ? p.w : null, pr: p ? p.r : (parseInt(reps, 10) || null) });
@@ -5135,7 +5160,7 @@ input::placeholder,textarea::placeholder{color:#92939d}
     if (activeLog()) { toast('Une séance est déjà en cours : termine-la ou abandonne-la d\'abord.'); go('entrainement'); return; }
     var now = new Date();
     var log = { id: uid(), date: todayKey(), time: pad(now.getHours()) + ':' + pad(now.getMinutes()), dayId: d ? d.id : null, name: d ? d.name : 'Entraînement', done: false, startedAt: now.toISOString(),
-      entries: d ? d.exercises.map(function (x) { return makeEntry(x.name, x.sets, x.reps, x.rest); }) : [] };
+      entries: d ? d.exercises.map(function (x) { return makeEntry(x.name, x.sets, x.reps, x.rest, x); }) : [] };
     mstate().logs.push(log); mview = 'entrainement'; msub = null; window.scrollTo(0, 0); save();
   }
   function weekStats(ref) {
@@ -5324,6 +5349,111 @@ input::placeholder,textarea::placeholder{color:#92939d}
     return c;
   }
 
+  // ----- Séances créées par Noia -----
+  // plan : une ligne par série { reps, kg, note }. Sans plan, une routine garde séries, reps et repos comme avant.
+  function setText(s, n) { return n + ' × ' + (s.reps || '?') + (s.kg != null ? ' à ' + fmtKg(s.kg) + ' kg' : '') + (s.note ? ' (' + s.note + ')' : ''); }
+  function planText(plan) {
+    var out = [], prev = null;
+    plan.forEach(function (s) { var k = JSON.stringify([s.reps, s.kg, s.note]); if (prev && prev.k === k) prev.n++; else out.push(prev = { k: k, n: 1, s: s }); });
+    return out.map(function (g) { return setText(g.s, g.n); }).join(', ');
+  }
+  function exText(x) { return x.plan ? planText(x.plan) : x.sets + ' × ' + (x.reps || '?'); }
+  function restText(sec) { return sec ? sec < 60 ? sec + ' s' : Math.floor(sec / 60) + ' min' + (sec % 60 ? ' ' + sec % 60 : '') : 'aucun'; }
+  function syncPlan(x) { x.sets = x.plan.length; var r = x.plan.map(function (s) { return s.reps; }); x.reps = r.every(function (v) { return v === r[0]; }) ? r[0] : r.join(', '); }
+  // Ce que Noia doit savoir pour créer ou modifier une séance : tes routines et la liste des exercices, jamais tes séances faites.
+  function gymBrief(now) {
+    return { now: DAYS[(now.getDay() + 6) % 7].toLowerCase() + ' ' + keyOf(now) + ' ' + pad(now.getHours()) + ':' + pad(now.getMinutes()), library: allExercises().map(function (e) { return e.name; }),
+      routines: mstate().program.map(function (p) { return { id: p.id, name: p.name, weekly: (p.days || []).map(function (d) { return DAYS[d].toLowerCase(); }), start: (p.days || []).length ? p.start : '', minutes: +p.dur || 60,
+        exercises: p.exercises.map(function (x) { return [x.name, exText(x), 'repos ' + x.rest + ' s', x.superset ? 'superset ' + x.superset : '', x.note ? 'note : ' + x.note : ''].filter(Boolean).join(' | '); }) }; }) };
+  }
+  function buildRoutine(w, old) {
+    var r = old || newRoutine(w.name, []);
+    r.name = w.name; r.days = w.weekly.slice(); if (w.start) r.start = w.start; if (w.minutes) r.dur = w.minutes;
+    r.exercises = w.exercises.map(function (x) {
+      if (x.custom && !allExercises().some(function (e) { return e.key === exKey(x.name); })) mstate().custom.push({ name: x.name, muscle: x.muscle, equip: x.equip });
+      var y = { id: uid(), name: x.name, rest: x.rest == null ? mstate().rest : x.rest, plan: x.sets.map(function (s) { return { reps: s.reps, kg: s.kg, note: s.note }; }) };
+      if (x.note) y.note = x.note; if (x.superset) y.superset = x.superset; syncPlan(y); return y;
+    });
+    return r;
+  }
+  // Enregistre la séance décrite ; renvoie de quoi revenir en arrière.
+  function keepWorkout(w) {
+    var m = mstate(), at = -1, ev = null, was = null, customs = m.custom.length;
+    m.program.forEach(function (p, i) { if (w.op !== 'create' && p.id === w.id) at = i; });
+    if (w.op !== 'create' && at < 0) return null;
+    if (at >= 0) was = JSON.stringify(m.program[at]);
+    if (w.op === 'delete') m.program.splice(at, 1);
+    else {
+      var r = buildRoutine(w, at >= 0 ? m.program[at] : null); if (at < 0) m.program.push(r); w.id = r.id;
+      if (w.date) { ev = { id: uid(), date: w.date, start: r.start, end: dayEnd(r), title: 'Muscu · ' + r.name, kind: 'activite', formation: state.formations.some(function (f) { return f.id === 'act'; }) ? 'act' : state.formations[0].id, room: '', teacher: '', source: 'noia' }; state.events.push(ev); }
+    }
+    var added = m.custom.slice(customs).map(function (c) { return exKey(c.name); }), timed = w.date || w.weekly && w.weekly.length || at >= 0;
+    if (timed) replan(); else save();
+    // Annuler ne touche que cette séance : les autres créées entre-temps restent.
+    return function () {
+      var n = mstate(), i = n.program.map(function (p) { return p.id; }).indexOf(w.id);
+      if (w.op === 'create') { if (i >= 0) n.program.splice(i, 1); } else if (i >= 0) n.program[i] = JSON.parse(was); else n.program.splice(Math.min(at, n.program.length), 0, JSON.parse(was));
+      var used = JSON.stringify([n.program, n.logs]); n.custom = n.custom.filter(function (c) { return added.indexOf(exKey(c.name)) < 0 || used.indexOf(JSON.stringify(c.name)) >= 0; });
+      if (ev) state.events = state.events.filter(function (e) { return e.id !== ev.id; });
+      if (timed) replan(); else save();
+    };
+  }
+  function workoutWarnings(w) {
+    var out = [], end = pad(Math.floor((hm(w.start || '18:30') + (w.minutes || 75)) / 60) % 24) + ':' + pad((hm(w.start || '18:30') + (w.minutes || 75)) % 60), at = w.start || '18:30';
+    if (w.date && w.date < todayKey()) out.push('Cette date est passée.');
+    if ((w.weekly.length || w.date) && !w.start) out.push('Heure non précisée : ' + at + ' par défaut.');
+    var days = w.date ? [w.date] : w.weekly.map(function (d) { var n = (d - (new Date().getDay() + 6) % 7 + 7) % 7; return keyOf(addDays(new Date(), n)); });
+    days.forEach(function (k) { eventsOn(k).filter(function (x) { return !x.allDay && !x.done && x.dayId !== w.id && x.title !== 'Muscu · ' + w.name && !(x.auto && !x.pinned) && hm(x.start) < hm(end) && hm(x.end) > hm(at); }).slice(0, 2).forEach(function (x) { out.push('Chevauche ' + x.title + ', ' + dateLabel(k).toLowerCase() + ' (' + x.start + '–' + x.end + ').'); }); });
+    return out;
+  }
+  // Carte montrée dans la conversation : tout ce qui a été compris, série par série.
+  function workoutCard(w, close) {
+    var c = el('div', 'proposal w-card'), acts = el('div', 'actions'), st = el('small', 'w-state');
+    if (w.op === 'delete') {
+      c.appendChild(el('strong', null, 'Supprimer la routine « ' + w.name + ' » ?')); c.appendChild(acts);
+      acts.appendChild(mbtn('btn btn-danger', 'Supprimer', function () { var back = keepWorkout(w); acts.remove(); c.appendChild(el('small', null, back ? 'Supprimée.' : 'Cette routine n\'existe plus.')); if (back) c.appendChild(undoLink(back)); }));
+      acts.appendChild(mbtn('btn', 'Garder', function () { acts.remove(); c.appendChild(el('small', null, 'Conservée.')); })); return c;
+    }
+    var warn = workoutWarnings(w);
+    c.appendChild(el('strong', null, w.name));
+    var when = w.date ? dateLabel(w.date) + ' à ' + (w.start || '18:30') : w.weekly.length ? 'Tous les ' + w.weekly.map(function (d) { return DAYS[d].toLowerCase() + 's'; }).join(', ') + ' à ' + (w.start || '18:30') : '';
+    c.appendChild(el('small', null, [plural(w.exercises.length, 'exercice'), plural(w.exercises.reduce(function (t, x) { return t + x.sets.length; }, 0), 'série'), when].filter(Boolean).join(' · ')));
+    var ol = el('ol', 'w-list');
+    w.exercises.forEach(function (x) {
+      var li = el('li'), t = el('div'), z = MetaBody.worked(x.name, x.custom ? x.muscle : exInfo(x.name).muscle), id = z.main[0] || z.help[0], ic = el('span', 'm-ico' + (id ? ' has-img' : ''), id ? '' : '•'); if (id) ic.appendChild(thumb(id)); li.appendChild(ic);
+      var b = el('b', null, x.name); if (x.superset) b.appendChild(el('em', 'w-super', 'Superset ' + x.superset)); t.appendChild(b);
+      t.appendChild(el('span', null, planText(x.sets) + ' · repos ' + restText(x.rest == null ? mstate().rest : x.rest)));
+      if (x.note) t.appendChild(el('span', 'w-note', x.note));
+      if (x.custom) t.appendChild(el('span', 'w-note', 'Nouvel exercice · ' + x.muscle)); else if (x.said) t.appendChild(el('span', 'w-note', 'Tu as dit « ' + x.said + ' »'));
+      li.appendChild(t); ol.appendChild(li);
+    });
+    c.appendChild(ol);
+    var rests = w.exercises.filter(function (x) { return x.rest == null; }).length;
+    var miss = w.missing.slice(); if (rests && !w.draft) miss.push('repos : ' + restText(mstate().rest) + ' par défaut' + (rests < w.exercises.length ? ' pour ' + plural(rests, 'exercice') : ''));
+    if (miss.length && !w.draft) c.appendChild(flag('Tu ne l\'as pas précisé', miss));
+    if (w.doubt.length) c.appendChild(flag('À vérifier, je ne l\'ai pas lu dans ta demande', w.doubt));
+    if (warn.length) c.appendChild(flag('Planning', warn));
+    c.appendChild(st); c.appendChild(acts);
+    var direct = w.op === 'create' && !w.draft;
+    if (direct) done(); else {
+      st.remove(); acts.appendChild(mbtn('btn btn-primary', w.op === 'replace' ? 'Appliquer' : 'Créer cette séance', function () { c.insertBefore(st, acts); done(); if (w.go) begin(); }));
+      acts.appendChild(mbtn('btn', 'Ignorer', function () { acts.remove(); c.appendChild(el('small', null, 'Ignoré.')); }));
+    }
+    function done() {
+      var back = keepWorkout(w); acts.textContent = '';
+      if (!back) { st.textContent = 'Cette routine n\'existe plus.'; return; }
+      st.textContent = w.op === 'replace' ? 'Routine mise à jour.' : 'Enregistrée dans Muscu, Entraînement.'; st.dataset.ok = 'true';
+      acts.appendChild(mbtn('btn btn-primary', 'Commencer', begin));
+      acts.appendChild(mbtn('btn', 'Modifier', function () { close(); openVolet('muscu', 'entrainement'); go('entrainement', 'routine:' + w.id); }));
+      acts.appendChild(mbtn('btn', 'Annuler', function () { back(); acts.remove(); st.textContent = 'Annulé.'; delete st.dataset.ok; }));
+    }
+    function begin() { var r = mstate().program.filter(function (p) { return p.id === w.id; })[0]; if (!r) { toast('Cette routine n\'existe plus.'); return; } close(); openVolet('muscu', 'entrainement'); startLog(r); }
+    c.begin = begin;
+    function flag(title, list) { var d = el('div', 'w-flag'); d.appendChild(el('b', null, title)); var u = el('ul'); list.forEach(function (x) { u.appendChild(el('li', null, x)); }); d.appendChild(u); return d; }
+    function undoLink(back) { var l = mbtn('m-link', 'Annuler', function () { back(); l.remove(); c.appendChild(el('small', null, 'Restaurée.')); }); return l; }
+    return c;
+  }
+
   // ----- Entraînement : routines -----
   function renderTraining(box) {
     box.appendChild(mhead('Entraînement', 'Routines et séances'));
@@ -5362,6 +5492,21 @@ input::placeholder,textarea::placeholder{color:#92939d}
     wk.appendChild(bar); box.appendChild(wk);
   }
 
+  // Un temps de repos précis (1 min 40) est ajouté à la liste s'il n'y est pas.
+  function restOption(sel, sec, before) { var v = String(sec); if (!Array.prototype.some.call(sel.options, function (o) { return o.value === v; })) { var o = el('option', null, before + fmtClock(sec)); o.value = v; sel.appendChild(o); } sel.value = v; }
+  function planEditor(x) {
+    var t = el('div', 'w-plan'), h = el('div', 'w-h'); ['', 'Reps', 'kg', ''].forEach(function (s) { h.appendChild(el('span', null, s)); }); t.appendChild(h);
+    x.plan.forEach(function (s, i) {
+      var r = el('div'); r.appendChild(el('span', null, String(i + 1)));
+      var re = document.createElement('input'); re.type = 'text'; re.value = s.reps; re.setAttribute('aria-label', x.name + ', série ' + (i + 1) + ', répétitions'); re.addEventListener('change', function () { s.reps = re.value.trim().slice(0, 20); syncPlan(x); saveQuiet(); });
+      var kg = document.createElement('input'); kg.type = 'text'; kg.inputMode = 'decimal'; kg.value = s.kg == null ? '' : fmtKg(s.kg); kg.placeholder = '—'; kg.setAttribute('aria-label', x.name + ', série ' + (i + 1) + ', charge en kg'); kg.addEventListener('change', function () { s.kg = numIn(kg.value); saveQuiet(); });
+      r.appendChild(re); r.appendChild(kg);
+      var del = mbtn('btn icon-btn', '−', function () { x.plan.splice(i, 1); syncPlan(x); save(); }, 'Retirer la série ' + (i + 1)); del.disabled = x.plan.length < 2; r.appendChild(del);
+      if (s.note) r.appendChild(el('small', null, s.note)); t.appendChild(r);
+    });
+    t.appendChild(mbtn('m-link', '+ Ajouter une série', function () { x.plan.push(Object.assign({}, x.plan[x.plan.length - 1], { note: '' })); syncPlan(x); save(); }));
+    return t;
+  }
   function renderRoutineEdit(box, id) {
     var d = mstate().program.filter(function (x) { return x.id === id; })[0];
     if (!d) { msub = null; return renderTraining(box); }
@@ -5404,9 +5549,12 @@ input::placeholder,textarea::placeholder{color:#92939d}
       re.addEventListener('change', function () { x.reps = re.value.trim() || '10'; saveQuiet(); }); b.appendChild(re);
       var cc = el('label', 'field', 'Repos'); var rs = document.createElement('select');
       [0, 45, 60, 90, 120, 150, 180, 240].forEach(function (s) { var o = el('option', null, s ? fmtClock(s) : 'Aucun'); o.value = String(s); rs.appendChild(o); });
-      rs.value = String(x.rest == null ? 90 : x.rest);
+      restOption(rs, x.rest == null ? 90 : x.rest, '');
       rs.addEventListener('change', function () { x.rest = +rs.value; saveQuiet(); }); cc.appendChild(rs);
+      if (x.superset || x.note) r.appendChild(el('small', 'hint', [x.superset ? 'Superset ' + x.superset : '', x.note].filter(Boolean).join(' · ')));
+      if (x.plan) { r.appendChild(planEditor(x)); r.appendChild(cc); list.appendChild(r); return; }
       g3.appendChild(a); g3.appendChild(b); g3.appendChild(cc); r.appendChild(g3);
+      r.appendChild(mbtn('m-link', 'Régler chaque série', function () { x.plan = []; for (var i = 0; i < (+x.sets || 3); i++) x.plan.push({ reps: String(x.reps || ''), kg: null, note: '' }); save(); }));
       list.appendChild(r);
     });
     box.appendChild(list);
@@ -5454,10 +5602,12 @@ input::placeholder,textarea::placeholder{color:#92939d}
       h.appendChild(mbtn('btn icon-btn', '×', function () { log.entries.splice(ei, 1); save(); toast('Exercice retiré.', 5000, true); }, 'Retirer ' + en.name));
       c.appendChild(h);
       var meta = el('div', 'm-ex-meta');
+      if (en.superset) meta.appendChild(el('span', 'w-super', 'Superset ' + en.superset));
       if (en.target) meta.appendChild(el('span', null, 'Objectif ' + en.target));
+      if (en.note) meta.appendChild(el('span', null, en.note));
       var rs = document.createElement('select'); rs.className = 'm-rest-sel'; rs.setAttribute('aria-label', 'Temps de repos pour ' + en.name);
       [0, 45, 60, 90, 120, 150, 180, 240].forEach(function (s) { var o = el('option', null, 'Repos ' + (s ? fmtClock(s) : 'désactivé')); o.value = String(s); rs.appendChild(o); });
-      rs.value = String(en.rest == null ? mstate().rest : en.rest);
+      restOption(rs, en.rest == null ? mstate().rest : en.rest, 'Repos ');
       rs.addEventListener('change', function () { en.rest = +rs.value; saveQuiet(); });
       meta.appendChild(rs);
       c.appendChild(meta);
@@ -5482,7 +5632,7 @@ input::placeholder,textarea::placeholder{color:#92939d}
             if (s.w == null) s.w = numIn(w.value) != null ? numIn(w.value) : (s.pw != null ? s.pw : 0);
             if (s.r == null) s.r = numIn(rp.value) != null ? numIn(rp.value) : s.pr;
             if (s.r == null) { toast('Indique le nombre de répétitions de cette série.'); return; }
-            s.ok = true; save(); startRest(en.rest == null ? mstate().rest : en.rest);
+            s.ok = true; save(); var nx = log.entries[ei + 1]; if (!(en.superset && nx && nx.superset === en.superset && nx.sets[si] && !nx.sets[si].ok)) startRest(en.rest == null ? mstate().rest : en.rest);
           } else { s.ok = false; save(); }
         }, 'Valider la série ' + (si + 1));
         ok.setAttribute('aria-pressed', String(!!s.ok));
@@ -7406,7 +7556,7 @@ input::placeholder,textarea::placeholder{color:#92939d}
   var openAdvisor = null, askNoia = null;
   (function setupAdvisor(){
     const dialog = document.querySelector('#advisor');
-    const form = dialog.querySelector('form'), input = form.querySelector('input');
+    const form = dialog.querySelector('form'), input = form.querySelector('textarea');
     const log = dialog.querySelector('#answers'), clear = dialog.querySelector('#clear-chat');
     const send = form.querySelector('.btn-primary'), Guide = window.MetaGuide;
     const screen = () => volet==='muscu'?'muscu':view;
@@ -7575,25 +7725,44 @@ input::placeholder,textarea::placeholder{color:#92939d}
     dialog.querySelector('#end-chat').onclick=()=>dialog.close();
     clear.onclick=()=>{recent=[];log.replaceChildren();input.focus();};
     dialog.querySelectorAll('.prompts button').forEach(b=>b.onclick=()=>{
+      if(b.dataset.start){openAdvisor(b.dataset.start);grow();return;}
       if(!busy){input.value=b.textContent;form.requestSubmit();}
     });
+    // La zone de texte grandit avec la description. Sur ordinateur, Entrée envoie et Maj + Entrée va à la ligne.
+    const grow=()=>{input.style.height='auto';input.style.height=Math.min(190,input.scrollHeight+2)+'px';};
+    input.addEventListener('input',grow);
+    input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&!matchMedia('(pointer:coarse)').matches){e.preventDefault();form.requestSubmit();}});
+    let gymTalk=false;
+    // Une séance de muscu, ou la suite d'une conversation qui en parle. L'IA vérifie ensuite que c'en est vraiment une.
+    const aboutGym=q=>{const t=fold(q);
+      return /\b(muscu|musculation|workout|gym|routines?|reps?|repetitions?|kg|kilos?|lbs?|halteres?|barbell|dumbbells?|kettlebell|superset|dropset|squats?|developpes?|couche|bench|deadlift|souleve|tractions?|pull ?ups?|push ?ups?|pompes|dips|curls?|rowing|tirage|fentes|lunges|gainage|planche|crunch|hip thrust|leg (?:day|press|curl)|push|pull|upper|lower|full body|fullbody|pecs|pectoraux|biceps|triceps|epaules|fessiers|mollets|ischios|quadri(?:ceps)?|abdos|haut du corps|bas du corps)\b|\d\s?x\s?\d/.test(t)||((gymTalk||screen()==='muscu')&&/\b(seances?|entrainements?|training|exercices?|series?|sets?|repos|rest|jambes?|legs?|dos|back|ajoute|enleve|change|mets|remplace|supprime|lance|commence|start|add|remove|poids|charge|minutes?)\b/.test(t));};
     form.onsubmit=async ev=>{
       ev.preventDefault();
       const question=input.value.trim(), now=new Date();
       if(!question || busy)return;
       busy=clear.disabled=send.disabled=true;
-      input.value='';add(question,'question');
+      input.value='';grow();add(question,'question');
       const output=add('…','answer');
       let prefix='Mode local';
       try{
         if(online()){
           const res=await fetch('/api/ask',{method:'POST',redirect:'manual',headers:{'Content-Type':'application/json'},
-            body:JSON.stringify({question,recent,screen:screen(),calendar:calendar(now,question)}),signal:AbortSignal.timeout(75000)});
+            body:JSON.stringify({question,recent,screen:screen(),calendar:calendar(now,question),...(aboutGym(question)?{muscu:gymBrief(now)}:{})}),signal:AbortSignal.timeout(75000)});
           if(res.status===429)prefix+=' · Limite atteinte';
           else if(res.status===413)prefix+=' · Question trop longue';
           else prefix+=' · IA indisponible';
           if(res.ok){
-            const {answer,actions,sources}=await res.json();
+            const {answer,actions,sources,workouts}=await res.json();
+            gymTalk=Array.isArray(workouts);
+            if(gymTalk){
+              output.textContent=answer;
+              const cards=workouts.map(w=>workoutCard(w,()=>dialog.close()));
+              cards.forEach(c=>log.append(c));
+              recent=recent.concat({question,answer:String(answer).slice(0,300)+workouts.filter(w=>w.exercises).map(w=>'\n'+(w.draft?'[proposition] ':'')+w.name+' : '+w.exercises.map(x=>x.name+' '+planText(x.sets)).join(' ; ')).join('').slice(0,600)}).slice(-4);
+              const start=cards.find((c,i)=>workouts[i].go&&workouts[i].op==='create');
+              if(start)setTimeout(start.begin,900);
+              return;
+            }
             const offered=propose(actions);
             if(typeof answer==='string' && answer.trim() || offered){
               output.textContent=answer||'Voici ce que je te propose :';

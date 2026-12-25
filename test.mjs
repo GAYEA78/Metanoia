@@ -277,7 +277,7 @@ await test('Noia : propose des actions valides, jamais les autres', async () => 
   const out = await (await call('ask', {method:'POST', body:{question:'Déplace', calendar:{events:[]}}})).json();
   assert.deepEqual(out.actions.map(a => a.type + (a.kind || '')), ['move', 'addautre']);
   assert.match(groq.messages[0].content, /You are Noia/); assert.equal(groq.response_format.type, 'json_object');
-  assert.equal((await call('ask', {method:'POST', body:{question:'x'.repeat(801), calendar:{events:[]}}})).status, 400);
+  assert.equal((await call('ask', {method:'POST', body:{question:'x'.repeat(3001), calendar:{events:[]}}})).status, 400);
   assert.equal((await call('ask', {method:'POST', body:{question:'x', calendar:{events:[]}}, jwt:null})).status, 401);
   model = new Response('{}', {status:429}); assert.equal((await call('ask', {method:'POST', body:{question:'x', calendar:{events:[]}}})).status, 429);
   assert.equal((await call('ask', {method:'POST', body:{question:'x', calendar:{events:[]}}, e:{...env, ASK_LIMIT:{limit:async () => ({success:false})}}})).status, 429);
@@ -367,6 +367,29 @@ await test('muscles : chaque exercice est relié, chaque zone a un exercice et u
   const {gunzipSync} = await import('node:zlib'), b = gunzipSync(fs.readFileSync('corps/corps.bin.gz')), m = Body.decode(b.buffer.slice(b.byteOffset, b.byteOffset + b.length));
   const at = (x, y) => (Body.zones[Body.hit(m, [x, y, 3], [0, 0, -1])] || {}).id;
   assert.equal(at(.07, .46), 'pecs'); assert.equal(at(-.07, .46), 'pecs'); assert.equal(at(.1, -.2), 'quadris'); assert.equal((Body.zones[Body.hit(m, [.08, -.45, -3], [0, 0, 1])] || {}).id, 'mollets'); assert.equal(at(1, 1), undefined);
+});
+await test('séances décrites à Noia : fidèles, rien d’inventé en silence, une création n’écrase rien', async () => {
+  const {tidyWorkouts, saidNumbers} = await import('./lib/workout.mjs');
+  const library = ['Développé Couché (Barre)', 'Élévation Latérale (Haltère)', 'Pompes', 'Squat (Barre)', 'Dips'], routines = [{id:'r1', name:'Push', weekly:['lundi'], start:'18:30', exercises:['Développé Couché (Barre) | 4 × 8 à 60 kg | repos 120 s', 'Dips | 3 × 10 | repos 90 s']}];
+  const go = (question, item, more = {}) => tidyWorkouts({items:[item]}, {question, library, routines, ...more});
+  const n = saidNumbers('quatre séries de douze, 1 min 30 de repos, 22,5 kg, deux minutes, vingt-cinq'); for (const v of [4, 12, 90, 22.5, 120, 25]) assert(n.has(v), String(v));
+  let [w] = go('crée Push A tous les lundis à 18h30 : développé couché 12, 10, 8 à 40, 50, 60 kg, 2 min de repos, élévations 3x15 superset pompes au max, belt squat 3x10', {op:'replace', id:'r1', name:'Push A', weekly:['lundi'], start:'18:30', exercises:[
+    {said:'développé couché', match:'Développé Couché (Barre)', sets:[{count:1, reps:'12', kg:40}, {count:1, reps:'10', kg:50}, {count:1, reps:8, kg:60}], rest:120}, {said:'élévations', match:'Élévation Latérale (Haltère)', sets:[{count:3, reps:'15', kg:null}], rest:null, superset:'a'}, {said:'pompes', match:'pompes', sets:[{count:3, reps:'max'}], superset:'A'}, {said:'belt squat', match:'', muscle:'quadriceps', equip:'Ceinture', sets:[{count:3, reps:'10'}], superset:'B'}]});
+  assert.equal(w.op, 'create'); assert.equal(w.id, ''); assert.deepEqual(w.weekly, [0]); assert.deepEqual(w.exercises[0].sets.map(s => [s.reps, s.kg]), [['12', 40], ['10', 50], ['8', 60]]);
+  assert.deepEqual(w.exercises.map(x => x.superset), ['', 'A', 'A', '']); assert.deepEqual([w.exercises[3].name, w.exercises[3].custom, w.exercises[3].muscle, w.exercises[3].equip], ['Belt squat', true, 'Quadriceps', 'Autre']); assert.deepEqual(w.doubt, []); assert.deepEqual(w.missing, []); assert.equal(w.exercises[1].rest, null);
+  // Charge, repos, jour ou date absents de la demande : signalés ou écartés.
+  [w] = go('crée une séance squat 5x5', {op:'create', name:'Jambes', weekly:['mardi'], date:'2026-12-25', exercises:[{said:'squat', match:'Squat (Barre)', sets:[{count:5, reps:'5', kg:100}], rest:180}]});
+  assert.match(w.doubt[0], /100 kg, 180 s/); assert.deepEqual(w.weekly, []); assert.equal(w.date, '');
+  [w] = go('crée une séance avec squat et dips', {op:'create', name:'X', exercises:[{said:'squat', match:'Squat (Barre)', sets:[]}, {said:'dips', match:'Dips', sets:[{count:null, reps:null}]}]}); assert.equal(w.missing.length, 4); assert.equal(w.exercises[0].sets.length, 3);
+  // Modifier : la routine doit exister, ses anciens chiffres sont connus.
+  [w] = go('passe le développé couché à 65 sur ma séance push', {op:'replace', id:'r1', name:'Push', weekly:['lundi'], start:'18:30', exercises:[{said:'Développé Couché (Barre) | 4 × 8 à 60 kg', match:'Développé Couché (Barre)', sets:[{count:4, reps:'8', kg:65}], rest:120}, {match:'Dips', sets:[{count:3, reps:'10'}], rest:90}]});
+  assert.equal(w.op, 'replace'); assert.deepEqual(w.doubt, []); assert.deepEqual(w.weekly, [0]); assert.equal(w.exercises[0].said, '');
+  assert.equal(go('modifie', {op:'replace', id:'zz', exercises:[{match:'Dips'}]}).length, 0); assert.deepEqual(go('supprime push', {op:'delete', id:'r1'}), [{op:'delete', id:'r1', name:'Push'}]);
+  // Par l'API : séance, puis question qui n'en est pas une.
+  const body = {question:'crée une séance squat 5x5', calendar:{events:[]}, muscu:{library, routines}};
+  model = {workout:true, reply:'Voici ta séance.', items:[{op:'create', name:'Jambes', exercises:[{said:'squat', match:'Squat (Barre)', sets:[{count:5, reps:'5'}]}]}]};
+  let r = await (await call('ask', {method:'POST', body})).json(); assert.equal(r.workouts[0].exercises[0].sets.length, 5); assert.equal(r.answer, 'Voici ta séance.'); assert.match(groq.messages[0].content, /EXACTLY as described/);
+  model = {workout:false, answer:'Réponse normale.', actions:[]}; r = await (await call('ask', {method:'POST', body})).json(); assert.equal(r.answer, 'Réponse normale.'); assert.equal(r.workouts, undefined);
 });
 await test('recherche par le sens : trouve sans mot commun, par personne, et s’efface avec le document', async () => {
   // Faux modèle : une dimension par idée. Le vrai rapproche « vitre du voisin » de « dommage causé par l'enfant ».

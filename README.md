@@ -15,6 +15,7 @@ Planning, révisions et examens pour un étudiant : emploi du temps, chapitres, 
 | `worker.mjs` | API : identité, données (D1), agendas ICS, notifications |
 | `lib/model.mjs` | Les deux fournisseurs d'IA, Groq et Workers AI, qui se relaient |
 | `lib/read.mjs` | Lecture complète des documents : notes par partie, puis bilan |
+| `lib/workout.mjs` | Séances décrites à Noia : consigne et contrôle de fidélité |
 | `lib/docs.mjs`, `lib/vectors.mjs` | Bibliothèque : recherche par mots (FTS5) et par le sens (Vectorize) |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Installation, hors connexion, notifications |
 | `build.mjs` | Copie l'application dans `public/` (lancé par Wrangler) |
@@ -51,7 +52,7 @@ Dans Cloudflare Zero Trust : ajouter la méthode de connexion **One-time PIN**, 
 
 - Chaque appareil garde une copie locale. En cas de modifications simultanées, les deux versions sont fusionnées élément par élément.
 - Le serveur garde une version par jour pendant 30 jours (Réglages, Synchronisation et sauvegarde). L'export JSON contient tout sauf les images, le texte des chapitres et les documents de Noia.
-- Groq et Workers AI reçoivent : la question, les derniers échanges, les semaines utiles du planning (salles et enseignants inclus), les matières et l'avancement ; pour les imports, le texte de l'emploi du temps ou le plan du cours ; les photos d'emploi du temps ; pour les questions, les explications et l'écrit, le texte du chapitre et le plan rédigé ; les documents de Noia et les chapitres importés, en entier. Jamais les séances de musculation enregistrées ni les notes d'événements.
+- Groq et Workers AI reçoivent : la question, les derniers échanges, les semaines utiles du planning (salles et enseignants inclus), les matières et l'avancement ; pour les imports, le texte de l'emploi du temps ou le plan du cours ; les photos d'emploi du temps ; pour les questions, les explications et l'écrit, le texte du chapitre et le plan rédigé ; les documents de Noia et les chapitres importés, en entier. Pour créer ou modifier une séance de muscu : les routines et la liste des exercices. Jamais les séances de musculation enregistrées ni les notes d'événements.
 - Documents de Noia : le navigateur extrait le texte (les photos et pages scannées sont lues par l'IA), le serveur le garde en extraits. Il lit ensuite tout le document : empreinte de chaque passage (Vectorize, sous un identifiant anonyme), notes sur chaque partie, puis bilan. Une étape par appel à `docs/:id/learn` ; la tâche planifiée termine si l'appli est fermée. Le modèle n'est pas réentraîné (c'est du RAG) : à chaque question, un petit modèle propose les mots à chercher, les recherches par mots et par le sens sont combinées, et les passages exacts, les notes ou le bilan sont joints. Le fichier d'origine n'est pas conservé. `wrangler d1 export` ne prend pas en charge l'index FTS5 : supprimer les tables `library` et `notebook` et la ligne `schema` de `meta` avant un export, puis relancer l'appli (elle les recrée) et exécuter `INSERT INTO library(library) VALUES('rebuild')` et `INSERT INTO notebook(notebook) VALUES('rebuild')`.
 - Désactiver l'IA dans Réglages arrête ces envois.
 - Limite : 10 demandes d'IA par minute et par personne, hors lecture des documents.
