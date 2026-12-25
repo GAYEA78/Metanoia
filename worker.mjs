@@ -2,6 +2,7 @@ import {identify} from './lib/access.mjs';
 import {open, readState, writeState, MAX_STATE} from './lib/store.mjs';
 import {routes as ai, understand, aboutTime} from './lib/ai.mjs';
 import {hasModel} from './lib/model.mjs';
+import {open_ as widget, listLinks, newLink, dropLinks, saveScores} from './lib/widgets.mjs';
 import {workout} from './lib/workout.mjs';
 import {listDocs, startDoc, addChunks, endDoc, editDoc, dropDoc, readDoc, adoptChapters, search, gather} from './lib/docs.mjs';
 import {step, readNotes, retry, carryOn, allowed} from './lib/read.mjs';
@@ -16,6 +17,8 @@ const tooBig = (request, max) => { const n = Number(request.headers.get('content
 
 async function api(request, env, url) {
   const method = request.method, path = url.pathname.slice(5), [head, id = '', sub = ''] = path.split('/').map(x => { try { return decodeURIComponent(x); } catch { return ''; } });
+  // Widgets et agenda abonné : le lien secret remplace la connexion, en lecture seule.
+  if (head === 'w') { if (!env.DB) return reply(503); await open(env.DB); return widget(request, env, url, readState); }
   // Seule l'application elle-même peut écrire.
   if (method !== 'GET' && request.headers.get('origin') !== url.origin) return reply(403);
   const user = await identify(request, env);
@@ -97,6 +100,13 @@ async function api(request, env, url) {
       const version = await writeState(db, user, +request.headers.get('x-base-version') || 0, text);
       return version ? reply(200, {version}, headers(version)) : raw(409, await readState(db, user));
     }
+  }
+  if (head === 'widgets') {
+    if (id === 'scores' && method === 'PUT') { await saveScores(db, user, await json(8000)); return reply(200); }
+    if (id) return reply(404);
+    if (method === 'GET') return reply(200, {links:await listLinks(db, user)});
+    if (method === 'POST') { await json(200); return reply(200, {token:await newLink(db, user)}); }
+    if (method === 'DELETE') { await dropLinks(db, user); return reply(200); }
   }
   if (head === 'history' && method === 'GET') {
     if (!id) return reply(200, {days:(await db.prepare('SELECT day FROM history WHERE user = ? ORDER BY day DESC').bind(user).all()).results.map(r => r.day)});

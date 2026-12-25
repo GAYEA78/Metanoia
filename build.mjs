@@ -16,5 +16,6 @@ fs.writeFileSync('public/sw.js', sw.replace('__BUILD__', hash));
 fs.copyFileSync('manifest.webmanifest', 'public/manifest.webmanifest');
 fs.mkdirSync('public/corps', {recursive:true});
 for (const f of fs.readdirSync('corps')) fs.copyFileSync('corps/' + f, 'public/corps/' + f);
+fs.cpSync('widget', 'public/widget', {recursive:true});
 for (const f of fs.readdirSync('icons')) fs.copyFileSync('icons/' + f, 'public/icons/' + f);
 fs.writeFileSync('public/_headers', '/sw.js\n  Cache-Control: no-cache\n/\n  Cache-Control: no-cache\n  X-Frame-Options: DENY\n  Referrer-Policy: same-origin\n  X-Content-Type-Options: nosniff\n');

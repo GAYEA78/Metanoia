@@ -511,6 +511,32 @@ await test('bibliothèque en panne : le planning et Noia continuent', async () =
   assert.equal((await call('text/c9', {method:'PUT', body:'Texte de chapitre assez long pour être gardé. '.repeat(10), headers:{'content-type':'text/plain'}, e})).status, 200);
   console.error = log;
 });
+await test('widgets iPhone : lien secret, lecture seule, contenu et agenda', async () => {
+  const {foldLine} = await import('./lib/widgets.mjs'), assets = {fetch:async r => { const f = new URL(r.url).pathname.slice(1); return fs.existsSync(f) ? new Response(fs.readFileSync(f)) : new Response('', {status:404}); }};
+  const e = {...env, DB:d1(), ASSETS:assets}, today = new Date().toISOString().slice(0, 10), plus = n => Core.addKey(today, n), dow = (new Date(today + 'T12:00:00Z').getUTCDay() + 6) % 7;
+  const state = {events:[{id:'a', date:today, start:'09:00', end:'10:30', title:'Droit pénal, TD', kind:'td', room:'B; 204'}, {id:'x', date:plus(3), start:'14:00', end:'17:00', title:'Partiel', kind:'examen'}, {id:'j', date:plus(1), allDay:true, title:'Forum', kind:'autre'}, {id:'s', date:today, start:'18:00', end:'19:00', chapterId:'c1', chapterName:'Le vol', task:'lire', kind:'revision', done:true}, {id:'m', date:today, start:'07:00', end:'08:00', title:'Manqué', missed:true, kind:'revision'}],
+    muscu:{program:[{id:'p1', name:'Push', days:[(dow + 1) % 7], start:'19:00', dur:75, exercises:[]}], logs:[{date:today, done:true, name:'Pull', entries:[{name:'Tirage Poitrine (Poulie)', sets:[{ok:true, r:10, w:50}, {ok:true, r:10, w:50}]}]}], custom:[]}};
+  await call('state', {method:'PUT', body:state, headers:{'x-base-version':'0'}, e});
+  const {token} = await (await call('widgets', {method:'POST', body:{}, e})).json(); assert.match(token, /^[A-Za-z0-9_-]{43}$/);
+  const list = (await (await call('widgets', {e})).json()).links; assert.equal(list.length, 1); assert(!JSON.stringify(list).includes(token));
+  await call('widgets/scores', {method:'PUT', body:{x:41.6, y:'abc'}, e});
+  // Aucun en-tête de connexion : le lien suffit, et seulement pour lire.
+  const open = (path, init) => worker.fetch(new Request('https://app.test/api/w/' + path, init), e), x = await (await open(token + '/data?d=' + today)).json();
+  assert.deepEqual(x.days[0].items.map(i => i.title), ['Droit pénal, TD', 'Lire : Le vol']); assert.equal(x.days[1].items.length, 2); assert.equal(x.days[1].items[1].title, 'Muscu · Push'); assert.equal(x.days[1].items[1].end, '20:15');
+  assert.deepEqual(x.exams.map(i => [i.title, i.score]), [['Partiel', 42]]); assert.equal(x.muscu.sessions, 1); assert.equal(x.muscu.zones.dorsaux, 1); assert.deepEqual(x.muscu.next, {name:'Push', date:plus(1), start:'19:00'});
+  assert(!JSON.stringify(x).includes('@'), 'aucune adresse e-mail'); assert(fs.existsSync('widget/' + x.image.file));
+  const ics = await (await open(token + '/calendar.ics')).text();
+  assert(ics.includes('DTSTART:' + today.replace(/-/g, '') + 'T090000\r\n')); assert(ics.includes('LOCATION:B\\; 204')); assert(ics.includes('SUMMARY:Examen : Partiel')); assert(ics.includes('RRULE:FREQ=WEEKLY;BYDAY=')); assert(!ics.includes('Manqué')); assert.equal(ics.split('BEGIN:VEVENT').length, ics.split('END:VEVENT').length);
+  for (const l of foldLine('é'.repeat(200)).split('\r\n')) assert(Buffer.byteLength(l) <= 75);
+  assert.match(await (await open(token + '/script')).text(), /^\/\/ Metanoia/); assert.equal((await open(token + '/f/corps/dorsaux-1.png')).status, 200);
+  for (const [p, init] of [['/data', {method:'POST'}], ['/f/../worker.mjs'], ['/f/corps/%2e%2e/x.png'], ['/state'], ['']]) assert.equal((await open(token + p, init)).status === 200, false, p);
+  assert.equal((await open('A'.repeat(43) + '/data')).status, 404); assert.equal((await worker.fetch(new Request('https://app.test/api/widgets'), e)).status, 401);
+  for (let i = 0; i < 8; i++) await call('widgets', {method:'POST', body:{}, e}); assert.equal((await (await call('widgets', {e})).json()).links.length, 6);
+  await call('widgets', {method:'DELETE', e}); assert.equal((await open(token + '/data')).status, 404);
+  // Tous les muscles et toutes les images ont leur fichier.
+  for (const z of createRequire(import.meta.url)('./corps.js').order) for (const n of [1, 2, 3]) assert(fs.existsSync(`widget/corps/${z}-${n}.png`), z);
+  for (const i of Images.list) assert(fs.existsSync(`widget/images/${i.id}.jpg`), i.id);
+});
 await test('sans base ni clé : l’appli le dit au lieu de casser', async () => {
   assert.equal((await call('state', {e:{...env, DB:undefined}})).status, 503);
   assert.equal((await call('ask', {method:'POST', body:{}, e:{...env, GROQ_API_KEY:''}})).status, 503);

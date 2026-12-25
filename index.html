@@ -355,6 +355,14 @@ main { max-width: 1480px; margin: 0 auto; padding-block: 28px 64px; display: fle
 .eyebrow { font-family: var(--font-mono); font-size: 12px; color: var(--muted); letter-spacing: 0.12em; text-transform: uppercase; }
 h1 { margin: 6px 0 0; font-family: var(--font-display); font-size: clamp(26px, 4vw, 36px); line-height: 1.1; letter-spacing: -0.01em; text-wrap: balance; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+#widget-card { display: grid; gap: 14px; align-content: start; }
+#widget-card[hidden], #widget-card > [hidden] { display: none; }
+#widget-card p { margin: 0; }
+#widget-card a.btn { text-decoration: none; }
+#widget-card .error:empty { display: none; }
+.wg-list { margin: 0 0 14px; padding-left: 20px; display: grid; gap: 18px; }
+.wg-list li > * + * { margin-top: 10px !important; }
+.wg-words { display: flex; flex-wrap: wrap; gap: 4px 14px; user-select: text; -webkit-user-select: text; }
 .btn { border: 1px solid var(--line); background: transparent; color: var(--fg); padding: 10px 14px; min-height: 44px; font-weight: 600; font-size: 14px; }
 .btn:hover { background: var(--surface-2); }
 .btn-primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 700; }
@@ -1580,6 +1588,22 @@ input::placeholder,textarea::placeholder{color:#92939d}
         <label class="check-line" for="rm-class"><input type="checkbox" id="rm-class"><span>Cours, TD et examens</span></label>
         <div class="actions"><button class="btn btn-primary" id="rm-on">Activer sur cet appareil</button><button class="btn" id="rm-test" hidden>Tester</button><button class="btn" id="rm-off" hidden>Désactiver</button></div>
       </div>
+      <div class="card" id="widget-card" hidden>
+        <h2>Widgets iPhone</h2>
+        <p>Ta journée, tes examens, ta muscu et l’image du jour sur l’écran d’accueil ou l’écran verrouillé, avec l’appli gratuite Scriptable.</p>
+        <p id="wg-state" hidden></p>
+        <div class="actions" id="wg-start"><button class="btn btn-primary" id="wg-new">Créer mon lien</button><button class="btn" id="wg-off" hidden>Désactiver mes liens</button></div>
+        <div id="wg-steps" hidden>
+          <ol class="wg-list">
+            <li><p>Installe Scriptable depuis l’App Store.</p><a class="btn" href="https://apps.apple.com/fr/app/scriptable/id1405459188" target="_blank" rel="noopener">Ouvrir l’App Store</a></li>
+            <li><p>Copie le script. Dans Scriptable, touche +, colle-le, touche son titre pour l’appeler «&nbsp;Metanoia&nbsp;», puis Done.</p><div class="actions"><button class="btn btn-primary" id="wg-copy">Copier le script</button><a class="btn" href="scriptable:///add">Ouvrir Scriptable</a></div></li>
+            <li><p>Sur l’écran d’accueil, garde le doigt appuyé, ajoute un widget Scriptable, puis touche-le pour le régler. Script : Metanoia. Parameter : un de ces mots.</p><p class="wg-words"><b>aujourdhui</b><b>examens</b><b>muscu</b><b>image</b></p></li>
+            <li><p>En plus, si tu veux : ton planning dans l’appli Calendrier, mis à jour tout seul.</p><a class="btn" id="wg-cal" href="#">Ajouter à Calendrier</a></li>
+          </ol>
+          <p>Ce lien donne accès à ton planning sans connexion : ne le partage pas. Il n’est affiché que maintenant.</p>
+        </div>
+        <div class="error" id="wg-error" role="alert"></div>
+      </div>
       <div class="card">
         <h2>Synchronisation et sauvegarde</h2>
         <p id="sync-help">Tes données sont enregistrées en ligne : ouvre ce même lien sur ton téléphone et tu retrouves tout.</p>
@@ -2152,7 +2176,7 @@ input::placeholder,textarea::placeholder{color:#92939d}
     remote.problem = code || 'error';
     catchUp();
   }
-  function synced() { remote.problem = ''; setSync('ok', 'Synchronisé'); sendReminders(); catchUp(); }
+  function synced() { remote.problem = ''; setSync('ok', 'Synchronisé'); sendReminders(); sendScores(); catchUp(); }
 
   function pull(first) {
     if (remote.busy || (!first && !remote.on && remote.problem === 'none') || (!first && editing())) return Promise.resolve();
@@ -2571,7 +2595,7 @@ input::placeholder,textarea::placeholder{color:#92939d}
     document.getElementById('s-max').value = String(st.maxPerDay);
     byId('s-allday').checked = st.skipAllDay !== false; byId('s-auto').checked = st.autoPlan !== false;
     var pc = paceOf('lire'); byId('pace-line').textContent = pc.n >= 2 ? 'Ton rythme de lecture : ' + wpm() + ' mots par minute, mesuré sur ' + pc.n + ' séances. La durée des séances s\'y adapte.' : 'La durée des séances suit la taille des chapitres. Elle s\'adaptera à ton rythme dès deux lectures faites avec le minuteur.';
-    renderFeeds(); renderRemind(); renderVersions();
+    renderFeeds(); renderRemind(); renderWidgets(); renderVersions();
     renderReserved();
     var box = document.getElementById('formations'); box.textContent = '';
     state.formations.forEach(function (f, i) {
@@ -7083,6 +7107,54 @@ input::placeholder,textarea::placeholder{color:#92939d}
     subscription().then(function (s) { if (!s) return; return apiJson('push/unsubscribe', { endpoint: s.endpoint }).then(function () { return s.unsubscribe(); }); }).then(function () { renderRemind(); toast('Rappels désactivés sur cet appareil.'); }, function () { toast('Impossible pour l\'instant. Réessaie.'); });
   };
   byId('rm-test').onclick = function () { apiJson('push/test', {}).then(function (r) { return r.json(); }).then(function (x) { toast(x.sent ? 'Notification envoyée.' : 'Aucun appareil n\'a reçu la notification. Désactive puis réactive les rappels.', 5000); }, function () { toast('Impossible pour l\'instant. Réessaie.'); }); };
+
+  // ---------- widgets iPhone ----------
+  // L'indice de préparation est calculé ici : le serveur le garde pour l'afficher sur les widgets, seulement si un lien existe.
+  var widgetLinks = null, widgetToken = '', sentScores = '';
+  function loadLinks() { return api('widgets').then(function (r) { if (!r.ok) throw r; return r.json(); }).then(function (x) { widgetLinks = x.links; return x.links; }); }
+  function sendScores() {
+    if (!remote.on) return;
+    (widgetLinks ? Promise.resolve(widgetLinks) : loadLinks()).then(function (l) {
+      if (!l.length) return; var out = {}; upcomingExams().slice(0, 40).forEach(function (e) { out[e.id] = examScore(e).score; });
+      var key = JSON.stringify(out); if (key === sentScores) return; sentScores = key;
+      return apiJson('widgets/scores', out, 'PUT').then(function (r) { if (!r.ok) sentScores = ''; });
+    }).catch(function () { sentScores = ''; });
+  }
+  function widgetScript() {
+    return ['// Metanoia · widgets. Ce lien est personnel : ne le partage pas.',
+      "const LIEN = '" + location.origin + '/api/w/' + widgetToken + "';",
+      "const fm = FileManager.local(), copie = fm.joinPath(fm.libraryDirectory(), 'metanoia-widget.js');",
+      "let code = '';",
+      'try {',
+      "  const r = new Request(LIEN + '/script'); r.timeoutInterval = 8;",
+      '  const t = await r.loadString();',
+      "  if (r.response.statusCode === 200 && t.startsWith('// Metanoia')) { code = t; fm.writeString(copie, t); }",
+      '} catch (e) {}',
+      'if (!code && fm.fileExists(copie)) code = fm.readString(copie);',
+      "if (code) await eval(code)(LIEN);",
+      "else { const w = new ListWidget(); w.addText('Metanoia : connexion impossible.'); Script.setWidget(w); Script.complete(); }"].join('\n') + '\n';
+  }
+  function showLinks() {
+    var n = widgetLinks ? widgetLinks.length : 0, last = (widgetLinks || []).map(function (l) { return l.seen; }).sort().pop(), st = byId('wg-state');
+    st.hidden = !n; st.textContent = n ? plural(n, 'lien actif', 'liens actifs') + (last ? ', utilisé le ' + new Date(last).toLocaleString('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) + '.' : ', pas encore utilisé.') : '';
+    byId('wg-off').hidden = !n; byId('wg-steps').hidden = !widgetToken; byId('wg-new').textContent = n ? 'Créer un autre lien' : 'Créer mon lien'; byId('wg-new').hidden = !!widgetToken;
+    if (widgetToken) byId('wg-cal').href = 'webcal://' + location.host + '/api/w/' + widgetToken + '/calendar.ics';
+  }
+  function renderWidgets() { byId('widget-card').hidden = !remote.on; if (!remote.on) return; showLinks(); loadLinks().then(showLinks, function () {}); }
+  byId('wg-new').onclick = function () {
+    var b = this; b.disabled = true; byId('wg-error').textContent = '';
+    apiJson('widgets', {}).then(function (r) { if (!r.ok) throw r; return r.json(); }).then(function (x) { widgetToken = x.token; return loadLinks(); }).then(function () { showLinks(); sentScores = ''; sendScores(); })
+      .catch(function () { byId('wg-error').textContent = 'Le lien n’a pas pu être créé. Vérifie ta connexion et réessaie.'; }).then(function () { b.disabled = false; });
+  };
+  byId('wg-copy').onclick = function () {
+    var text = widgetScript(), done = function () { toast('Script copié. Colle-le dans Scriptable.'); };
+    var old = function () { var t = document.createElement('textarea'); t.value = text; t.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(t); t.select(); var ok = false; try { ok = document.execCommand('copy'); } catch (e) {} t.remove(); if (ok) done(); else byId('wg-error').textContent = 'La copie est bloquée par le navigateur. Ouvre Metanoia dans Safari et réessaie.'; };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, old); else old();
+  };
+  byId('wg-off').onclick = function () {
+    if (!confirm('Désactiver tous tes liens ? Les widgets et le calendrier déjà installés ne se mettront plus à jour.')) return;
+    api('widgets', { method: 'DELETE' }).then(function (r) { if (!r.ok) throw r; widgetToken = ''; widgetLinks = []; showLinks(); toast('Liens désactivés.'); }).catch(function () { toast('Impossible pour l\'instant. Réessaie.'); });
+  };
 
   // ---------- sauvegarde ----------
   byId('data-export').onclick = function () {

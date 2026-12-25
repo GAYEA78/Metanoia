@@ -10,6 +10,8 @@ Planning, révisions et examens pour un étudiant : emploi du temps, chapitres, 
 | `core.js` | Logique pure : fusion entre appareils, planning à rebours, agenda universitaire |
 | `guide.js` | Mode d'emploi que Noia utilise pour répondre sur l'appli : à mettre à jour avec l'interface |
 | `corps.js` | Corps en 3D du volet Muscu : zones, muscles de chaque exercice, décompte de la semaine, affichage WebGL sans dépendance |
+| `widget/` | Script des widgets iPhone (appli Scriptable), calques des muscles et images du jour |
+| `lib/widgets.mjs` | Liens secrets, données des widgets et agenda abonné (`/api/w/…`, sans connexion) |
 | `corps/` | Modèle anatomique et images des muscles (licence dans `corps/LICENCE.txt`) |
 | `images.js` | Les 150 images : phrases et dessins, générés par l'appli |
 | `worker.mjs` | API : identité, données (D1), agendas ICS, notifications |
@@ -47,6 +49,10 @@ Un push sur `main` déploie automatiquement (Workers Builds). À la main : `npx 
 ## Donner l'accès à quelqu'un
 
 Dans Cloudflare Zero Trust : ajouter la méthode de connexion **One-time PIN**, l'autoriser pour l'application Metanoia, puis ajouter l'adresse e-mail à une règle *Allow*. Chaque adresse a ses propres données.
+
+## Widgets iPhone
+
+Les adresses `/api/w/<lien>/…` sont en lecture seule et répondent sans connexion : le lien, tiré au hasard (256 bits), tient lieu d'accès et seule son empreinte est enregistrée. Cloudflare Access protège tout le site : il faut donc une application Access limitée au chemin `metanoia.gayea.workers.dev/api/w/*` avec une règle « Bypass / Everyone ». Rien d'autre ne doit être ouvert.
 
 ## Données
 
