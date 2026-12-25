@@ -1,8 +1,8 @@
-// Copie l'application dans public/ : core.js, guide.js et images.js sont intégrés à la page, le service worker reçoit l'empreinte de la version.
+// Copie l'application dans public/ : core.js, guide.js, images.js et corps.js sont intégrés à la page, le service worker reçoit l'empreinte de la version.
 import fs from 'node:fs';
 import {createHash} from 'node:crypto';
 let html = fs.readFileSync('index.html', 'utf8');
-for (const file of ['core.js', 'guide.js', 'images.js']) {
+for (const file of ['core.js', 'guide.js', 'images.js', 'corps.js']) {
   const tag = '<script src="' + file + '"></script>';
   if (!html.includes(tag)) throw new Error(file + ' introuvable dans index.html');
   html = html.replace(tag, () => '<script>\n' + fs.readFileSync(file, 'utf8') + '</script>');
@@ -14,5 +14,7 @@ fs.mkdirSync('public/icons', {recursive:true});
 fs.writeFileSync('public/index.html', html);
 fs.writeFileSync('public/sw.js', sw.replace('__BUILD__', hash));
 fs.copyFileSync('manifest.webmanifest', 'public/manifest.webmanifest');
+fs.mkdirSync('public/corps', {recursive:true});
+for (const f of fs.readdirSync('corps')) fs.copyFileSync('corps/' + f, 'public/corps/' + f);
 for (const f of fs.readdirSync('icons')) fs.copyFileSync('icons/' + f, 'public/icons/' + f);
 fs.writeFileSync('public/_headers', '/sw.js\n  Cache-Control: no-cache\n/\n  Cache-Control: no-cache\n  X-Frame-Options: DENY\n  Referrer-Policy: same-origin\n  X-Content-Type-Options: nosniff\n');

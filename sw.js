@@ -22,7 +22,7 @@ self.addEventListener('fetch', e => {
     })());
     return;
   }
-  const lib = url.hostname === 'cdnjs.cloudflare.com' || url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com' || (url.origin === location.origin && url.pathname.startsWith('/api/images/'));
+  const lib = url.hostname === 'cdnjs.cloudflare.com' || url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com' || (url.origin === location.origin && (url.pathname.startsWith('/api/images/') || url.pathname.startsWith('/corps/')));
   const shell = url.origin === location.origin && SHELL.includes(url.pathname);
   if (!lib && !shell) return;
   e.respondWith((async () => {

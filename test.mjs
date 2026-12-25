@@ -9,6 +9,7 @@ import {encrypt, un64, b64, deliver} from './lib/push.mjs';
 import {resetKeys} from './lib/access.mjs';
 import {passage} from './lib/ai.mjs';
 import {writeState, open} from './lib/store.mjs';
+const vmEval = x => Function('return ' + x)();
 const Core = createRequire(import.meta.url)('./core.js'), Images = createRequire(import.meta.url)('./images.js'), Guide = createRequire(import.meta.url)('./guide.js');
 const test = async (name, fn) => { await fn(); console.log('ok  ' + name); };
 
@@ -347,6 +348,25 @@ await test('bibliothèque : ajout, recherche, sources, matière liée, cloisonne
   await call('docs/penal', {method:'DELETE'}); assert.equal((await find('définition du vol')).length, 0);
   assert.equal((await call('docs/x/chunks?from=0', {method:'PUT', body:[['', 'a']]})).status, 404); assert.equal((await call('docs/vide', {method:'POST', body:{name:'Vide'}})).status, 200); assert.equal((await call('docs/vide/done', {method:'POST', body:{}})).status, 422);
   assert.equal((await call('docs/vide/chunks?from=0', {method:'PUT', body:'[cassé'})).status, 400); assert.equal((await call('docs', {jwt:null})).status, 401);
+});
+await test('muscles : chaque exercice est relié, chaque zone a un exercice et une image, le compte de la semaine est juste', async () => {
+  const Body = createRequire(import.meta.url)('./corps.js'), html = fs.readFileSync('index.html', 'utf8');
+  const lib = vmEval('[' + /var EXLIB = \[([\s\S]*?)\n  \];/.exec(html)[1] + ']'), muscles = vmEval('[' + /var MUSCLES = \[(.*?)\];/.exec(html)[1] + ']');
+  const hit = new Set();
+  for (const [name, muscle] of lib) { const w = Body.worked(name, muscle); assert(w.main.length + w.help.length, name); for (const id of [...w.main, ...w.help]) assert(Body.by[id], name + ' : ' + id); w.main.forEach(id => hit.add(id)); }
+  for (const n of Object.keys(Body.map)) assert(lib.some(x => x[0] === n), 'exercice inconnu : ' + n);
+  for (const id of Body.order) { assert(hit.has(id), 'aucun exercice pour ' + id); assert(fs.existsSync('corps/' + id + '.webp'), id); assert(muscles.includes(Body.by[id].muscle), id); }
+  assert.equal(Body.order.length, 20);
+  const s = (n, ok = true) => Array.from({length:n}, () => ({w:20, r:10, ok})), of = n => (lib.find(x => x[0] === n) || [, 'Mollets'])[1];
+  const logs = [
+    {date:'2026-12-21', done:true, entries:[{name:'Développé Couché (Barre)', sets:s(3)}, {name:'Pec Deck (Machine)', sets:s(2)}]},
+    {date:'2026-12-23', done:true, entries:[{name:'developpe couche barre', sets:s(4)}, {name:'Curl Marteau (Haltère)', sets:s(3, false)}]},
+    {date:'2026-12-24', done:false, entries:[{name:'Pompes', sets:s(5)}]}, {date:'2026-12-20', done:true, entries:[{name:'Mon exercice', sets:s(1)}]}];
+  const t = Body.tally(logs, '2026-12-21', '2026-12-27', of);
+  assert.deepEqual([t.pecs.times, t.pecs.sets, t.pecs.days.length, t.pecs.exercises.length], [2, 9, 2, 2]); assert.deepEqual([t.triceps.times, t.triceps.help], [0, 2]); assert.equal(t.biceps.times, 0); assert.deepEqual([t.mollets.times, t.mollets.last], [0, '2026-12-20']);
+  const {gunzipSync} = await import('node:zlib'), b = gunzipSync(fs.readFileSync('corps/corps.bin.gz')), m = Body.decode(b.buffer.slice(b.byteOffset, b.byteOffset + b.length));
+  const at = (x, y) => (Body.zones[Body.hit(m, [x, y, 3], [0, 0, -1])] || {}).id;
+  assert.equal(at(.07, .46), 'pecs'); assert.equal(at(-.07, .46), 'pecs'); assert.equal(at(.1, -.2), 'quadris'); assert.equal((Body.zones[Body.hit(m, [.08, -.45, -3], [0, 0, 1])] || {}).id, 'mollets'); assert.equal(at(1, 1), undefined);
 });
 await test('recherche par le sens : trouve sans mot commun, par personne, et s’efface avec le document', async () => {
   // Faux modèle : une dimension par idée. Le vrai rapproche « vitre du voisin » de « dommage causé par l'enfant ».

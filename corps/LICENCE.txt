@@ -1,0 +1,9 @@
+Modèle anatomique et images de ce dossier (corps.bin.gz, *.webp)
+
+Source : BodyParts3D, (c) The Database Center for Life Science, licensed under CC Attribution-Share Alike 2.1 Japan.
+https://dbarchive.biosciencedbc.jp/en/bodyparts3d/desc.html
+https://creativecommons.org/licenses/by-sa/2.1/jp/
+
+Modifications : sélection des muscles visibles, simplification du maillage, symétrie gauche-droite, peau lissée pour la tête,
+les mains et les pieds, regroupement en 20 zones, ombres précalculées, conversion dans un format compact.
+Ces fichiers restent sous la même licence (CC BY-SA 2.1 JP). Le code de l'application n'est pas concerné.

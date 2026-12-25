@@ -9,6 +9,8 @@ Planning, révisions et examens pour un étudiant : emploi du temps, chapitres, 
 | `index.html` | L'application |
 | `core.js` | Logique pure : fusion entre appareils, planning à rebours, agenda universitaire |
 | `guide.js` | Mode d'emploi que Noia utilise pour répondre sur l'appli : à mettre à jour avec l'interface |
+| `corps.js` | Corps en 3D du volet Muscu : zones, muscles de chaque exercice, décompte de la semaine, affichage WebGL sans dépendance |
+| `corps/` | Modèle anatomique et images des muscles (licence dans `corps/LICENCE.txt`) |
 | `images.js` | Les 150 images : phrases et dessins, générés par l'appli |
 | `worker.mjs` | API : identité, données (D1), agendas ICS, notifications |
 | `lib/model.mjs` | Les deux fournisseurs d'IA, Groq et Workers AI, qui se relaient |
