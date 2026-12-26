@@ -1046,7 +1046,7 @@ select { appearance:none; -webkit-appearance:none; padding-right:32px!important;
 
 /* ---------- Muscu ---------- */
 .muscu-body { max-width:none; padding-bottom:24px; gap:16px; } .muscu-tabs { margin-bottom:20px; } .m-back { color:var(--ink); font:400 16px/1.3 var(--font-body); min-height:36px; }
-.b3 { grid-template-columns:minmax(0,1.2fr) minmax(300px,1fr); gap:20px; align-items:start; } .b3-stage { position:relative; height:clamp(440px,70vh,680px); border:0; border-radius:0; background:none; overflow:hidden; } .b3-stage .body3d { position:absolute; inset:0; width:100%; height:100%; display:block; cursor:grab; touch-action:pan-y; outline:0; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; } .b3-stage .body3d[data-held] { cursor:grabbing!important; } .b3-stage .body3d:focus-visible { box-shadow:inset 0 0 0 2px var(--ink); border-radius:var(--r); } .b3>.b3-stage { position:sticky; top:12px; }
+.b3 { grid-template-columns:minmax(0,1.2fr) minmax(300px,1fr); gap:20px; align-items:start; } .b3-stage { position:relative; height:clamp(420px,calc(100vh - 190px),820px); border:0; border-radius:0; background:none; overflow:hidden; } .b3-stage .body3d { position:absolute; inset:0; width:100%; height:100%; display:block; cursor:grab; touch-action:pan-y; outline:0; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; } .b3-stage .body3d[data-held] { cursor:grabbing!important; } .b3-stage .body3d:focus-visible { box-shadow:inset 0 0 0 2px var(--ink); border-radius:var(--r); } .b3>.b3-stage { position:sticky; top:12px; }
 .b3-top { position:absolute; inset:auto 0 4px; display:flex; justify-content:center; pointer-events:none; } .b3-side { display:flex; gap:0; padding:2px; border-radius:12px; background:var(--seg); pointer-events:auto; } .b3-side .btn { min-height:38px; padding:4px 18px; border-radius:10px; background:none; font-size:14px; font-weight:500; } .b3-side .btn:focus,.b3-side .btn:hover { background:var(--seg-on); }
 .b3-legend { display:flex; flex-wrap:wrap; gap:4px 16px; font-size:13px; color:var(--muted); } .b3-legend i { display:inline-block; width:10px; height:10px; margin-right:6px; border-radius:5px; }
 .b3-tag { position:absolute; left:0; right:0; top:0; padding:0 12px; text-align:center; font-size:16px; color:var(--fg-2); pointer-events:none; } .b3-tag b { font-weight:600; color:var(--fg); } .b3-tag[data-hint] { font-size:14px; color:var(--muted); }
@@ -1089,7 +1089,7 @@ select { appearance:none; -webkit-appearance:none; padding-right:32px!important;
   .toast { bottom:calc(var(--dock) + 14px); } .m-restbar { bottom:calc(var(--dock) + 12px); } body:has(.m-restbar:not([hidden])) .toast,.m-restbar:not([hidden])~.toast { bottom:calc(var(--dock) + 84px); }
   #advisor { inset:0 0 max(var(--dock),var(--kb,0px)) 0; padding:calc(16px + env(safe-area-inset-top,0px)) var(--edge) 12px; } #advisor form { margin-inline:-8px; }
   .settings,.b3,.dash-grid { grid-template-columns:minmax(0,1fr); }
-  .b3-stage,.b3>.b3-stage { position:relative; top:0; height:min(58vh,480px); }
+  .b3-stage,.b3>.b3-stage { position:relative; top:0; height:min(71vh,640px); }
 }
 @media(max-width:900px){
   .home-grid,.home-side { display:grid; gap:18px; } .home-side { gap:12px; }
@@ -1125,7 +1125,7 @@ select { appearance:none; -webkit-appearance:none; padding-right:32px!important;
 .ev-meta { font-size:14px; color:var(--muted); } .preview-row { border-color:var(--line); } .preview-row .ev-title { font-size:16px; font-weight:500; } .preview-row .ev-sub { font-size:14px; color:var(--muted); opacity:1; } .preview-day { background:var(--surface); font-size:14px; } .preview,.ci-parts { border:0; } .ci-part { border-color:var(--line); padding-inline:0; }
 #advisor { overflow-y:auto; } #advisor .prompts { flex:none; margin-bottom:16px; } #advisor form { position:sticky; bottom:0; box-shadow:0 0 0 10px var(--bg); }
 .recap .pane-head { margin:-6px 0 8px; } .recap h2,.weak h2 { margin:0; font:700 20px/1.2 var(--font-body); letter-spacing:-.018em; } .recap .icon-btn { width:36px; min-height:36px; color:var(--muted); background:var(--surface-2)!important; } .recap .icon-btn .symbol { width:16px; height:16px; }
-.b3-stage .body3d { top:24px; height:calc(100% - 72px); }
+.b3-stage .body3d { top:24px; height:calc(100% - 72px); -webkit-mask-image:linear-gradient(transparent,#000 14px,#000 calc(100% - 20px),transparent); mask-image:linear-gradient(transparent,#000 14px,#000 calc(100% - 20px),transparent); }
 </style><body>
 <dialog class="entry" id="entry" aria-label="Image">
   <div class="entry-bg" id="entry-bg" aria-hidden="true"></div>
@@ -5013,10 +5013,10 @@ select { appearance:none; -webkit-appearance:none; padding-right:32px!important;
   function startRest(sec) { if (!sec) return; restTotal = sec; restEnd = Date.now() + sec * 1000; tickTimers(); }
 
   // ----- Muscles : corps en 3D -----
-  var b3 = null, b3opt = { url: 'corps/corps.bin.gz?v=1' }, b3sel = '', b3week = 0;
-  var HEAT = [null, [0.86, 0.50, 0.47], [0.95, 0.37, 0.32], [1, 0.22, 0.16]], HELP = [0.72, 0.58, 0.59];
+  var b3 = null, b3opt = { url: 'corps/corps.bin.gz?v=2', dark: function () { return document.documentElement.dataset.theme === 'dark'; } }, b3sel = '', b3week = 0;
+  var HEAT = [null, [0.56, 0.27, 0.26], [0.73, 0.17, 0.14], [0.88, 0.07, 0.055]], HELP = [0.44, 0.325, 0.33];
   function times(n) { return n + ' fois'; }
-  function thumb(id) { var i = document.createElement('img'); i.src = 'corps/' + id + '.webp?v=1'; i.alt = ''; i.loading = 'lazy'; i.decoding = 'async'; return i; }
+  function thumb(id) { var i = document.createElement('img'); i.src = 'corps/' + id + '.webp?v=2'; i.alt = ''; i.loading = 'lazy'; i.decoding = 'async'; return i; }
   // Un seul corps pour toute l'appli : il est déplacé d'une page à l'autre, sans être rechargé.
   function stage3d(onPick, onHover, label) {
     var st = el('div', 'b3-stage'), w = el('div', 'b3-wait', 'Chargement du corps…'); st.appendChild(w);
@@ -5055,7 +5055,7 @@ select { appearance:none; -webkit-appearance:none; padding-right:32px!important;
       b.dataset.on = String(!!t[id].times); cards[id] = b; all.appendChild(b);
     });
     box.appendChild(all);
-    var cr = el('p', 'b3-credit', 'Modèle anatomique : '), a = el('a', null, 'BodyParts3D, © The Database Center for Life Science'); a.href = 'https://dbarchive.biosciencedbc.jp/en/bodyparts3d/desc.html'; a.target = '_blank'; a.rel = 'noopener'; cr.appendChild(a); cr.append(', licence CC BY-SA 2.1 Japon, simplifié pour Metanoia.'); box.appendChild(cr);
+    var cr = el('p', 'b3-credit', 'Corps : MakeHuman (CC0). Muscles d’après '), a = el('a', null, 'BodyParts3D, © The Database Center for Life Science'); a.href = 'https://dbarchive.biosciencedbc.jp/en/bodyparts3d/desc.html'; a.target = '_blank'; a.rel = 'noopener'; cr.appendChild(a); cr.append(', licence CC BY-SA 2.1 Japon, modifié pour Metanoia.'); box.appendChild(cr);
 
     function label(id) {
       tag.textContent = ''; delete tag.dataset.hint;
@@ -5100,7 +5100,7 @@ select { appearance:none; -webkit-appearance:none; padding-right:32px!important;
   function workedCard(info) {
     var w = MetaBody.worked(info.name, info.muscle); if (!w.main.length && !w.help.length) return null;
     var c = el('section', 'card b3-ex'), st = stage3d(null, null, 'Muscles travaillés par ' + info.name + ' : ' + w.main.concat(w.help).map(function (i) { return MetaBody.by[i].name; }).join(', ')), colors = {};
-    w.help.forEach(function (i) { colors[i] = [0.80, 0.60, 0.59]; }); w.main.forEach(function (i) { colors[i] = HEAT[3]; });
+    w.help.forEach(function (i) { colors[i] = [0.56, 0.31, 0.30]; }); w.main.forEach(function (i) { colors[i] = HEAT[3]; });
     var top = el('div', 'b3-top'); top.appendChild(sideButtons()); st.appendChild(top); c.appendChild(st);
     var tx = el('div', 'b3-worked'); tx.appendChild(el('h2', null, 'Muscles travaillés'));
     [[w.main, 'Principaux', ''], [w.help, 'En soutien', ' help']].forEach(function (g) { if (!g[0].length) return; tx.appendChild(el('h3', null, g[1])); var d = el('div', 'topics' + g[2]); g[0].forEach(function (i) { d.appendChild(el('span', null, MetaBody.by[i].name)); }); tx.appendChild(d); });
