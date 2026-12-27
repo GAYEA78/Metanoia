@@ -68,24 +68,23 @@
   }
 
   // ---------- Affichage ----------
-  // Planche d'anatomie : le dessin (fibres, séparations, visage) vient de corps/encre.webp, la couleur de la zone passe dessous.
-  // Deux zones par sommet, fondues au bord ; z.w = tendon (0 à 200, reste blanc) ou 255 pour le short.
-  var VS = 'attribute vec3 p;attribute vec3 n;attribute float a;attribute vec4 z;attribute vec2 t;uniform mat4 vp;uniform float mx;uniform vec4 zc[21];varying vec3 N;varying vec3 W;varying float A;varying vec4 C;varying float M;varying vec2 T;' +
-    'void main(){vec3 q=vec3(p.x*mx,p.y,p.z);W=q;N=vec3(n.x*mx,n.y,n.z);A=a;C=mix(zc[int(z.x+.5)],zc[int(z.y+.5)],z.z/255.);M=z.w;T=t;gl_Position=vp*vec4(q,1.);}';
-  var FS = 'precision highp float;uniform vec3 eye;uniform vec3 L[3];uniform vec3 up;uniform vec3 g0;uniform float lift;uniform sampler2D ink;varying vec3 N;varying vec3 W;varying float A;varying vec4 C;varying float M;varying vec2 T;' +
-    'void main(){float cloth=step(228.,M);if(cloth>.5&&(W.y>.2003||W.y<-.1034))discard;vec3 n=normalize(N),v=normalize(eye-W);float nv=dot(n,v);if(nv<-.25){n=-n;nv=-nv;}nv=max(nv,0.);' +
-    'float ao=clamp(A,0.,1.),k=dot(n,L[0])*.5+.5,f=max(dot(n,L[1]),0.),b=max(dot(n,L[2]),0.),up1=.5+.5*dot(n,up);' +
-    // lumière douce, ombres grises et franches
-    'float li=(.36+.50*smoothstep(.15,1.,k)+.08*f+.09*up1)*mix(.30,1.,smoothstep(.0,1.,ao))*mix(.80,1.,smoothstep(.1,.8,nv));float rim=smoothstep(.0,.42,nv);' +
-    'float d=mix(texture2D(ink,T).r*1.02,1.,cloth);float ten=cloth>.5?0.:M/200.;' +
-    'vec3 far=abs(C.rgb-g0);float on=clamp((far.r+far.g+far.b)*4.,0.,1.);vec3 body=mix(C.rgb,mix(C.rgb,g0,.62),ten*on);' +
-    'vec3 inkc=mix(vec3(.055,.06,.075),body*body*.32,on);vec3 col=mix(inkc,body,pow(clamp(d,0.,1.),1.12));' +
-    'float belt=smoothstep(.1713,.1729,W.y);vec3 sh=mix(vec3(.215,.22,.235),vec3(.40,.405,.42),belt)+(C.rgb-g0)*vec3(.16,.30,.30)*(1.-belt)+vec3(.30,.02,.0)*on*(1.-belt);col=mix(col,sh,cloth);' +
-    'float s=pow(max(dot(n,normalize(L[0]+v)),0.),46.)*.13*(1.-cloth)*ao;' +
-    'vec3 c=col*mix(vec3(li),vec3(li)+vec3(.012,.0,-.012),on)+s;c*=mix(mix(.34,.80,lift),1.,rim);c+=vec3(.10)*b*lift*(1.-rim);gl_FragColor=vec4(clamp(c+C.a*vec3(-.10),0.,1.),1.);}';
+  // Écorché peint : la couleur (fibres, tendons, visage) vient de corps/peau.webp. Une zone travaillée est reteintée, ses tendons restent clairs.
+  // Deux zones par sommet, fondues au bord. zc = couleur visée, puis 0 à 1 = survol, -1 = zone en retrait.
+  var VS = 'attribute vec3 p;attribute vec3 n;attribute float a;attribute vec4 z;attribute vec2 t;uniform mat4 vp;uniform float mx;uniform vec4 zc[21];uniform vec3 g0;varying vec3 N;varying float G;varying float M;varying vec3 W;varying float A;varying vec4 C;varying vec2 T;' +
+    'vec4 teinte(vec4 c){vec3 d=abs(c.rgb-g0);float t=clamp((d.r+d.g+d.b)*3.,0.,1.);return vec4(c.rgb*t,t);}void main(){vec3 q=vec3(p.x*mx,p.y,p.z);W=q;N=vec3(n.x*mx,n.y,n.z);A=a;vec4 c1=zc[int(z.x+.5)],c2=zc[int(z.y+.5)];C=mix(teinte(c1),teinte(c2),z.z/255.);G=mix(c1.a,c2.a,z.z/255.);M=z.w/200.;T=t;gl_Position=vp*vec4(q,1.);}';
+  var FS = 'precision highp float;uniform vec3 eye;uniform vec3 L[3];uniform vec3 up;uniform float lift;uniform sampler2D ink;varying float G;varying float M;varying vec3 N;varying vec3 W;varying float A;varying vec4 C;varying vec2 T;' +
+    'void main(){vec3 n=normalize(N),v=normalize(eye-W);float nv=dot(n,v);if(nv<-.25){n=-n;nv=-nv;}nv=max(nv,0.);vec3 t=texture2D(ink,T).rgb;' +
+    // chair : ce qui est rosé dans le dessin ; les tendons, presque blancs, ne prennent pas la couleur
+    'float lum=dot(t,vec3(.35,.45,.20)),flesh=max(smoothstep(.085,.21,t.r-t.b),M*.80);float on=smoothstep(.08,.92,C.a);vec3 but=C.rgb/max(C.a,.001);' +
+    'float q=lum/.60;vec3 hot=but*(q<1.?pow(q,1.25):1.+(q-1.)*.25)+vec3(.80,.84,.82)*max(q-1.,0.)*.62;t=mix(t,hot,on*(.12+.88*flesh));' +
+    't=mix(t,mix(vec3(lum),vec3(.90,.87,.84),.55),max(-G,0.)*.62);' +
+    'float ao=clamp(A,0.,1.),k=clamp((dot(n,L[0])+.42)/1.42,0.,1.),f=max(dot(n,L[1]),0.),b=max(dot(n,L[2]),0.),u=.5+.5*dot(n,up);' +
+    'vec3 li=vec3(1.05,1.02,.985)*.70*k+vec3(.90,.95,1.05)*.15*f+mix(vec3(.30,.265,.255),vec3(.40,.41,.425),u);li*=mix(vec3(.50,.40,.375),vec3(1.),smoothstep(.0,.95,ao));' +
+    'float s=pow(max(dot(n,normalize(L[0]+v)),0.),20.)*.055*ao;float e=smoothstep(.0,.55,nv);vec3 c=t*li*mix(mix(vec3(.60,.50,.47),vec3(.86,.80,.78),lift),vec3(1.),e)+s+vec3(.12,.11,.115)*b*lift*(1.-e);' +
+    'gl_FragColor=vec4(clamp(c*(1.+max(G,0.)*.10),0.,1.),1.);}';
   var SVS = 'attribute vec2 p;uniform mat4 vp;varying vec2 u;void main(){u=p;gl_Position=vp*vec4(p.x*.62,-.948,p.y*.46,1.);}';
   var SFS = 'precision mediump float;varying vec2 u;void main(){float d=length(u);gl_FragColor=vec4(0.,0.,0.,.5*pow(max(0.,1.-d),1.6));}';
-  var GREY = [0.985, 0.985, 0.985], SKIN = GREY, MARK = [0.66, 0.69, 0.76];
+  var GREY = [0.985, 0.985, 0.985], SKIN = GREY, MARK = [0.55, 0.58, 0.66];
 
   function persp(f, a, n, r) { var t = 1 / Math.tan(f / 2); return [t / a, 0, 0, 0, 0, t, 0, 0, 0, 0, (r + n) / (n - r), -1, 0, 0, 2 * r * n / (n - r), 0]; }
   function mul(a, b) { var o = new Array(16); for (var i = 0; i < 4; i++) for (var j = 0; j < 4; j++) { var s = 0; for (var k = 0; k < 4; k++) s += a[k * 4 + j] * b[i * 4 + k]; o[i * 4 + j] = s; } return o; }
@@ -94,7 +93,7 @@
   function dot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
   function norm(a) { var l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }
 
-  // Fichier : 'MUS3', sommets, triangles, puis positions, triangles, texture et normales (différences sur 16 bits, octets bas puis hauts), ombres, zones a et b, part de b, tendon ou short.
+  // Fichier : 'MUS3', sommets, triangles, puis positions, triangles, texture et normales (différences sur 16 bits, octets bas puis hauts), ombres, zones a et b, part de b, puis bas du dos (0 à 200) : ce voile blanc prend la couleur lui aussi.
   function decode(buf) {
     var d = new DataView(buf); if (d.getUint32(0) !== 0x4d555333) throw new Error('corps');
     var nv = d.getUint32(4, true), nf = d.getUint32(8, true), u = new Uint8Array(buf), o = 12, i, k, acc;
@@ -129,7 +128,7 @@
     return zone;
   }
   var loading = null;
-  function picture(url) { return new Promise(function (ok, no) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = function () { no(new Error('encre')); }; i.src = url; }); }
+  function picture(url) { return new Promise(function (ok, no) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = function () { no(new Error('peau')); }; i.src = url; }); }
   function load(url, ink) {
     if (!loading) loading = Promise.all([fetch(url).then(function (r) { if (!r.ok || typeof DecompressionStream === 'undefined') throw new Error('corps'); return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); }).then(decode), picture(ink)]).then(function (x) { x[0].ink = x[1]; return x[0]; }).catch(function (e) { loading = null; throw e; });
     return loading;
@@ -151,7 +150,7 @@
       var up = function (k, target, data) { buf[k] = gl.createBuffer(); gl.bindBuffer(target, buf[k]); gl.bufferData(target, data, gl.STATIC_DRAW); };
       up('p', gl.ARRAY_BUFFER, mesh.pos); up('n', gl.ARRAY_BUFFER, mesh.nor); up('a', gl.ARRAY_BUFFER, mesh.ao); up('z', gl.ARRAY_BUFFER, mesh.skin); up('t', gl.ARRAY_BUFFER, mesh.tex); up('i', gl.ELEMENT_ARRAY_BUFFER, mesh.idx); up('s', gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]));
       var tx = gl.createTexture(), an = gl.getExtension('EXT_texture_filter_anisotropic'); gl.bindTexture(gl.TEXTURE_2D, tx); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, gl.LUMINANCE, gl.UNSIGNED_BYTE, mesh.ink); gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, mesh.ink); gl.generateMipmap(gl.TEXTURE_2D);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
       if (an) gl.texParameterf(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(an.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
       return true;
@@ -212,7 +211,7 @@
     if (typeof ResizeObserver !== 'undefined') new ResizeObserver(wake).observe(canvas);
     var last = { colors: {}, picked: '' };
     function paint() {
-      ZONES.forEach(function (z) { if (!z.n) return; var c = (last.colors[z.id] || GREY).slice(0, 3), glow = 0; if (last.picked === z.id && !last.colors[z.id]) c = MARK.slice(); if (last.picked && last.picked !== z.id) c = c.map(function (x, i) { return x * 0.42 + GREY[i] * 0.58; }); if (over === z.n) glow = 0.9; want[z.n] = c.concat(glow); }); wake();
+      ZONES.forEach(function (z) { if (!z.n) return; var c = (last.colors[z.id] || GREY).slice(0, 3), glow = 0; if (last.picked === z.id && !last.colors[z.id]) c = MARK.slice(); if (last.picked && last.picked !== z.id) glow = -1; if (over === z.n) glow = 0.9; want[z.n] = c.concat(glow); }); wake();
     }
     function near(yaw) { return cam.yaw + ((yaw - cam.yaw) % 360 + 540) % 360 - 180; }
     var api = {

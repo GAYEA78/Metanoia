@@ -6,6 +6,6 @@ Relief et zones des muscles : BodyParts3D, (c) The Database Center for Life Scie
 https://dbarchive.biosciencedbc.jp/en/bodyparts3d/desc.html
 https://creativecommons.org/licenses/by-sa/2.1/jp/
 
-Modifications : relief des muscles visibles reporté sur le corps MakeHuman, abdominaux et short ajoutés, symétrie gauche-droite,
-fibres et séparations dessinées muscle par muscle, regroupement en 20 zones, maillage simplifié, ombres précalculées, conversion dans un format compact.
+Modifications : relief des muscles visibles reporté sur le corps MakeHuman, abdominaux ajoutés, symétrie gauche-droite,
+fibres, tendons et séparations peints muscle par muscle, regroupement en 20 zones, maillage simplifié, ombres précalculées, conversion dans un format compact.
 Ces fichiers restent sous la licence CC BY-SA 2.1 JP. Le code de l'application n'est pas concerné.

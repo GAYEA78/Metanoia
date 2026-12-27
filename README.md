@@ -12,7 +12,7 @@ Planning, révisions et examens pour un étudiant : emploi du temps, chapitres, 
 | `corps.js` | Corps en 3D du volet Muscu : zones, muscles de chaque exercice, décompte de la semaine, affichage WebGL sans dépendance |
 | `widget/` | Script des widgets iPhone (appli Scriptable), calques des muscles et images du jour |
 | `lib/widgets.mjs` | Liens secrets, données des widgets et agenda abonné (`/api/w/…`, sans connexion) |
-| `corps/` | Corps en 3D, dessin des fibres (`encre.webp`) et images des muscles (licence dans `corps/LICENCE.txt`) |
+| `corps/` | Corps en 3D, peinture des fibres, tendons et visage (`peau.webp`) et images des muscles (licence dans `corps/LICENCE.txt`) |
 | `images.js` | Les 150 images : phrases et dessins, générés par l'appli |
 | `worker.mjs` | API : identité, données (D1), agendas ICS, notifications |
 | `lib/model.mjs` | Les deux fournisseurs d'IA, Groq et Workers AI, qui se relaient |

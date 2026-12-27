@@ -5013,10 +5013,10 @@ select { appearance:none; -webkit-appearance:none; padding-right:32px!important;
   function startRest(sec) { if (!sec) return; restTotal = sec; restEnd = Date.now() + sec * 1000; tickTimers(); }
 
   // ----- Muscles : corps en 3D -----
-  var b3 = null, b3opt = { url: 'corps/corps.bin.gz?v=3', ink: 'corps/encre.webp?v=3', dark: function () { return document.documentElement.dataset.theme === 'dark'; } }, b3sel = '', b3week = 0;
-  var HEAT = [null, [0.95, 0.62, 0.53], [0.89, 0.40, 0.29], [0.79, 0.21, 0.12]], HELP = [0.975, 0.83, 0.78];
+  var b3 = null, b3opt = { url: 'corps/corps.bin.gz?v=4', ink: 'corps/peau.webp?v=4', dark: function () { return document.documentElement.dataset.theme === 'dark'; } }, b3sel = '', b3week = 0;
+  var HEAT = [null, [0.92, 0.50, 0.38], [0.87, 0.30, 0.20], [0.79, 0.18, 0.13]], HELP = [0.93, 0.64, 0.54];
   function times(n) { return n + ' fois'; }
-  function thumb(id) { var i = document.createElement('img'); i.src = 'corps/' + id + '.webp?v=3'; i.alt = ''; i.loading = 'lazy'; i.decoding = 'async'; return i; }
+  function thumb(id) { var i = document.createElement('img'); i.src = 'corps/' + id + '.webp?v=4'; i.alt = ''; i.loading = 'lazy'; i.decoding = 'async'; return i; }
   // Un seul corps pour toute l'appli : il est déplacé d'une page à l'autre, sans être rechargé.
   function stage3d(onPick, onHover, label) {
     var st = el('div', 'b3-stage'), w = el('div', 'b3-wait', 'Chargement du corps…'); st.appendChild(w);
@@ -5100,7 +5100,7 @@ select { appearance:none; -webkit-appearance:none; padding-right:32px!important;
   function workedCard(info) {
     var w = MetaBody.worked(info.name, info.muscle); if (!w.main.length && !w.help.length) return null;
     var c = el('section', 'card b3-ex'), st = stage3d(null, null, 'Muscles travaillés par ' + info.name + ' : ' + w.main.concat(w.help).map(function (i) { return MetaBody.by[i].name; }).join(', ')), colors = {};
-    w.help.forEach(function (i) { colors[i] = [0.94, 0.64, 0.55]; }); w.main.forEach(function (i) { colors[i] = HEAT[3]; });
+    w.help.forEach(function (i) { colors[i] = HEAT[1]; }); w.main.forEach(function (i) { colors[i] = HEAT[3]; });
     var top = el('div', 'b3-top'); top.appendChild(sideButtons()); st.appendChild(top); c.appendChild(st);
     var tx = el('div', 'b3-worked'); tx.appendChild(el('h2', null, 'Muscles travaillés'));
     [[w.main, 'Principaux', ''], [w.help, 'En soutien', ' help']].forEach(function (g) { if (!g[0].length) return; tx.appendChild(el('h3', null, g[1])); var d = el('div', 'topics' + g[2]); g[0].forEach(function (i) { d.appendChild(el('span', null, MetaBody.by[i].name)); }); tx.appendChild(d); });
