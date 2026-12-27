@@ -17,7 +17,7 @@
   catch (e) { stale = true; if (gone) { if (fm.fileExists(cache)) fm.remove(cache); } else try { data = JSON.parse(fm.readString(cache)); } catch (e2) {} }
   async function picture(file) {
     // Numéro à augmenter quand le corps change : les anciennes images gardées sur le téléphone sont alors ignorées.
-    const v = file.startsWith('corps/') ? '2' : '1', p = fm.joinPath(dir, (v === '1' ? '' : 'v' + v + '_') + file.replace(/\//g, '_'));
+    const v = file.startsWith('corps/') ? '3' : '1', p = fm.joinPath(dir, (v === '1' ? '' : 'v' + v + '_') + file.replace(/\//g, '_'));
     if (fm.fileExists(p)) { const im = Image.fromData(fm.read(p)); if (im) return im; }
     const r = new Request(LIEN + '/f/' + file + (v === '1' ? '' : '?v=' + v)); r.timeoutInterval = 10; const raw = await r.load(), im = Image.fromData(raw);
     if (!im || (r.response && r.response.statusCode !== 200)) throw new Error('image');

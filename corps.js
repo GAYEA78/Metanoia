@@ -68,22 +68,24 @@
   }
 
   // ---------- Affichage ----------
-  // Sculpture : deux zones par sommet, fondues au bord des muscles ; m = 0 corps, 2 short (ceinture et ourlets coupés net à hauteur fixe).
-  var VS = 'attribute vec3 p;attribute vec3 n;attribute float a;attribute vec4 z;uniform mat4 vp;uniform float mx;uniform vec4 zc[21];varying vec3 N;varying vec3 W;varying float A;varying vec4 C;varying float M;' +
-    'void main(){vec3 q=vec3(p.x*mx,p.y,p.z);W=q;N=vec3(n.x*mx,n.y,n.z);A=a;C=mix(zc[int(z.x+.5)],zc[int(z.y+.5)],z.z/255.);M=z.w;gl_Position=vp*vec4(q,1.);}';
-  var FS = 'precision highp float;uniform vec3 eye;uniform vec3 L[4];uniform vec3 up;uniform vec3 g0;uniform float lift;varying vec3 N;varying vec3 W;varying float A;varying vec4 C;varying float M;' +
-    'float sp(vec3 n,vec3 v,vec3 l,float e){return pow(max(dot(n,normalize(l+v)),0.),e)*max(dot(n,l),0.);}' +
-    'void main(){float cloth=smoothstep(.9,1.1,M),belt=smoothstep(.1713,.1729,W.y);if(M>1.&&(W.y>.2003||W.y<-.1034))discard;vec3 n=normalize(N),v=normalize(eye-W);if(dot(n,v)<-.25)n=-n;float ao=clamp(A,0.,1.);ao*=ao;' +
-    'vec3 c0=mix(C.rgb,mix(vec3(.15,.155,.17),vec3(.30,.305,.325),belt)+(C.rgb-g0)*.40*(1.-belt),cloth);vec3 base=pow(max(c0,0.),vec3(2.2));' +
-    'float up1=.5+.5*dot(n,up),k=max(dot(n,L[0]),0.),f=max(dot(n,L[1]),0.),r1=max(dot(n,L[2]),0.),r2=max(dot(n,L[3]),0.);' +
-    'vec3 l=mix(vec3(.10,.10,.12),vec3(.24,.25,.29),up1)*ao+(vec3(1.62,1.56,1.48)*k+vec3(.26,.30,.38)*f+vec3(.70,.75,.85)*r1+vec3(.50,.52,.56)*r2)*(.15+.85*ao);' +
-    'float fr=pow(1.-max(dot(n,v),0.),4.),gl=1.-.86*cloth;' +
-    'vec3 s=(vec3(1.,.97,.93)*(sp(n,v,L[0],22.)*.10+sp(n,v,L[0],120.)*.17)+vec3(.85,.92,1.)*(sp(n,v,L[1],40.)*.10+sp(n,v,L[2],14.)*.34)+vec3(.9,.94,1.)*sp(n,v,L[3],14.)*.26)*gl;' +
-    's+=vec3(.55,.6,.72)*fr*(.10+.22*up1+lift)*(1.-.5*cloth);' +
-    'vec3 c=base*l+s*(.25+.75*ao)+base*C.a*(.35+.65*ao);c=c/(1.+c*.22);gl_FragColor=vec4(pow(c,vec3(1./2.2)),1.);}';
+  // Planche d'anatomie : le dessin (fibres, séparations, visage) vient de corps/encre.webp, la couleur de la zone passe dessous.
+  // Deux zones par sommet, fondues au bord ; z.w = tendon (0 à 200, reste blanc) ou 255 pour le short.
+  var VS = 'attribute vec3 p;attribute vec3 n;attribute float a;attribute vec4 z;attribute vec2 t;uniform mat4 vp;uniform float mx;uniform vec4 zc[21];varying vec3 N;varying vec3 W;varying float A;varying vec4 C;varying float M;varying vec2 T;' +
+    'void main(){vec3 q=vec3(p.x*mx,p.y,p.z);W=q;N=vec3(n.x*mx,n.y,n.z);A=a;C=mix(zc[int(z.x+.5)],zc[int(z.y+.5)],z.z/255.);M=z.w;T=t;gl_Position=vp*vec4(q,1.);}';
+  var FS = 'precision highp float;uniform vec3 eye;uniform vec3 L[3];uniform vec3 up;uniform vec3 g0;uniform float lift;uniform sampler2D ink;varying vec3 N;varying vec3 W;varying float A;varying vec4 C;varying float M;varying vec2 T;' +
+    'void main(){float cloth=step(228.,M);if(cloth>.5&&(W.y>.2003||W.y<-.1034))discard;vec3 n=normalize(N),v=normalize(eye-W);float nv=dot(n,v);if(nv<-.25){n=-n;nv=-nv;}nv=max(nv,0.);' +
+    'float ao=clamp(A,0.,1.),k=dot(n,L[0])*.5+.5,f=max(dot(n,L[1]),0.),b=max(dot(n,L[2]),0.),up1=.5+.5*dot(n,up);' +
+    // lumière douce, ombres grises et franches
+    'float li=(.36+.50*smoothstep(.15,1.,k)+.08*f+.09*up1)*mix(.30,1.,smoothstep(.0,1.,ao))*mix(.80,1.,smoothstep(.1,.8,nv));float rim=smoothstep(.0,.42,nv);' +
+    'float d=mix(texture2D(ink,T).r*1.02,1.,cloth);float ten=cloth>.5?0.:M/200.;' +
+    'vec3 far=abs(C.rgb-g0);float on=clamp((far.r+far.g+far.b)*4.,0.,1.);vec3 body=mix(C.rgb,mix(C.rgb,g0,.62),ten*on);' +
+    'vec3 inkc=mix(vec3(.055,.06,.075),body*body*.32,on);vec3 col=mix(inkc,body,pow(clamp(d,0.,1.),1.12));' +
+    'float belt=smoothstep(.1713,.1729,W.y);vec3 sh=mix(vec3(.215,.22,.235),vec3(.40,.405,.42),belt)+(C.rgb-g0)*vec3(.16,.30,.30)*(1.-belt)+vec3(.30,.02,.0)*on*(1.-belt);col=mix(col,sh,cloth);' +
+    'float s=pow(max(dot(n,normalize(L[0]+v)),0.),46.)*.13*(1.-cloth)*ao;' +
+    'vec3 c=col*mix(vec3(li),vec3(li)+vec3(.012,.0,-.012),on)+s;c*=mix(mix(.34,.80,lift),1.,rim);c+=vec3(.10)*b*lift*(1.-rim);gl_FragColor=vec4(clamp(c+C.a*vec3(-.10),0.,1.),1.);}';
   var SVS = 'attribute vec2 p;uniform mat4 vp;varying vec2 u;void main(){u=p;gl_Position=vp*vec4(p.x*.62,-.948,p.y*.46,1.);}';
   var SFS = 'precision mediump float;varying vec2 u;void main(){float d=length(u);gl_FragColor=vec4(0.,0.,0.,.5*pow(max(0.,1.-d),1.6));}';
-  var GREY = [0.335, 0.342, 0.365], SKIN = GREY;
+  var GREY = [0.985, 0.985, 0.985], SKIN = GREY, MARK = [0.66, 0.69, 0.76];
 
   function persp(f, a, n, r) { var t = 1 / Math.tan(f / 2); return [t / a, 0, 0, 0, 0, t, 0, 0, 0, 0, (r + n) / (n - r), -1, 0, 0, 2 * r * n / (n - r), 0]; }
   function mul(a, b) { var o = new Array(16); for (var i = 0; i < 4; i++) for (var j = 0; j < 4; j++) { var s = 0; for (var k = 0; k < 4; k++) s += a[k * 4 + j] * b[i * 4 + k]; o[i * 4 + j] = s; } return o; }
@@ -92,18 +94,19 @@
   function dot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
   function norm(a) { var l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }
 
-  // Fichier : 'MUS2', sommets, triangles, puis positions, triangles et normales (différences sur 16 bits, octets bas puis hauts), ombres, zones a et b, part de b, matière.
+  // Fichier : 'MUS3', sommets, triangles, puis positions, triangles, texture et normales (différences sur 16 bits, octets bas puis hauts), ombres, zones a et b, part de b, tendon ou short.
   function decode(buf) {
-    var d = new DataView(buf); if (d.getUint32(0) !== 0x4d555332) throw new Error('corps');
+    var d = new DataView(buf); if (d.getUint32(0) !== 0x4d555333) throw new Error('corps');
     var nv = d.getUint32(4, true), nf = d.getUint32(8, true), u = new Uint8Array(buf), o = 12, i, k, acc;
     function words(n) { var r = new Int16Array(n); for (var j = 0; j < n; j++) r[j] = u[o + j] | u[o + n + j] << 8; o += n * 2; return r; }
-    var pos = new Float32Array(nv * 3), nor = new Int16Array(nv * 4), ao = new Uint8Array(nv), zone = new Uint8Array(nv), skin = new Uint8Array(nv * 4), idx = new Uint16Array(nf * 3), w;
+    var pos = new Float32Array(nv * 3), nor = new Int16Array(nv * 4), tex = new Uint16Array(nv * 2), ao = new Uint8Array(nv), zone = new Uint8Array(nv), skin = new Uint8Array(nv * 4), idx = new Uint16Array(nf * 3), w;
     for (k = 0; k < 3; k++) { w = words(nv); for (acc = 0, i = 0; i < nv; i++) { acc = (acc + w[i]) << 16 >> 16; pos[i * 3 + k] = acc / 32767 * 1.05; } }
     var a = words(nf), b = words(nf), c = words(nf); for (acc = 0, i = 0; i < nf; i++) { acc = (acc + a[i]) & 65535; idx[i * 3] = acc; idx[i * 3 + 1] = acc + b[i]; idx[i * 3 + 2] = acc + c[i]; }
+    for (k = 0; k < 2; k++) { w = words(nv); for (acc = 0, i = 0; i < nv; i++) { acc = (acc + w[i]) & 65535; tex[i * 2 + k] = acc; } }
     for (k = 0; k < 3; k++) { w = words(nv); for (acc = 0, i = 0; i < nv; i++) { acc = (acc + w[i]) << 16 >> 16; nor[i * 4 + k] = acc * 16; } }
     for (acc = 0, i = 0; i < nv; i++) { acc = (acc + u[o++]) & 255; ao[i] = acc; }
     for (k = 0; k < 4; k++) for (i = 0; i < nv; i++) skin[i * 4 + k] = u[o++]; for (i = 0; i < nv; i++) zone[i] = skin[i * 4];
-    return { nv: nv, nf: nf, pos: pos, nor: nor, ao: ao, zone: zone, skin: skin, idx: idx, boxes: boxes(pos, zone, nv) };
+    return { nv: nv, nf: nf, pos: pos, nor: nor, tex: tex, ao: ao, zone: zone, skin: skin, idx: idx, boxes: boxes(pos, zone, nv) };
   }
   function boxes(pos, zone, nv) {
     var b = ZONES.map(function () { return { lo: [9, 9, 9], hi: [-9, -9, -9] }; });
@@ -126,12 +129,13 @@
     return zone;
   }
   var loading = null;
-  function load(url) {
-    if (!loading) loading = fetch(url).then(function (r) { if (!r.ok || typeof DecompressionStream === 'undefined') throw new Error('corps'); return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); }).then(decode).catch(function (e) { loading = null; throw e; });
+  function picture(url) { return new Promise(function (ok, no) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = function () { no(new Error('encre')); }; i.src = url; }); }
+  function load(url, ink) {
+    if (!loading) loading = Promise.all([fetch(url).then(function (r) { if (!r.ok || typeof DecompressionStream === 'undefined') throw new Error('corps'); return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); }).then(decode), picture(ink)]).then(function (x) { x[0].ink = x[1]; return x[0]; }).catch(function (e) { loading = null; throw e; });
     return loading;
   }
 
-  // options : url, onPick(id|''), onHover(id|''), label
+  // options : url, ink, onPick(id|''), onHover(id|''), label
   function viewer(opt) {
     var canvas = document.createElement('canvas'), gl = null, mesh = null, prog, sprog, buf = {}, loc = {}, dirty = true, raf = 0, dead = false;
     canvas.className = 'body3d'; canvas.tabIndex = 0; canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', opt.label || '');
@@ -142,10 +146,14 @@
       gl = canvas.getContext('webgl', { antialias: true, alpha: true, premultipliedAlpha: false, preserveDrawingBuffer: !!opt.keep }); if (!gl) return false;
       var make = function (vs, fs) { var p = gl.createProgram(); [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]].forEach(function (x) { var s = gl.createShader(x[0]); gl.shaderSource(s, x[1]); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(s)); gl.attachShader(p, s); }); gl.linkProgram(p); return p; };
       prog = make(VS, FS); sprog = make(SVS, SFS);
-      ['p', 'n', 'a', 'z'].forEach(function (k) { loc[k] = gl.getAttribLocation(prog, k); }); ['vp', 'mx', 'zc', 'eye', 'L', 'up', 'g0', 'lift'].forEach(function (k) { loc[k] = gl.getUniformLocation(prog, k); });
+      ['p', 'n', 'a', 'z', 't'].forEach(function (k) { loc[k] = gl.getAttribLocation(prog, k); }); ['vp', 'mx', 'zc', 'eye', 'L', 'up', 'g0', 'lift', 'ink'].forEach(function (k) { loc[k] = gl.getUniformLocation(prog, k); });
       loc.sp = gl.getAttribLocation(sprog, 'p'); loc.svp = gl.getUniformLocation(sprog, 'vp');
       var up = function (k, target, data) { buf[k] = gl.createBuffer(); gl.bindBuffer(target, buf[k]); gl.bufferData(target, data, gl.STATIC_DRAW); };
-      up('p', gl.ARRAY_BUFFER, mesh.pos); up('n', gl.ARRAY_BUFFER, mesh.nor); up('a', gl.ARRAY_BUFFER, mesh.ao); up('z', gl.ARRAY_BUFFER, mesh.skin); up('i', gl.ELEMENT_ARRAY_BUFFER, mesh.idx); up('s', gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]));
+      up('p', gl.ARRAY_BUFFER, mesh.pos); up('n', gl.ARRAY_BUFFER, mesh.nor); up('a', gl.ARRAY_BUFFER, mesh.ao); up('z', gl.ARRAY_BUFFER, mesh.skin); up('t', gl.ARRAY_BUFFER, mesh.tex); up('i', gl.ELEMENT_ARRAY_BUFFER, mesh.idx); up('s', gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]));
+      var tx = gl.createTexture(), an = gl.getExtension('EXT_texture_filter_anisotropic'); gl.bindTexture(gl.TEXTURE_2D, tx); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, gl.LUMINANCE, gl.UNSIGNED_BYTE, mesh.ink); gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      if (an) gl.texParameterf(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(an.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
       return true;
     }
     function view() {
@@ -165,9 +173,9 @@
         gl.bindBuffer(gl.ARRAY_BUFFER, buf.s); gl.enableVertexAttribArray(loc.sp); gl.vertexAttribPointer(loc.sp, 2, gl.FLOAT, false, 0, 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.disable(gl.BLEND); gl.disableVertexAttribArray(loc.sp);
       }
       gl.useProgram(prog); gl.enable(gl.DEPTH_TEST);
-      [['p', 3, gl.FLOAT, false, 0], ['n', 3, gl.SHORT, true, 8], ['a', 1, gl.UNSIGNED_BYTE, true, 0], ['z', 4, gl.UNSIGNED_BYTE, false, 0]].forEach(function (x) { gl.bindBuffer(gl.ARRAY_BUFFER, buf[x[0]]); gl.enableVertexAttribArray(loc[x[0]]); gl.vertexAttribPointer(loc[x[0]], x[1], x[2], x[3], x[4], 0); });
+      [['p', 3, gl.FLOAT, false, 0], ['n', 3, gl.SHORT, true, 8], ['a', 1, gl.UNSIGNED_BYTE, true, 0], ['z', 4, gl.UNSIGNED_BYTE, false, 0], ['t', 2, gl.UNSIGNED_SHORT, true, 0]].forEach(function (x) { gl.bindBuffer(gl.ARRAY_BUFFER, buf[x[0]]); gl.enableVertexAttribArray(loc[x[0]]); gl.vertexAttribPointer(loc[x[0]], x[1], x[2], x[3], x[4], 0); });
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, buf.i);
-      gl.uniformMatrix4fv(loc.vp, false, v.vp); gl.uniform3fv(loc.eye, v.eye); gl.uniform3fv(loc.L, [].concat(mix3(-1.7, 2.4, 2.3), mix3(2.6, 0.7, 1.8), mix3(1.6, 1.5, -2.2), mix3(-1.8, 1.2, -2.2))); gl.uniform3fv(loc.up, v.u); gl.uniform3fv(loc.g0, GREY); gl.uniform1f(loc.lift, opt.dark && opt.dark() ? 0.35 : 0);
+      gl.uniformMatrix4fv(loc.vp, false, v.vp); gl.uniform3fv(loc.eye, v.eye); gl.uniform3fv(loc.L, [].concat(mix3(-1.25, 1.75, 2.6), mix3(2.4, 0.4, 1.9), mix3(1.6, 1.5, -2.2))); gl.uniform3fv(loc.up, v.u); gl.uniform3fv(loc.g0, GREY); gl.uniform1f(loc.lift, opt.dark && opt.dark() ? 1 : 0);
       gl.uniform4fv(loc.zc, new Float32Array([].concat.apply([], cur)));
       for (var s = 1; s >= -1; s -= 2) { gl.uniform1f(loc.mx, s); gl.drawElements(gl.TRIANGLES, mesh.idx.length, gl.UNSIGNED_SHORT, 0); }
     }
@@ -204,12 +212,12 @@
     if (typeof ResizeObserver !== 'undefined') new ResizeObserver(wake).observe(canvas);
     var last = { colors: {}, picked: '' };
     function paint() {
-      ZONES.forEach(function (z) { if (!z.n) return; var c = (last.colors[z.id] || GREY).slice(0, 3), glow = last.picked === z.id ? 0.42 : 0; if (last.picked && last.picked !== z.id) c = c.map(function (x, i) { return x * 0.72 + GREY[i] * 0.06; }); if (over === z.n) glow += 0.2; want[z.n] = c.concat(glow); }); wake();
+      ZONES.forEach(function (z) { if (!z.n) return; var c = (last.colors[z.id] || GREY).slice(0, 3), glow = 0; if (last.picked === z.id && !last.colors[z.id]) c = MARK.slice(); if (last.picked && last.picked !== z.id) c = c.map(function (x, i) { return x * 0.42 + GREY[i] * 0.58; }); if (over === z.n) glow = 0.9; want[z.n] = c.concat(glow); }); wake();
     }
     function near(yaw) { return cam.yaw + ((yaw - cam.yaw) % 360 + 540) % 360 - 180; }
     var api = {
       canvas: canvas,
-      ready: load(opt.url).then(function (m) { mesh = m; if (!start()) throw new Error('webgl'); wake(); return api; }),
+      ready: load(opt.url, opt.ink).then(function (m) { mesh = m; if (!start()) throw new Error('webgl'); wake(); return api; }),
       // colors : { zone: [r, v, b] } entre 0 et 1 ; picked : zone choisie
       show: function (colors, picked) { last = { colors: colors || {}, picked: picked || '' }; paint(); },
       turn: function (yaw) { spin = 0; goal.yaw = near(yaw); goal.pitch = 3; wake(); },
