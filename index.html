@@ -812,6 +812,7 @@ input::placeholder, textarea::placeholder { color:var(--muted); }
 .b3-card[data-on=true] span { color:var(--ink); }
 .b3-credit { font-size:12px!important;color:var(--muted)!important;margin:4px 0 0!important; }
 .b3-credit a { color:inherit; }
+.ai-list { display:grid; margin:12px 0 0; } .ai-list div { display:flex; justify-content:space-between; gap:14px; padding:10px 0; border-top:1px solid var(--line); font-size:15px; } .ai-list dt { font-weight:500; } .ai-list dd { margin:0; text-align:right; color:var(--muted); } .ai-list [data-bad=true] dd { color:var(--danger,#c0392b); }
 .b3-ex { display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:0!important;overflow:hidden;gap:0!important; }
 .b3-ex .b3-worked { padding:22px;display:flex;flex-direction:column;gap:13px;justify-content:center; }
 .b3-worked h3 { margin:0;font-size:13.5px;color:var(--muted);font-weight:550; }
@@ -1548,7 +1549,8 @@ select { appearance:none; -webkit-appearance:none; padding-right:32px!important;
       <div class="card">
         <h2>Artificial intelligence</h2>
         <label class="check-line" for="s-ai"><input type="checkbox" id="s-ai"><span>Turn on Aronai, smart imports and quizzes</span></label>
-        <p class="hint">These features use Groq and Cloudflare. They receive your questions, the relevant weeks of your schedule, your tasks, the schedules and photos you import, what you ask to learn, and the lessons and files you add, which Aronai reads in full. Their text and its notes stay in your space. Turn off AI to stop sending anything.</p>
+        <div id="ai-box" hidden><p id="ai-line"></p><dl class="ai-list" id="ai-list"></dl><button class="btn" id="ai-test" style="margin-top:12px">Test them</button></div>
+        <p class="hint">Aronai uses Groq and Cloudflare first, then Google Gemini and OpenRouter as backups if you connect them. They receive your questions, the relevant weeks of your schedule, your tasks, the schedules and photos you import, what you ask to learn, and the lessons and files you add, which Aronai reads in full. The free versions of Google Gemini and OpenRouter may reuse what they receive, so your Mind page, the panic button and your video profile are never sent to an AI that reuses data. Turn off AI to stop sending anything.</p>
       </div>
       </div>
     </details>
@@ -2097,12 +2099,15 @@ select { appearance:none; -webkit-appearance:none; padding-right:32px!important;
   }
   function aiCall(name, body, wait) {
     return api('ai/' + name, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(wait || 75000) }).then(function (r) {
-      if (r.status === 429) throw { code: 'rate_limited' };
+      if (r.status === 429) return r.json().catch(function () { return {}; }).then(function (x) { throw { code: 'rate_limited', until: x.until || 0 }; });
       if (r.status === 404) throw { code: 'no_text' };
       if (!r.ok) throw { code: r.status === 503 ? 'not_granted' : 'error' };
       return r.json();
     });
   }
+  // Quand toutes les IA se reposent, on dit l'heure du retour.
+  function clockAt(ms) { var d = new Date(ms), n = new Date(), h = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }); return d.toDateString() === n.toDateString() ? h : h + (d.getDay() === (n.getDay() + 1) % 7 ? ' tomorrow' : ' ' + d.toLocaleDateString('en-US', { weekday: 'long' })); }
+  function limitText(e) { return e && e.until && e.until - Date.now() > 90000 ? 'Aronai’s AIs are all resting. They are back around ' + clockAt(e.until) + '.' : 'Too many requests at once. Try again in a minute.'; }
   function aiOn() { return !!(state.settings.useAI && remote.on); }
   function loadSync() {
     try { var x = JSON.parse(localStorage.getItem(SYNC_KEY)); if (x) { remote.version = x.version || 0; remote.base = x.base || null; remote.user = x.user || ''; } } catch (e) {}
@@ -4463,6 +4468,25 @@ select { appearance:none; -webkit-appearance:none; padding-right:32px!important;
     if (!document.getElementById('ci-overlay').hidden) closeCourseImport();
     if (!document.getElementById('sess-overlay').hidden) closeSession();
   });
+  // ----- État des IA, dans les réglages avancés -----
+  function drawEngines(list) {
+    var box = byId('ai-list'), on = list.filter(function (x) { return x.state !== 'off'; }), up = on.filter(function (x) { return x.state === 'ready'; }); box.textContent = '';
+    list.forEach(function (x) {
+      if (x.id === 'paid' && x.state === 'off') return;
+      var d = el('div'), t = x.said === 'ok' ? 'Works' : x.said === 'slow' ? 'Too slow right now' : x.state === 'rest' ? 'Resting until ' + clockAt(x.until) : x.state === 'key' ? 'Key refused, check it in Cloudflare' : x.state === 'credit' ? 'Out of credit' : x.state === 'off' ? 'Not set up' : x.said === 'no' || x.state === 'gone' ? 'No answer right now' : 'Ready' + (x.today ? ', ' + x.today + ' answer' + (x.today === 1 ? '' : 's') + ' today' : '');
+      d.dataset.bad = String(x.state === 'key' || x.state === 'credit' || x.said === 'no' && x.state === 'ready');
+      d.appendChild(el('dt', null, x.id === 'paid' ? 'OpenRouter, paid' : x.name)); d.appendChild(el('dd', null, t)); box.appendChild(d);
+    });
+    byId('ai-line').textContent = up.length === on.length ? 'If one AI runs out, the next one takes over by itself. All are ready.' : up.length ? 'If one AI runs out, the next one takes over by itself. ' + up.length + ' of ' + on.length + ' ready.' : 'All of them are resting. Aronai comes back by itself.';
+    byId('ai-box').hidden = !on.length;
+  }
+  function loadEngines(test) {
+    if (!remote.on) return; var b = byId('ai-test');
+    if (test) { b.disabled = true; b.textContent = 'Testing…'; }
+    api('engines', test ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}', signal: AbortSignal.timeout(75000) } : {}).then(function (r) { if (r.status === 429) throw { code: 'rate_limited' }; if (!r.ok) throw { code: 'error' }; return r.json(); }).then(function (x) { drawEngines(x.engines || []); }).catch(function (e) { if (test) toast(e.code === 'rate_limited' ? limitText() : 'The test didn’t work. Try again.'); }).then(function () { b.disabled = false; b.textContent = 'Test them'; });
+  }
+  byId('advanced').addEventListener('toggle', function () { if (this.open) loadEngines(); });
+  byId('ai-test').addEventListener('click', function () { loadEngines(true); });
   document.getElementById('s-ai').addEventListener('change', function () {
     state.settings.useAI = this.checked; save();
     toast(this.checked ? 'AI is on.' : 'AI is off: everything happens in the app.');
@@ -4925,7 +4949,7 @@ select { appearance:none; -webkit-appearance:none; padding-right:32px!important;
     var c = e && e.code;
     if (c === 'off') return "Schedule format not recognized. Add the events with “Add”, or turn on AI in Settings to read unknown formats.";
     if (c === 'not_granted') return "This PDF has an unknown format and AI isn't available here. Check your connection, or add the events with “Add”.";
-    if (c === 'rate_limited') return "Too many requests at once. Try again in a minute.";
+    if (c === 'rate_limited') return limitText(e);
     return "The analysis didn't work. Try again, or add the event with “Add”.";
   }
 
@@ -6843,7 +6867,7 @@ select { appearance:none; -webkit-appearance:none; padding-right:32px!important;
       b.disabled = true; b.textContent = 'Going back over your lesson…';
       aiCall('explain', { chapter: card.ch, question: card.q, right: card.c[0], chosen: chosen }).then(function (r) { var p = el('p', 'quiz-why', r.text); after.parentNode.insertBefore(p, after); b.remove(); }).catch(function (e) {
         b.disabled = false; b.textContent = 'Explain';
-        toast(e.code === 'no_text' ? 'Take this lesson once to get explanations based on it.' : e.code === 'rate_limited' ? 'Too many requests. Try again in a minute.' : 'The explanation isn\'t available right now.', 5000);
+        toast(e.code === 'no_text' ? 'Take this lesson once to get explanations based on it.' : e.code === 'rate_limited' ? limitText(e) : 'The explanation isn\'t available right now.', 5000);
       });
     });
     return b;
@@ -6859,7 +6883,7 @@ select { appearance:none; -webkit-appearance:none; padding-right:32px!important;
     var best = list.filter(function (c) { return c.stage >= 1; }).sort(function (a, b) { return b.stage - a.stage; })[0]; if (best) sel.value = best.id;
     renderEssay(); if (!byId('essay').open) byId('essay').showModal();
   }
-  function essayError(e) { return e.code === 'no_text' ? 'Take the lesson first, then come back: the questions come from it.' : e.code === 'rate_limited' ? 'Too many requests. Try again in a minute.' : e.code === 'offline' ? 'You\'re offline. Your text is kept.' : 'Aronai didn\'t answer. Try again, your text is kept.'; }
+  function essayError(e) { return e.code === 'no_text' ? 'Take the lesson first, then come back: the questions come from it.' : e.code === 'rate_limited' ? limitText(e) : e.code === 'offline' ? 'You\'re offline. Your text is kept.' : 'Aronai didn\'t answer. Try again, your text is kept.'; }
   function setEssay(patch) { state.essays = state.essays.map(function (x) { return x.id === essay.id ? Object.assign({}, x, patch) : x; }); lastSaved = snapshot(); writeLocal(); pushSoon(); }
   function renderEssay(note) {
     var b = byId('essay-body'); b.textContent = '';
@@ -6931,9 +6955,9 @@ select { appearance:none; -webkit-appearance:none; padding-right:32px!important;
       if (qz && qz.c.id === c.id) quizHome('Questions written by AI from your lesson: if in doubt, check a trusted source.');
     }).catch(function (e) {
       if (!qz || qz.c.id !== c.id) return;
-      if (have.length) { quizHome(e.code === 'rate_limited' ? 'Too many requests. Try again in a minute.' : 'No new question this time.'); return; }
+      if (have.length) { quizHome(e.code === 'rate_limited' ? limitText(e) : 'No new question this time.'); return; }
       var x = quizBody(), noText = e.code === 'no_text';
-      x.appendChild(el('p', null, noText ? 'Take the lesson first, then come back: the questions come from it.' : e.code === 'rate_limited' ? 'Too many requests at once. Try again in a minute.' : e.code === 'offline' ? 'You\'re offline. Questions are written with a connection.' : 'The questions couldn\'t be written.'));
+      x.appendChild(el('p', null, noText ? 'Take the lesson first, then come back: the questions come from it.' : e.code === 'rate_limited' ? limitText(e) : e.code === 'offline' ? 'You\'re offline. Questions are written with a connection.' : 'The questions couldn\'t be written.'));
       var a = el('div', 'actions');
       a.appendChild(noText ? button('Open the lesson', 'btn-primary', function () { byId('quiz').close(); openCourseImport(c.course); }) : button('Try again', 'btn-primary', makeCards));
       x.appendChild(a);
@@ -7970,7 +7994,7 @@ select { appearance:none; -webkit-appearance:none; padding-right:32px!important;
         if(online()){
           const res=await fetch('/api/ask',{method:'POST',redirect:'manual',headers:{'Content-Type':'application/json'},
             body:JSON.stringify({question,recent,screen:screen(),calendar:calendar(now,question),topics:topicsNow(),gym:gymNow(),aim:aimNow(),...(aboutGym(question)?{muscu:gymBrief(now)}:{})}),signal:AbortSignal.timeout(75000)});
-          if(res.status===429)prefix+=', limit reached';
+          if(res.status===429){const x=await res.json().catch(()=>({}));if(x.until-Date.now()>9e4)prefix='The AIs are resting until '+clockAt(x.until);else prefix+=', limit reached';}
           else if(res.status===413)prefix+=', question too long';
           else prefix+=', AI unavailable';
           if(res.ok){
@@ -8146,7 +8170,7 @@ select { appearance:none; -webkit-appearance:none; padding-right:32px!important;
     });
     learnFiles();
   }
-  function planError(e) { return e && e.code === 'rate_limited' ? 'Aronai has reached its limit for now. Wait a minute, then try again.' : !remote.on ? 'You’re offline. Try again when you’re back online.' : 'Aronai couldn’t answer. Try again in a moment.'; }
+  function planError(e) { return e && e.code === 'rate_limited' ? limitText(e) : !remote.on ? 'You’re offline. Try again when you’re back online.' : 'Aronai couldn’t answer. Try again in a moment.'; }
   function planner(eyebrow, title) { byId('planner-step').textContent = eyebrow; byId('planner-title').textContent = title; var b = byId('planner-body'); b.textContent = ''; if (!byId('planner').open) byId('planner').showModal(); byId('planner').scrollTop = 0; return b; }
   function waiting(b, text) { var w = el('div', 'thinking'); w.append(el('i'), el('i'), el('i')); var p = el('p', null, text); p.setAttribute('role', 'status'); b.append(w, p); }
   function failed(b, e, again) { b.textContent = ''; b.appendChild(el('p', null, planError(e))); var a = el('div', 'actions'); a.append(button('Try again', 'btn-primary', again), button('Close', '', function () { byId('planner').close(); })); b.appendChild(a); }
@@ -8325,7 +8349,7 @@ select { appearance:none; -webkit-appearance:none; padding-right:32px!important;
   function prepareAhead(c) { if (!c || !canRead(c) && !c.made || !aiOn() || Object.keys(writing).length) return; kept(c).then(function (x) { if (!x || !x.parts[0]) return prepare(c, 0); }).catch(function () {}); }
   function upcomingLesson() { var tk = todayKey(), e = state.events.filter(function (x) { return x.task === 'lire' && !x.done && x.date >= tk; }).sort(function (a, b) { return a.date + a.start < b.date + b.start ? -1 : 1; })[0], c = e && chapterById(e.chapterId); return c && canRead(c) && c.stage === 0 ? c : null; }
   setTimeout(function () { prepareAhead(upcomingLesson()); }, 25000);
-  function lessonError(e) { return e.code === 'offline' ? 'You’re offline. This lesson needs a connection the first time.' : e.code === 'needs_ai' ? 'Aronai is turned off. Turn it on in Settings, Advanced settings.' : e.code === 'no_text' ? 'The text of this lesson isn’t saved. Import the file again.' : e.code === 'rate_limited' ? 'Aronai has used up its free allowance for now. Try again in a few minutes, or tomorrow if it lasts.' : 'The lesson couldn’t be prepared. Try again.'; }
+  function lessonError(e) { return e.code === 'offline' ? 'You’re offline. This lesson needs a connection the first time.' : e.code === 'needs_ai' ? 'Aronai is turned off. Turn it on in Settings, Advanced settings.' : e.code === 'no_text' ? 'The text of this lesson isn’t saved. Import the file again.' : e.code === 'rate_limited' ? limitText(e) : 'The lesson couldn’t be prepared. Try again.'; }
   function openLesson(c, sess, wish) {
     if (!c) return; if (byId('focus').open) byId('focus').close(); closeSession(); var at = placeOf(c.id);
     les = { c: c, sess: sess || null, part: wish ? les && les.c === c ? les.part : 0 : at[0], i: 0, at: at, miss: [], ok: 0, asked: 0, ctx: [], tries: 0 };
@@ -8432,7 +8456,7 @@ select { appearance:none; -webkit-appearance:none; padding-right:32px!important;
   function askNow() {
     var me = les, i = me.i, b = stage(); byId('lesson').dataset.mode = 'ask'; eyebrow(b, 'Ask Aronai'); var host = b.appendChild(el('div', 'les-host')), back = function () { playStep(i, true); };
     me.jump = back; bar({ label: 'Back to the lesson', go: back }); byId('les-ask').hidden = byId('les-again').hidden = byId('les-next').hidden = true;
-    var put = function (t) { host.textContent = ''; host.appendChild(el('p', 'les-mine', t)); thinking(host, 'Good question. One moment.'); tutor('ask', { question: t }).then(function (r) { if (les === me) aside(r, back, t); }, function (e) { if (les !== me) return; host.textContent = ''; host.appendChild(el('p', 'les-msg', e.code === 'offline' ? 'You’re offline.' : e.code === 'rate_limited' ? 'Too many requests. Try again in a minute.' : 'Aronai didn’t answer. Try again.')); writeBox(host, 'Your question', 'Ask', put).querySelector('textarea').value = t; }); }; writeBox(host, 'What isn’t clear?', 'Ask', put);
+    var put = function (t) { host.textContent = ''; host.appendChild(el('p', 'les-mine', t)); thinking(host, 'Good question. One moment.'); tutor('ask', { question: t }).then(function (r) { if (les === me) aside(r, back, t); }, function (e) { if (les !== me) return; host.textContent = ''; host.appendChild(el('p', 'les-msg', e.code === 'offline' ? 'You’re offline.' : e.code === 'rate_limited' ? limitText(e) : 'Aronai didn’t answer. Try again.')); writeBox(host, 'Your question', 'Ask', put).querySelector('textarea').value = t; }); }; writeBox(host, 'What isn’t clear?', 'Ask', put);
   }
   function aside(r, back, q) { var me = les, b = stage(); byId('lesson').dataset.mode = 'ask'; if (q) b.appendChild(el('p', 'les-mine', q)); putReply(b, r); remember(r.say.map(function (l) { return l.text; }).join(' ')); me.jump = back; bar({ label: 'Back to the lesson', primary: true, go: back }); byId('les-ask').hidden = false; byId('les-again').hidden = true; }
   function again() { var me = les, i = me.i, s = me.steps[i], b = stage(); thinking(b, 'Let me put it another way.'); byId('les-bar').hidden = true; tutor('again', { answered: s.type === 'show' ? '' : me.picked || '' }).then(function (r) { if (les === me) aside(r, function () { if (s.type === 'show') playStep(i + 1); else playStep(i); }); }, function () { if (les !== me) return; toast('Aronai didn’t answer. Try again.', 5000); playStep(i, true); }); }

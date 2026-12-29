@@ -85,7 +85,12 @@ npx wrangler dev
 A push to `aronastan` deploys automatically (Workers Builds). By hand: `npx wrangler deploy`. Tables create themselves on the first call.
 
 - `YOUTUBE_API_KEY`: optional secret, see “Video of the day”.
-- `GROQ_API_KEY`: optional secret, faster answers and photo reading. Without it, Workers AI does the work.
+- AI keys, all optional secrets. Without any, Workers AI does the work alone.
+  - `GROQ_API_KEY`: fast. Free plan in December 2026: 100 requests and 200,000 tokens a day **for each model**, 8,000 tokens a minute.
+  - `GEMINI_API_KEY` (aistudio.google.com): free, long texts and photos. Google may read and reuse what the free tier receives. `GEMINI_MODEL` replaces `gemini-3.8-flash`.
+  - `OPENROUTER_API_KEY` (openrouter.ai): free models, 50 requests a day, 1,000 once $10 of credit has been bought. `OPENROUTER_MODEL` replaces the first free model tried; `openrouter/free` follows.
+  - `OPENROUTER_PAID` set to `1`: last resort on the credit of that account (`openai/gpt-oss-120b`), only when everything else is out. Set a spending limit on the key.
+- The relay is `lib/model.mjs`: an AI that is out of quota rests until the time it announces (table `meta`, keys `ia:…`), the next one answers in the same request. Calls marked `secret` (Mind page, panic button, video profile) never go to Gemini, and go to OpenRouter only with hosts that keep nothing (`data_collection: deny`). `/api/engines` feeds the card in Advanced settings.
 - Workers AI: 10,000 free neurons a day **for the whole Cloudflare account**, so Metanoia and Aronastan share them. `READ_PER_DAY` (260) limits how many document parts are read per day.
 - `ACCESS_TEAM` and `ACCESS_AUD` name the Cloudflare Access application that protects the Worker. If it is recreated, update `ACCESS_AUD`, otherwise the API answers 401. Only members of the Cloudflare account can sign in. `/api/w/*` is public for widgets: a random 256-bit link gives read-only access.
 

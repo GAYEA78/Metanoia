@@ -11,7 +11,9 @@ import {passage} from './lib/ai.mjs';
 import {writeState, open} from './lib/store.mjs';
 const vmEval = x => Function('return ' + x)();
 const Core = createRequire(import.meta.url)('./core.js'), Images = createRequire(import.meta.url)('./images.js'), Guide = createRequire(import.meta.url)('./guide.js');
-const test = async (name, fn) => { await fn(); console.log('ok  ' + name); };
+import * as Relay from './lib/model.mjs';
+let freshStart = async () => {};
+const test = async (name, fn) => { await freshStart(); await fn(); console.log('ok  ' + name); };
 
 // ---------- page ----------
 const html = fs.readFileSync('index.html', 'utf8'), script = html.split('<script>')[1].split('</script>')[0];
@@ -234,6 +236,8 @@ globalThis.fetch = async (url, opts) => {
   throw new Error('réseau inattendu ' + url);
 };
 const env = {DB:d1(), ACCESS_TEAM:'team.test', ACCESS_AUD:'aud', GROQ_API_KEY:'mock', ASK_LIMIT:{limit:async () => ({success:true})}, ASSETS:{fetch:async () => new Response('page')}};
+// Chaque essai commence avec des IA reposées.
+freshStart = async () => { Relay.forgetRests(env); await env.DB.prepare("DELETE FROM meta WHERE key LIKE 'ia:%'").run().catch(() => {}); };
 const good = await token(), other = await token({email:'autre@univ.fr'});
 const call = (path, {method = 'GET', body, jwt = good, headers = {}, e = env} = {}) => {
   const raw = body === undefined ? undefined : typeof body === 'string' || body instanceof Uint8Array ? body : JSON.stringify(body);
@@ -681,7 +685,7 @@ await test('lecture : Aronai lit chaque partie, saute le sommaire, reprend aprè
   const learn = async (x = e, jwt = good, q = '') => (await call('docs/coc/learn' + q, {method:'POST', body:{}, e:x, jwt})).json();
   assert.equal((await call('docs/coc/learn', {method:'POST', body:{}, e, jwt:other})).status, 404);
   mode = 'quota'; let r = await learn(); assert.equal(r.wait, 'limite'); assert.equal(r.done, 0); assert(r.total > 3);
-  mode = 'ok'; const [a, b, c] = await Promise.all([learn(), learn(), learn()]); assert.equal(Math.max(a.done, b.done, c.done), 3);
+  await freshStart(); mode = 'ok'; const [a, b, c] = await Promise.all([learn(), learn(), learn()]); assert.equal(Math.max(a.done, b.done, c.done), 3);
   for (let i = 0; i < 40 && r.state !== 'fini'; i++) r = await learn();
   assert.equal(r.done, r.total); const all = seen.join('\n'); assert.equal(seen.length, r.total);
   for (let i = 1; i <= 120; i++) assert(all.includes('dans le délai de ' + (i + 1) + ' mois'), 'article ' + i + ' lu');
@@ -715,6 +719,7 @@ await test('lecture : Aronai lit chaque partie, saute le sommaire, reprend aprè
   x = await ask('Aide-moi pour l’exercice du TD', {about:'documents', docs:[1], words:['cause']}); assert(x.sent.documents.some(f => f.where === 'full text' && /notion de cause/.test(f.text)));
   // Appli fermée : la tâche planifiée termine la lecture, sauf si l'IA est coupée.
   await call('docs/td/learn?again=1', {method:'POST', body:{}, e:{...e, AI:{run:async () => { throw new Error('capacity'); }}}});
+  await freshStart();
   const tick = async () => { const jobs = []; await worker.scheduled({}, e, {waitUntil:p => jobs.push(p)}); await Promise.all(jobs); };
   const state = await (await call('state')).text(), v = (await call('state')).headers.get('x-version');
   await call('state', {method:'PUT', body:{settings:{useAI:false}}, headers:{'x-base-version':v}}); await tick(); assert.equal((await (await call('docs/td/notes')).json()).state, 'lecture');
@@ -781,4 +786,67 @@ await test('sans base ni clé : l’appli le dit au lieu de casser', async () =>
   assert.equal((await call('ask', {method:'POST', body:{}, e:{...env, GROQ_API_KEY:''}})).status, 503);
   assert.equal(await (await worker.fetch(new Request('https://app.test/'), env)).text(), 'page');
 });
+// ---------- relais des IA ----------
+await test('relais : chaque IA épuisée se repose jusqu’à son retour, la suivante répond, rien d’intime ne part chez celles qui réutilisent les données', async () => {
+  const before = globalThis.fetch, hits = [], say = {}, sent = [];
+  const yes = Response.json({choices:[{message:{content:'{"answer":"ok"}'}}]}).clone.bind(Response.json({choices:[{message:{content:'{"answer":"ok"}'}}]}));
+  globalThis.fetch = async (url, o) => {
+    const b = JSON.parse(o.body), p = String(url).includes('groq.com') ? 'groq' : String(url).includes('googleapis.com') ? 'gemini' : String(url).includes('openrouter.ai') ? b.model.endsWith(':free') || b.model === 'openrouter/free' ? 'free' : 'paid' : '?';
+    hits.push(p + ':' + b.model); sent.push({p, b, key:o.headers.Authorization}); const r = say[p + ':' + b.model] || say[p]; return r ? r() : yes();
+  };
+  const no = (status, body = {}, headers = {}) => () => new Response(JSON.stringify(body), {status, headers});
+  const db = d1(); await open(db); let cloud = async () => { throw new Error('4006: you have used up your daily free allocation of 10,000 neurons'); };
+  const e = {DB:db, GROQ_API_KEY:'g', GEMINI_API_KEY:' m ', OPENROUTER_API_KEY:'o', AI:{run:async (...a) => { hits.push('cf:' + a[0]); return cloud(...a); }}};
+  const route = ['groq:openai/gpt-oss-120b', 'cf:@cf/openai/gpt-oss-120b', 'groq:openai/gpt-oss-20b', 'cf:@cf/openai/gpt-oss-20b'], go = (x = {}, env = e) => { hits.length = sent.length = 0; return Relay.chat(env, route, {system:'s', user:{q:1, private_page:'intime'}, wait:20000, ...x}); };
+  const quiet = console.warn; console.warn = () => {};
+  try {
+    // Groq à sec pour la journée, Cloudflare aussi : Gemini répond dans la même demande, sans la page privée.
+    say.groq = no(429, {error:{message:'Rate limit reached. Please try again in 7h12m3.5s'}});
+    assert.deepEqual(await go({hide:['private_page']}), {answer:'ok'});
+    assert.deepEqual(hits, ['groq:openai/gpt-oss-120b', 'cf:@cf/openai/gpt-oss-120b', 'groq:openai/gpt-oss-20b', 'groq:qwen/qwen3.8-27b', 'gemini:gemini-3.8-flash']);
+    assert(!sent.at(-1).b.messages[1].content.includes('intime')); assert.equal(sent.at(-1).key, 'Bearer m'); assert(sent[0].b.messages[1].content.includes('intime')); assert(sent.at(-1).b.max_tokens > 5000);
+    // La fois d'après, personne ne perd de temps avec les IA épuisées, même sur un autre serveur.
+    Relay.forgetRests(e); await go(); assert.deepEqual(hits, ['gemini:gemini-3.8-flash']);
+    // Un texte intime ne va jamais chez Google, et chez OpenRouter seulement sans réutilisation.
+    await go({secret:true}); assert.deepEqual(hits, ['free:openrouter/free']); assert.deepEqual(sent[0].b.provider, {data_collection:'deny'});
+    // Gemini à sec aussi : les modèles gratuits d'OpenRouter ; un hébergeur saturé laisse sa place au suivant.
+    say.gemini = no(429, {error:{details:[{violations:[{quotaId:'GenerateRequestsPerDayPerProjectPerModel-FreeTier'}]}, {retryDelay:'12s'}]}}); say['free:nvidia/nemotron-3.5-super-vl:free'] = no(429, {error:{message:'Provider returned error'}});
+    await go(); assert.deepEqual(hits, ['gemini:gemini-3.8-flash', 'gemini:gemini-3.5-flash-lite', 'free:nvidia/nemotron-3.5-super-vl:free', 'free:openrouter/free']);
+    const w = (await Relay.engines(e)).reduce((o, x) => ({...o, [x.id]:x}), {}); assert.equal(w.groq.state, 'rest'); assert(Math.abs(w.groq.until - Date.now() - 25924500) < 5000); assert.equal(w.cf.state, 'rest'); assert(w.cf.until - Date.now() <= 864e5 + 60000 && new Date(w.cf.until).getUTCHours() === 0);
+    assert.equal(w.gemini.state, 'rest'); assert.equal(new Intl.DateTimeFormat('en-GB', {timeZone:'America/Los_Angeles', hour:'2-digit', hourCycle:'h23'}).format(w.gemini.until), '00'); assert.equal(w.free.state, 'ready'); assert.equal(w.free.today, 2); assert.equal(w.gemini.today, 2); assert.equal(w.paid.state, 'off');
+    // Tout est épuisé : refus immédiat avec l'heure du premier retour, et le payant seulement si on l'a voulu.
+    say.free = say['free:nvidia/nemotron-3.5-super-vl:free'] = no(429, {error:{message:'Rate limit exceeded: free-models-per-day'}}, {'x-ratelimit-reset':String(Date.now() + 36e5)});
+    await assert.rejects(go(), x => x.status === 429 && Math.abs(x.until - Date.now() - 36e5) < 5000); assert(!hits.some(h => h.startsWith('paid')));
+    await assert.rejects(go(), x => x.status === 429 && x.until > Date.now()); assert.deepEqual(hits, []);
+    const rich = {...e, OPENROUTER_PAID:'1'}; await go({secret:true}, rich); assert.deepEqual(hits, ['paid:openai/gpt-oss-120b']); assert.equal(sent[0].b.provider.data_collection, 'deny');
+    say.paid = no(402); await assert.rejects(go({}, rich)); assert.equal((await Relay.engines(rich)).find(x => x.id === 'paid').state, 'credit');
+    // Le bouton d'essai réveille celles qui marchent, sans attendre l'heure prévue.
+    delete say.groq; delete say.gemini; cloud = async () => ({response:'{"ok":true}'}); const tried = await Relay.ping(e);
+    assert.deepEqual(tried.map(x => [x.id, x.state, x.said]), [['groq', 'rest', 'ok'], ['cf', 'ready', 'ok'], ['gemini', 'ready', 'ok'], ['free', 'rest', 'no'], ['paid', 'off', undefined]].map(x => x[0] === 'groq' ? ['groq', tried[0].state, 'ok'] : x));
+  } finally { globalThis.fetch = before; console.warn = quiet; }
+});
+await test('relais : clé refusée, panne, texte trop long, lenteur, une seule IA branchée', async () => {
+  const before = globalThis.fetch, hits = [], say = {}, quiet = console.warn; console.warn = () => {};
+  globalThis.fetch = async (url, o) => { const b = JSON.parse(o.body); hits.push(b.model); return say[b.model] ? say[b.model](o) : say.all ? say.all(o) : Response.json({choices:[{message:{content:'<think>{hm}</think>```json\n{"answer":"ok"}\n```'}}]}); };
+  const make = async (x = {}) => { const db = d1(); await open(db); hits.length = 0; for (const k in say) delete say[k]; return {DB:db, GROQ_API_KEY:'g', GEMINI_API_KEY:'m', ...x}; }, route = ['groq:openai/gpt-oss-120b', 'groq:openai/gpt-oss-20b'], go = (e, x) => Relay.chat(e, route, {system:'s', user:'q', wait:20000, ...x});
+  try {
+    let e = await make(); say['openai/gpt-oss-120b'] = () => new Response('{}', {status:401}); assert.deepEqual(await go(e), {answer:'ok'}); assert.deepEqual(hits, ['openai/gpt-oss-120b', 'gemini-3.8-flash'], 'une clé refusée vaut pour tout le fournisseur'); assert.equal((await Relay.engines(e))[0].state, 'key');
+    e = await make(); say['openai/gpt-oss-120b'] = () => new Response('{}', {status:413}); await go(e); assert.deepEqual(hits, ['openai/gpt-oss-120b', 'openai/gpt-oss-20b']); await go(e); assert.equal(hits[2], 'openai/gpt-oss-120b', 'trop long n’est pas épuisé');
+    e = await make(); say['openai/gpt-oss-120b'] = () => new Response('oups', {status:500}); say['openai/gpt-oss-20b'] = () => Response.json({choices:[{message:{content:'du blabla'}}]}); await go(e); assert.equal(hits.length, 3);
+    e = await make(); say['openai/gpt-oss-120b'] = () => { throw Object.assign(new Error('lent'), {name:'TimeoutError'}); }; await go(e); await go(e); assert.deepEqual(hits, ['openai/gpt-oss-120b', 'openai/gpt-oss-20b', 'openai/gpt-oss-20b'], 'une IA lente passe son tour');
+    e = await make(); say['openai/gpt-oss-120b'] = () => Response.json({choices:[{message:{content:'{}'}}]}); assert.deepEqual(await go(e, {ok:x => !!x.answer}), {answer:'ok'}); assert.equal(hits.length, 2, 'une réponse vide passe au suivant');
+    // Seule et saturée deux secondes : on l'attend au lieu d'échouer.
+    e = await make({GEMINI_API_KEY:''}); let n = 0; say.all = () => ++n <= 3 ? new Response('{}', {status:429, headers:{'retry-after':'1'}}) : Response.json({choices:[{message:{content:'{"answer":"enfin"}'}}]}); const t = Date.now(); assert.deepEqual(await go(e), {answer:'enfin'}); assert(Date.now() - t < 6000);
+    assert.equal(Relay.hasModel({}), false); assert.equal(Relay.hasModel({GEMINI_API_KEY:'x'}), true); await assert.rejects(go({}), x => x.status === 503);
+    // Une photo : aucun modèle de texte seul, et toujours l'image avec.
+    e = await make(); let img; say['gemini-3.8-flash'] = o => { img = JSON.parse(o.body).messages[1].content; return Response.json({choices:[{message:{content:'{"text":"lu"}'}}]}); }; await Relay.chat(e, ['cf:@cf/google/gemma-4-26b-a4b-it'], {system:'s', user:'q', image:'data:image/png;base64,AA=='}); assert.equal(img[1].type, 'image_url'); assert.deepEqual(hits, ['gemini-3.8-flash']);
+  } finally { globalThis.fetch = before; console.warn = quiet; }
+});
+await test('réglages : l’état des IA se lit et s’essaie, sans rien dire des clés', async () => {
+  let r = await call('engines'), x = await r.json(); assert.equal(r.status, 200); assert.equal(x.engines[0].name, 'Groq'); assert(!JSON.stringify(x).includes('mock'));
+  assert.equal((await call('engines', {jwt:null})).status, 401); assert.equal((await call('engines', {method:'POST', body:{}, headers:{origin:'https://evil.test'}})).status, 403);
+  model = {ok:true}; x = await (await call('engines', {method:'POST', body:{}})).json(); assert.equal(x.engines[0].said, 'ok'); assert.equal(x.engines.find(i => i.id === 'gemini').state, 'off');
+  model = new Response(JSON.stringify({error:{message:'try again in 3h'}}), {status:429}); r = await call('ask', {method:'POST', body:{question:'x', calendar:{events:[]}}}); assert.equal(r.status, 429); assert((await r.json()).until > Date.now() + 1e7);
+});
+
 console.log('\nTous les tests passent.');
