@@ -23,7 +23,7 @@ await test('page : script valide, libellés Aronai, scripts intégrables', () =>
   assert.equal(html.split('<script src="core.js"></script>').length, 2);
   const ids = [...html.split('<script src="core.js"')[0].matchAll(/\sid="([^"]+)"/g)].map(m => m[1]);
   assert.equal(new Set(ids).size, ids.length, 'identifiants en double');
-  for (const [, id] of script.matchAll(/byId\('([\w-]+)'\)/g)) assert(ids.includes(id) || ['quit-demo', 'essay-fb'].includes(id), 'élément absent : ' + id);
+  for (const [, id] of script.matchAll(/byId\('([\w-]+)'\)/g)) assert(ids.includes(id) || ['quit-demo', 'essay-fb', 'plan-files'].includes(id), 'élément absent : ' + id);
 });
 await test('tableau de bord : catégories et durées', () => {
   const code = script.slice(script.indexOf('  function plateEvent'), script.indexOf('  function renderPlate'));
@@ -405,7 +405,7 @@ await test('learning: questions, plan, lesson and ideas are checked before reach
   await post('questions', {want:'transformers', docs:['paper']}, other); assert.equal(sent().documents.length, 0);
   model = {topic:'Transformers', area:'nope', summary:'S', goal:'Ship it', deadline:'2020-01-01', lessons:[{title:'1. Attention', aim:'a', minutes:500, points:['x', 3]}, {title:'attention', minutes:30}, {title:'Heads', minutes:'33'}, {title:''}]};
   r = await (await post('plan', {want:'transformers', docs:['paper'], answers:[{q:'Level?', a:'Some'}, {q:'Skipped', a:''}], today:'2026-12-28', week:'5 h'})).json();
-  assert.deepEqual(r.lessons, [{title:'Attention', aim:'a', minutes:120, points:['x']}, {title:'Heads', aim:'', minutes:35, points:[]}]); assert.equal(r.area, 'curiosity'); assert.equal(r.deadline, ''); assert.equal(sent().answers.length, 1); assert.match(sent().documents[0].text, /Multi-head/);
+  assert.deepEqual(r.lessons, [{title:'Attention', aim:'a', minutes:120, points:['x'], from:''}, {title:'Heads', aim:'', minutes:35, points:[], from:''}]); assert.equal(r.area, 'curiosity'); assert.equal(r.deadline, ''); assert.equal(sent().answers.length, 1); assert.match(sent().documents[0].text, /Multi-head/);
   model = {topic:'X', lessons:[]}; assert.equal((await post('plan', {want:'x y'})).status, 502);
   model = {topic:'X', lessons:[], note:'I can’t help with that.'}; assert.equal((await (await post('plan', {want:'x y'})).json()).note, 'I can’t help with that.');
   // A lesson is free text, long enough to be useful, then kept for quizzes.
@@ -414,6 +414,18 @@ await test('learning: questions, plan, lesson and ideas are checked before reach
   assert.equal((await call('text/l1')).status, 404); await call('text/l1', {method:'PUT', body:r.text, headers:{'content-type':'text/plain'}}); assert.equal(await (await call('text/l1')).text(), r.text); assert.equal((await call('text/l1', {jwt:other})).status, 404);
   model = {ideas:[{title:'A', why:'b', want:'c'}, {title:''}, {title:'B'}]}; assert.equal((await (await post('ideas', {})).json()).ideas.length, 2);
   await call('docs/paper', {method:'DELETE'});
+});
+await test('learning from files: the whole file feeds the plan, each lesson gets its exact pages', async () => {
+  const {skim, pagesOf} = await import('./lib/docs.mjs'), db = d1(), e = {...env, DB:db}, api = (p, o = {}) => call(p, {...o, e}), sent = () => JSON.parse(groq.messages[1].content);
+  const pages = Array.from({length:40}, (_, i) => ['p. ' + (i + 1), 'Page ' + (i + 1) + ' explains topic number ' + (i + 1) + ' in depth. ' + ('Detail ' + (i + 1) + '. ').repeat(70)]);
+  await api('docs/book', {method:'POST', body:{name:'RL book', kind:'livre', course:'RL'}}); await api('docs/book/chunks?from=0', {method:'PUT', body:pages}); await api('docs/book/done', {method:'POST', body:{}});
+  let [f] = await skim(db, 'client@exemple.fr', ['book'], 6000); if (!f) { const u = (await db.prepare('SELECT user FROM docs').first()).user; [f] = await skim(db, u, ['book'], 6000); }
+  assert(f.body.length <= 6000); for (const n of [1, 13, 25, 37]) assert(f.body.includes('(p. ' + n + ')') || f.body.includes('p. ' + (n + 1)), 'page ' + n);
+  const user = (await db.prepare('SELECT user FROM docs').first()).user, got = await pagesOf(db, user, 'RL', 'RL book, p. 12–14');
+  assert.equal(got[0].loc, 'p. 12–14'); assert(got[0].body.includes('topic number 13') && !got[0].body.includes('topic number 15')); assert.equal((await pagesOf(db, user, 'RL', '')).length, 0); assert.equal((await pagesOf(db, user, 'Other', 'RL book, p. 1')).length, 0); assert.equal((await pagesOf(db, 'x@y.z', 'RL', 'RL book, p. 1')).length, 0);
+  let seen = ''; const ai = {...e, GROQ_API_KEY:'', AI:{run:async (m, o) => { seen = o.messages[1].content; return {response:'A lesson. '.repeat(100)}; }}};
+  await call('ai/lesson', {method:'POST', body:{title:'Bandits', course:'RL', topic:'RL', from:'RL book, p. 12–14', points:['topic']}, e:ai}); const docs = JSON.parse(seen).documents; assert.equal(docs[0].where, 'p. 12–14'); assert(docs[0].text.includes('topic number 14'));
+  model = {topic:'RL', lessons:[{title:'Bandits', from:'RL book, p. 1–4'}]}; const r = await (await api('ai/plan', {method:'POST', body:{want:'the file', docs:['book']}})).json(); assert.equal(r.lessons[0].from, 'RL book, p. 1–4'); assert(sent().documents[0].text.length > 15000);
 });
 await test('Aronai: to-do and learning proposals are cleaned like the others', async () => {
   model = {answer:'Here:\n\n```python\nprint("hi")\n```', actions:[{type:'task', title:'Send report', due:'tomorrow'}, {type:'task', title:''}, {type:'done', id:'t2'}, {type:'learn', topic:'Rust'}, {type:'wipe'}]};

@@ -1129,8 +1129,10 @@ select { appearance:none; -webkit-appearance:none; padding-right:32px!important;
 /* ---------- Learning, to-dos, lessons ---------- */
 #learn-box { display:grid; gap:14px; margin:0 0 26px; padding:20px; border-radius:var(--r); background:var(--surface); --btn:var(--surface-2); max-width:760px; } #learn-box[data-over="true"] { outline:2px solid var(--accent); }
 #learn-box h2 { margin:0; font:700 22px/1.2 var(--font-body); letter-spacing:-.02em; } #learn-box textarea { min-height:88px; font-size:17px; line-height:1.4; resize:vertical; }
-.learn-acts { display:flex; align-items:center; gap:10px; } .learn-acts .btn-primary { margin-left:auto; } .learn-acts label.btn { position:relative; cursor:pointer; } .learn-acts label.btn:focus-within { outline:2px solid var(--ink); outline-offset:2px; }
-#learn-files { display:flex; flex-wrap:wrap; gap:8px; } .file-chip { display:inline-flex; align-items:center; gap:7px; max-width:100%; min-height:36px; padding:4px 4px 4px 11px; border-radius:99px; background:var(--surface-2); font-size:14px; } .file-chip>span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .file-chip .symbol { width:16px; height:16px; flex:none; } .file-chip button { width:30px; height:30px; border:0; border-radius:15px; background:none; color:var(--muted); font-size:18px; line-height:1; cursor:pointer; } .file-chip[data-error] { color:var(--ink); }
+.learn-acts { display:flex; align-items:center; gap:10px; } .learn-acts .btn-primary { margin-left:auto; }
+#learn-files { padding-left:14px; border-radius:16px; background:var(--surface-2); } .file-row { display:flex; align-items:center; gap:12px; min-height:58px; border-top:1px solid var(--border); } .file-row:first-child { border-top:0; } .file-row>.symbol { flex:none; width:21px; height:21px; color:var(--muted); } .file-row>span { flex:1; min-width:0; display:grid; gap:1px; padding:9px 0; } .file-row strong { font-size:15px; font-weight:500; overflow-wrap:anywhere; } .file-row small { font-size:14px; color:var(--muted); } .file-row[data-state="read"] small { color:var(--ok); } .file-row[data-state="error"] small { color:var(--danger); } .file-row .btn { color:var(--muted); background:none; } .file-row .btn .symbol { width:15px; height:15px; }
+.learn-drop { position:relative; display:flex; align-items:center; gap:14px; min-height:64px; padding:12px 16px; border:1.5px dashed var(--border); border-radius:16px; cursor:pointer; } .learn-drop .symbol { flex:none; width:24px; height:24px; color:var(--ink); } .learn-drop span { display:grid; gap:2px; } .learn-drop strong { font-size:16px; font-weight:600; } .learn-drop small { font-size:14px; line-height:1.35; color:var(--muted); } .learn-drop:focus-within { outline:2px solid var(--ink); outline-offset:2px; } @media(hover:hover){ .learn-drop:hover { background:var(--surface-2); } }
+.understood { display:grid; gap:8px; padding:16px 18px; border-radius:18px; background:var(--wash); } .understood h3 { margin:0; font:600 15px/1.3 var(--font-body); color:var(--ink); } .understood p { margin:0; font-size:15px; line-height:1.45; } .understood p b { font-weight:600; } .plan-list .plan-src { font-size:14px; color:var(--muted); }
 #learn-error:empty { display:none; } #learn-resume { justify-content:space-between; align-items:center; font-size:15px; } #learn-resume .btn { min-height:36px; padding:6px 14px; }
 #todo { margin-top:18px; } #todo .rows { padding-left:8px; } #todo .sec-h .btn { min-height:44px; } .todo-row,.todo-edit { display:flex; align-items:center; gap:4px; min-height:54px; border-top:1px solid var(--line); } .todo-row:first-child,.todo-edit:first-child { border-top:0; }
 .todo-check { position:relative; flex:none; width:44px; height:44px; display:grid; place-items:center; border:0; background:none; color:var(--on-accent); cursor:pointer; } .todo-check::before { content:""; position:absolute; inset:10px; border:2px solid var(--hole); border-radius:12px; } .todo-check[aria-checked="true"]::before { border-color:var(--accent); background:var(--accent); } .todo-check .symbol { position:relative; width:15px; height:15px; stroke-width:3; }
@@ -1255,8 +1257,9 @@ select { appearance:none; -webkit-appearance:none; padding-right:32px!important;
     <form id="learn-box">
       <h2><label for="learn-want">What do you want to learn?</label></h2>
       <textarea id="learn-want" rows="3" maxlength="2000" placeholder="How transformers work, enough to build one from scratch"></textarea>
-      <div id="learn-files" hidden></div>
-      <div class="learn-acts"><label class="btn icon-btn" for="learn-file" data-symbol="plus" title="Add files"><span class="sr">Add files</span><input type="file" id="learn-file" class="sr-file" multiple></label><button type="button" class="btn" id="learn-ideas">Surprise me</button><button class="btn btn-primary">Make a plan</button></div>
+      <label class="learn-drop" for="learn-file" data-symbol="upload"><span><strong>Add files to learn from</strong><small>PDF, Word, slides, photos, notes or code. Aronai reads them first.</small></span><input type="file" id="learn-file" class="sr-file" multiple></label>
+      <div id="learn-files" aria-live="polite" hidden></div>
+      <div class="learn-acts"><button type="button" class="btn" id="learn-ideas">Surprise me</button><button class="btn btn-primary">Make a plan</button></div>
       <div class="error" id="learn-error" role="alert"></div>
       <div id="learn-resume" class="alert-line" hidden></div>
     </form>
@@ -1655,7 +1658,7 @@ select { appearance:none; -webkit-appearance:none; padding-right:32px!important;
   <p class="hint">Write it the way you would say it. “Gym every Tuesday from 6pm to 7:30pm” works too.</p>
   <div class="error" id="add-error" role="status"></div>
   <div class="add-list">
-    <button type="button" id="add-learn" data-symbol="book"><span><strong>Something to learn</strong><small>Describe it, Aronai makes the plan</small></span></button>
+    <button type="button" id="add-learn" data-symbol="book"><span><strong>Something to learn</strong><small>Describe it or add files, Aronai makes the plan</small></span></button>
     <button type="button" id="add-task" data-symbol="check"><span><strong>To-do</strong><small>No fixed time needed</small></span></button>
     <button type="button" id="add-exam" data-symbol="award"><span><strong>Goal</strong><small>Learning is scheduled before it</small></span></button>
     <button type="button" data-upload data-symbol="file" class="add-noia"><span><strong>File for Aronai</strong><small>Paper, docs, notes, code…</small></span></button>
@@ -2731,7 +2734,7 @@ select { appearance:none; -webkit-appearance:none; padding-right:32px!important;
     top.appendChild(nx);
     row.appendChild(top);
     var mins = chapterMinutes(c);
-    if (c.made) row.appendChild(el('span', 'chap-size', (c.aim ? c.aim + ' ' : '') + 'About ' + fmtMin(mins || 45) + '.'));
+    if (c.made) row.appendChild(el('span', 'chap-size', (c.aim ? c.aim + ' ' : '') + (c.src ? 'From ' + c.src + '. ' : '') + 'About ' + fmtMin(mins || 45) + '.'));
     else if (c.pages || mins) {
       var u = c.unit === 'diapo' ? 'slide' : 'page';
       row.appendChild(el('span', 'chap-size', (c.from ? (u === 'slide' ? 'slides ' : 'p. ') + c.from + (c.to > c.from ? '-' + c.to : '') : (c.pages || '?') + ' ' + u + (c.pages === 1 ? '' : 's')) + (c.words ? ', ' + fmtWords(c.words) : '') + (mins ? ', about ' + fmtMin(mins) + ' of reading' : '')));
@@ -7168,7 +7171,7 @@ select { appearance:none; -webkit-appearance:none; padding-right:32px!important;
     }
     if (/^(audio|video)\//.test(f.type) || /\.(mp3|m4a|wav|mp4|mov|avi)$/.test(n)) return Promise.reject({ code: 'media' });
     if (/\.pdf$/.test(n) || /pdf$/.test(f.type)) return readPdfPages(f, job);
-    if (/\.(docx|pptx|doc|ppt)$/.test(n)) return readCourseFile(f).then(function (d) { return { label: d.unit === 'diapo' ? 'diapo' : 'p.', pages: d.pages }; });
+    if (/\.(docx|pptx|doc|ppt)$/.test(n)) return readCourseFile(f).then(function (d) { return { label: d.unit === 'diapo' ? 'slide' : 'p.', pages: d.pages }; });
     if (/\.xlsx$/.test(n)) return readXlsx(f);
     if (/\.(odt|odp|ods)$/.test(n)) return readOdt(f);
     if (/\.(zip|rar|7z|exe|dmg|pages|key|numbers|epub|xls)$/.test(n)) return Promise.reject({ code: 'format' });
@@ -7805,18 +7808,28 @@ select { appearance:none; -webkit-appearance:none; padding-right:32px!important;
   try { pl = JSON.parse(localStorage.getItem(PLAN_KEY)); } catch (e) {}
   function keepPlan() { try { if (pl) localStorage.setItem(PLAN_KEY, JSON.stringify(Object.assign({}, pl, { jobs: undefined }))); else localStorage.removeItem(PLAN_KEY); } catch (e) {} }
   var box0 = { files: [] };
+  function fileState(f) { var r = f.read; return f.error ? ['error', f.error] : !f.saved ? ['work', f.status ? f.status.replace(/^Opening$/, 'Opening') + '…' : 'Opening…'] : f.over ? r && r.state === 'fini' ? ['read', 'Read and understood'] : ['saved', r && r.wait === 'jour' ? 'Partly read, the rest tomorrow' : 'Text saved'] : ['work', r && r.total ? r.done >= r.total ? 'Putting it all together…' : 'Reading, part ' + (r.done + 1) + ' of ' + r.total : 'Reading…']; }
   function learnFiles() {
     var b = byId('learn-files'); b.textContent = ''; b.hidden = !box0.files.length;
-    box0.files.forEach(function (f) { var c = el('span', 'file-chip'); c.appendChild(symbol('file')); c.appendChild(el('span', null, f.name + (f.error ? ': ' + f.error : f.saved ? '' : ', saving…'))); if (f.error) c.dataset.error = 'true'; var x = el('button', null, '×'); x.type = 'button'; x.setAttribute('aria-label', 'Remove ' + f.name); x.addEventListener('click', function () { box0.files = box0.files.filter(function (y) { return y !== f; }); f.dropped = true; learnFiles(); }); c.appendChild(x); b.appendChild(c); });
+    box0.files.forEach(function (f) {
+      var s = fileState(f), r = el('div', 'file-row'), t = el('span'), x = button('', 'icon-btn', function () { f.dropped = true; box0.files = box0.files.filter(function (y) { return y !== f; }); if (f.saved) forgetFile(f); learnFiles(); });
+      r.dataset.state = s[0]; t.append(el('strong', null, f.name), el('small', null, s[1])); x.setAttribute('aria-label', 'Remove ' + f.name); x.appendChild(symbol('close')); r.append(symbol('file'), t, x); b.appendChild(r);
+    });
+    var w = byId('plan-files'); if (w) { w.textContent = ''; (pl && pl.jobs || []).forEach(function (f) { var s = fileState(f), r = el('div', 'file-row'), t = el('span'); r.dataset.state = s[0]; t.append(el('strong', null, f.name), el('small', null, s[1])); r.append(symbol('file'), t); w.appendChild(r); }); }
   }
-  // The text is saved right away and helps design the plan. The full reading goes on in the background.
+  function forgetFile(f) { api('docs/' + f.id, { method: 'DELETE' }).catch(function () {}); }
+  // The text is saved, then Aronai reads the whole file and writes down what it understood. The plan is built from that.
   function attach(files) {
     var list = Array.prototype.slice.call(files || []); if (!list.length) return;
     if (!remote.on) { toast('Adding files needs a connection.', 5000); return; }
-    var imgs = list.filter(function (f) { return /^image\//.test(f.type); }), rest = list.filter(function (f) { return imgs.indexOf(f) < 0; });
+    var imgs = list.filter(function (f) { return /^image\//.test(f.type); }), rest = list.filter(function (f) { return imgs.indexOf(f) < 0; }), room = Math.max(0, 3 - box0.files.length);
     var make = function (fs, name) { return { id: uid(), name: name.replace(/\.[a-z0-9]{2,5}$/i, '').replace(/_+/g, ' ').trim() || 'File', kind: '', course: '', files: fs, p: 0, quick: true }; };
-    var jobs = rest.slice(0, 5).map(function (f) { return make([f], f.name); }); if (imgs.length) jobs.push(make(imgs.slice(0, MAX_SCAN), imgs.length > 1 ? 'Photos from ' + shortDate(todayKey()) : imgs[0].name));
-    jobs.forEach(function (j) { box0.files.push(j); j.ready = new Promise(function (ok) { runJob(j).then(function () { j.saved = true; }, function (e) { j.error = DOC_ERRORS[e && e.code] || 'couldn’t be read.'; }).then(function () { if (j.dropped && j.saved) api('docs/' + j.id, { method: 'DELETE' }).catch(function () {}); learnFiles(); ok(); }); }); });
+    var jobs = rest.map(function (f) { return make([f], f.name); }); if (imgs.length) jobs.push(make(imgs.slice(0, MAX_SCAN), imgs.length > 1 ? 'Photos from ' + shortDate(todayKey()) : imgs[0].name));
+    if (jobs.length > room) toast('Three files at most for one plan. You can add more to the topic later.', 5000);
+    jobs.slice(0, room).forEach(function (j) {
+      box0.files.push(j);
+      j.ready = runJob(j).then(function () { j.saved = true; learnFiles(); if (j.dropped) { forgetFile(j); return; } if (!aiOn()) return; return learn(j.id, function (x) { j.read = x; learnFiles(); }).then(function () { return api('docs/' + j.id + '/notes'); }).then(function (r) { return r.ok ? r.json() : null; }).then(function (n) { j.summary = n && n.summary || ''; }).catch(function () {}); }, function (e) { j.error = DOC_ERRORS[e && e.code] || 'This file couldn’t be read.'; }).then(function () { j.over = true; learnFiles(); });
+    });
     learnFiles();
   }
   function planError(e) { return e && e.code === 'rate_limited' ? 'Aronai has reached its limit for now. Wait a minute, then try again.' : !remote.on ? 'You’re offline. Try again when you’re back online.' : 'Aronai couldn’t answer. Try again in a moment.'; }
@@ -7827,18 +7840,33 @@ select { appearance:none; -webkit-appearance:none; padding-right:32px!important;
     want = String(want || '').trim(); var err = byId('learn-error'); err.textContent = '';
     if (!want && !(files || []).length) { err.textContent = 'Write what you want to learn, or add a file.'; byId('learn-want').focus(); return; }
     if (!aiOn()) { err.textContent = state.settings.useAI ? 'This needs a connection.' : 'Aronai is turned off. Turn it on in Settings, Advanced settings.'; return; }
-    pl = { want: want || 'What is in the file' + (files.length > 1 ? 's' : '') + ' I added: ' + files.map(function (f) { return f.name; }).join(', '), docs: [], answers: [], step: 'ask', goalId: goal || '' }; pl.jobs = files || [];
+    pl = { auto: !want, want: want || 'Everything important in the file' + (files.length > 1 ? 's' : '') + ' I added: ' + files.map(function (f) { return f.name; }).join(', '), docs: [], answers: [], step: 'ask', goalId: goal || '' }; pl.jobs = files || [];
     askFirst();
   }
   function askFirst() {
-    var run = ++plRun, b = planner('New topic', 'Let me see'); waiting(b, pl.jobs && pl.jobs.length ? 'Looking at your files, then two or three questions.' : 'Two or three questions first.');
-    Promise.all((pl.jobs || []).map(function (j) { return j.ready; })).then(function () {
-      if (pl.jobs) pl.docs = pl.jobs.filter(function (j) { return j.saved && !j.dropped; }).map(function (j) { return { id: j.id, name: j.name }; });
-      return aiCall('questions', { want: pl.want, docs: pl.docs.map(function (d) { return d.id; }), already: subjectNames() });
-    }).then(function (x) { if (run !== plRun) return; pl.topic = x.topic; pl.questions = x.questions; pl.step = 'questions'; keepPlan(); showQuestions(); }, function (e) { if (run === plRun) failed(b, e, askFirst); });
+    var run = ++plRun, jobs = pl.jobs || [], busy = jobs.some(function (j) { return !j.over; }), b = planner('New topic', busy ? 'Reading your files' : 'Let me see');
+    if (busy) {
+      var w = el('div', 'plan-files'); w.id = 'plan-files'; b.append(el('p', null, 'Aronai reads everything before making the plan. A short file takes a few seconds, a long one a few minutes.'), w); learnFiles();
+      var a = el('div', 'actions'); a.appendChild(button('Don’t wait, use what is read', '', go)); b.appendChild(a);
+    } else waiting(b, 'Two or three questions first.');
+    var gone = false;
+    function go() {
+      if (gone || run !== plRun) return; if (jobs.some(function (j) { return !j.saved && !j.error; })) { toast('The text is still being saved. One moment.', 2500); return; }
+      gone = true; var bad = jobs.filter(function (j) { return j.error; }); pl.failed = bad.map(function (j) { return j.name + ': ' + j.error; });
+      if (jobs.length && bad.length === jobs.length && pl.auto) { b.textContent = ''; b.appendChild(el('p', null, bad[0].error)); var a = el('div', 'actions'); a.appendChild(button('Close', 'btn-primary', function () { byId('planner').close(); })); b.appendChild(a); return; }
+      if (jobs.length) pl.docs = jobs.filter(function (j) { return j.saved && !j.dropped; }).map(function (j) { return { id: j.id, name: j.name, kind: j.kind || 'cours', summary: j.summary || '' }; });
+      b = planner('New topic', 'Let me see'); waiting(b, 'Two or three questions first.');
+      aiCall('questions', { want: pl.want, docs: pl.docs.map(function (d) { return d.id; }), already: subjectNames() }).then(function (x) { if (run !== plRun) return; pl.topic = x.topic; pl.questions = x.questions; pl.step = 'questions'; keepPlan(); showQuestions(); }, function (e) { if (run === plRun) failed(b, e, askFirst); });
+    }
+    Promise.all(jobs.map(function (j) { return j.ready; })).then(go);
+  }
+  function understood(b) {
+    var l = pl.docs.filter(function (d) { return d.summary; }); if (!l.length && !(pl.failed || []).length) return;
+    if (l.length) { var c = el('div', 'understood'); c.appendChild(el('h3', null, l.length > 1 ? 'What I understood from your files' : 'What I understood from your file')); l.forEach(function (d) { var p = el('p'); if (l.length > 1) p.append(el('b', null, d.name + ': ')); p.append(d.summary); c.appendChild(p); }); b.appendChild(c); }
+    (pl.failed || []).forEach(function (t) { b.appendChild(el('p', 'error', t)); });
   }
   function showQuestions() {
-    var b = planner(pl.topic, 'A few quick questions'), rows = pl.questions.map(function (q, n) {
+    var b = planner(pl.topic, 'A few quick questions'); understood(b); var rows = pl.questions.map(function (q, n) {
       var f = el('fieldset', 'ask-q'), old = (pl.answers[n] || {}).a || '', chosen = old, own = el('input'), chips = el('div', 'ask-o'); f.appendChild(el('legend', null, q.q));
       own.type = 'text'; own.maxLength = 300; own.placeholder = 'Or in your own words'; own.setAttribute('aria-label', q.q + ' Your own answer'); if (old && q.options.indexOf(old) < 0) own.value = old;
       var draw = function () { [].forEach.call(chips.children, function (c) { c.setAttribute('aria-pressed', String(c.textContent === chosen && !own.value.trim())); }); };
@@ -7874,7 +7902,7 @@ select { appearance:none; -webkit-appearance:none; padding-right:32px!important;
         var li = el('li'), t = el('textarea'), fit = function () { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; }, s = el('select'), top = el('div', 'plan-top'), acts = el('div', 'plan-acts'); t.rows = 1; t.value = l.title; t.maxLength = 120; t.setAttribute('aria-label', 'Lesson ' + (i + 1)); t.addEventListener('input', function () { l.title = t.value.replace(/\n/g, ' '); fit(); keepPlan(); }); t.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); t.blur(); } }); setTimeout(fit);
         [15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 75, 90, 105, 120].concat([15, 30, 45, 60].indexOf(l.minutes) < 0 ? [l.minutes] : []).filter(function (x, n, all) { return all.indexOf(x) === n; }).sort(function (x, y) { return x - y; }).forEach(function (m) { var o = el('option', null, fmtMin(m)); o.value = m; s.appendChild(o); }); s.value = l.minutes; s.setAttribute('aria-label', 'Time for lesson ' + (i + 1)); s.addEventListener('change', function () { l.minutes = +s.value; keepPlan(); total(); });
         var move = function (n, label, sym) { var u = button('', 'icon-btn btn-quiet', function () { p.lessons.splice(i, 1); if (n) p.lessons.splice(i + n, 0, l); keepPlan(); draw(); total(); }); u.setAttribute('aria-label', label + ' lesson ' + (i + 1)); u.appendChild(symbol(sym)); if (n < 0 && !i) u.disabled = true; if (!n && p.lessons.length < 2) u.disabled = true; return u; };
-        acts.append(s, move(-1, 'Move up', 'up'), move(0, 'Remove', 'close')); top.append(t); li.appendChild(top); if (l.aim) li.appendChild(el('p', null, l.aim)); li.appendChild(acts);
+        acts.append(s, move(-1, 'Move up', 'up'), move(0, 'Remove', 'close')); top.append(t); li.appendChild(top); if (l.aim) li.appendChild(el('p', null, l.aim)); if (l.from) li.appendChild(el('p', 'plan-src', 'From ' + l.from)); li.appendChild(acts);
         if (l.points.length) { var d = el('details'), ul = el('ul'); d.appendChild(el('summary', null, 'What it covers')); l.points.forEach(function (x) { ul.appendChild(el('li', null, x)); }); d.appendChild(ul); li.appendChild(d); }
         list.appendChild(li);
       });
@@ -7894,10 +7922,10 @@ select { appearance:none; -webkit-appearance:none; padding-right:32px!important;
     if (!sj) { sj = { id: uid(), name: name, formation: p.fid || { career: 'spo', curiosity: 'psy', personal: 'act' }[p.area] || state.formations[0].id, source: 'aronai', added: today }; if (!state.formations.some(function (f) { return f.id === sj.formation; })) sj.formation = state.formations[0].id; state.subjects.push(sj); }
     sj.hidden = false; delete sj.off; sj.plan = { want: pl.want, goal: p.goal.trim(), answers: pl.answers.filter(function (x) { return x.a; }) };
     var order = subjectChapters(sj.name).reduce(function (m, c) { return Math.max(m, c.order || 0); }, 0);
-    lessons.forEach(function (l) { state.chapters.push({ id: uid(), course: sj.name, formation: sj.formation, name: l.title.trim(), aim: l.aim, points: l.points, mins: l.minutes, made: true, received: today, stage: 0, stamps: { recu: today }, reviews: 0, order: ++order }); });
+    lessons.forEach(function (l) { state.chapters.push({ id: uid(), course: sj.name, formation: sj.formation, name: l.title.trim(), aim: l.aim, points: l.points, src: l.from || '', mins: l.minutes, made: true, received: today, stage: 0, stamps: { recu: today }, reviews: 0, order: ++order }); });
     if (pl.goalId && eventById(pl.goalId)) examData({ id: pl.goalId }).subjectId = sj.id;
     else if (p.deadline) { var id = uid(); state.events.push({ id: id, date: p.deadline, start: '', end: '', allDay: true, title: p.goal.trim() || name, kind: 'examen', formation: sj.formation, room: '', teacher: '', source: 'aronai' }); state.exams[id] = { subjectId: sj.id }; }
-    pl.docs.forEach(function (d) { var known = docs.list.filter(function (x) { return x.id === d.id; })[0]; docApi(d.id, 'PATCH', { name: d.name, kind: known ? known.kind : 'cours', course: sj.name }).catch(function () {}); });
+    pl.docs.forEach(function (d) { var known = docs.list.filter(function (x) { return x.id === d.id; })[0]; docApi(d.id, 'PATCH', { name: d.name, kind: known ? known.kind : d.kind || 'cours', course: sj.name }).catch(function () {}); });
     if (pl.docs.length) setTimeout(loadDocs, 1500);
     pl = null; keepPlan(); box0.files = []; byId('learn-want').value = ''; Object.keys(openCourses).forEach(function (k) { setOpen(k, false); }); setOpen(sj.id, true);
     byId('planner').close(); volet = 'etudes'; view = 'courses'; planWeek(true); learnBox();
@@ -7940,7 +7968,7 @@ select { appearance:none; -webkit-appearance:none; padding-right:32px!important;
     if (writing[c.id]) return writing[c.id];
     if (!aiOn()) return Promise.reject({ code: 'needs_ai' });
     var all = subjectChapters(c.course), i = all.indexOf(c), sj = subjectByKey(skey(c.course)) || {}, p = sj.plan || {}, names = function (l) { return l.map(function (x) { return x.name; }); };
-    return writing[c.id] = aiCall('lesson', { course: c.course, topic: c.course, goal: p.goal || p.want || '', answers: p.answers || [], title: c.name, aim: c.aim || '', points: c.points || [], minutes: c.mins || 45, before: names(all.slice(Math.max(0, i - 10), i)), after: names(all.slice(i + 1, i + 6)), wish: wish || '' }).then(function (x) {
+    return writing[c.id] = aiCall('lesson', { course: c.course, topic: c.course, goal: p.goal || p.want || '', answers: p.answers || [], title: c.name, aim: c.aim || '', points: c.points || [], from: c.src || '', minutes: c.mins || 45, before: names(all.slice(Math.max(0, i - 10), i)), after: names(all.slice(i + 1, i + 6)), wish: wish || '' }).then(function (x) {
       delete writing[c.id]; texts[c.id] = x.text; var ch = chapterById(c.id); if (ch) { ch.words = wordCount(x.text); } storeTexts([{ id: c.id, text: x.text }]); return x.text;
     }, function (e) { delete writing[c.id]; throw e; });
   }

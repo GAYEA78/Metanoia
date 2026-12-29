@@ -4,7 +4,7 @@ import {routes as ai, understand, aboutTime} from './lib/ai.mjs';
 import {hasModel} from './lib/model.mjs';
 import {open_ as widget, listLinks, newLink, dropLinks, saveScores} from './lib/widgets.mjs';
 import {workout} from './lib/workout.mjs';
-import {listDocs, startDoc, addChunks, endDoc, editDoc, dropDoc, readDoc, adoptChapters, search, gather, skim} from './lib/docs.mjs';
+import {listDocs, startDoc, addChunks, endDoc, editDoc, dropDoc, readDoc, adoptChapters, search, gather, skim, pagesOf} from './lib/docs.mjs';
 import {step, readNotes, retry, carryOn, allowed} from './lib/read.mjs';
 import {similar, forget, hasVectors} from './lib/vectors.mjs';
 import {readFeed} from './lib/ics.mjs';
@@ -80,8 +80,12 @@ async function api(request, env, url) {
       await open(db);
       try {
         const ids = Array.isArray(body.docs) ? body.docs.filter(x => typeof x === 'string') : [];
-        if (name !== 'lesson') found = await skim(db, user, ids, name === 'plan' ? 4400 : 1600);
-        else if (body.course) found = (await search(db, user, [body.title, ...(Array.isArray(body.points) ? body.points : [])].join(' ').slice(0, 700), {course:String(body.course).slice(0, 120), limit:4, budget:6000, near})).filter(f => f.kind !== 'chapitre');
+        if (name !== 'lesson') found = await skim(db, user, ids, name === 'plan' ? 24000 : 6000);
+        else if (body.course) {
+          const course = String(body.course).slice(0, 120), exact = await pagesOf(db, user, course, String(body.from || '').slice(0, 200)), have = exact.reduce((n, f) => n + f.body.length, 0);
+          const more = have > 7000 ? [] : (await search(db, user, [body.title, ...(Array.isArray(body.points) ? body.points : [])].join(' ').slice(0, 700), {course, limit:5, budget:10000 - have, near})).filter(f => f.kind !== 'chapitre' && !exact.some(x => x.doc === f.doc && f.n >= x.n && f.n <= x.n + 12));
+          found = [...exact, ...more];
+        }
       } catch (e) { console.error('learning', e?.message); }
     }
     return reply(200, await ai[name](env, body, text, found, library));
