@@ -14,6 +14,7 @@ This is the `aronastan` branch of the Metanoia repository. It is a separate app:
 | `corps.js`, `corps/` | 3D body of the Gym tab, muscles of each exercise (licence in `corps/LICENCE.txt`) |
 | `tools.js` | Mental tools: the quiet line of each page, the thinking traps, the six steps, the words that call for a person first |
 | `aimcore.js` | Aim training without a screen: sensitivity, crosshair codes, difficulty, coach, plan of the day |
+| `rifle.js` | The rifle in the hand: original shape, eight skins painted by a shader, picker previews |
 | `aim.js` | Its arena: WebGL 2, raw mouse, the eleven drills, sounds |
 | `images.js` | The 150 pictures and their lines, drawn by the app |
 | `widget/` | iPhone widget script (Scriptable), muscle layers and pictures |

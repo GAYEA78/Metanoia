@@ -20,6 +20,14 @@
   // A bank card is 8.56 cm long: the counts it takes give the real DPI of the mouse.
   var DPIS = [400, 450, 500, 600, 800, 900, 1000, 1200, 1500, 1600, 1800, 2000, 2400, 3000, 3200, 4000, 6400, 8000, 12800, 16000];
   function dpiFrom(counts) { var d = Math.abs(counts) / (8.56 / 2.54), best = DPIS.reduce(function (a, b) { return Math.abs(Math.log(b / d)) < Math.abs(Math.log(a / d)) ? b : a; }); return Math.abs(best / d - 1) < 0.07 ? best : Math.round(d / 10) * 10; }
+  // How much the browser stretches the mouse: what it counted against what the mouse really sends over that length. No browser is off by more than about 2: beyond that, the slide was cut short.
+  function stretch(counts, cm, dpi) { var k = Math.abs(counts) / (cm / 2.54 * dpi); if (!(k > 0.42 && k < 2.6)) return { bad: k < 1 ? 'short' : 'long', dpi: Math.round(k * dpi / 10) * 10 }; var near = [0.5, 2 / 3, 0.8, 1, 1.25, 1.5, 1.75, 2, 2.25, 2.5].reduce(function (a, b) { return Math.abs(Math.log(b / k)) < Math.abs(Math.log(a / k)) ? b : a; }); return { k: Math.abs(near / k - 1) < 0.045 ? near : Math.round(k * 100) / 100, dpi: Math.round(k * dpi / 10) * 10 }; }
+  // A correction that no browser needs came from a failed check: it goes, with the runs played at that speed. "old" keeps them, out of the levels.
+  function mend(aim) {
+    if (!aim || aim.scale === undefined || aim.scale >= 0.4 && aim.scale <= 2.5) return aim; var a = Object.assign({}, aim), was = a.sens * a.scale; delete a.scale; if (a.sens === 0.03 && a.dpi === 1600) a.sens = 0.09;
+    if (a.days) { a.days = Object.assign({}, a.days); Object.keys(a.days).forEach(function (k) { a.days[k] = Object.assign({}, a.days[k]); delete a.days[k].l; }); } // The levels of these days were those of another speed.
+    a.old = arr(a.runs).concat(arr(a.old)).slice(0, 200); a.runs = []; a.mended = { t: a.old.length ? a.old[0].t : 0, by: Math.round(was / a.sens * 10) / 10 }; return a;
+  }
   function sensWord(sens, dpi) { var e = sens * dpi; return e < 160 ? 'Slower than almost every pro. Fine for tiny corrections, hard for turning around.' : e < 200 ? 'On the slow side of what pros use.' : e <= 400 ? 'Right where most pros play.' : e <= 560 ? 'On the fast side of what pros use.' : 'Much faster than pros. Small corrections are hard at this speed: try a lower one.'; }
 
   // ---------- crosshair ----------
@@ -73,6 +81,8 @@
     place: { name: 'Pre-aim', skill: 'place', weight: 1, secs: 75, what: 'You walk on your own. Keep your crosshair where the next head will appear.', cue: 'Head height, always. Slide along the edge of each wall as you get closer.' }
   };
   var IDS = Object.keys(DRILLS);
+  // Not a drill: an empty room with a line every 15 degrees, to compare the speed of the mouse with the game. It counts nowhere.
+  DRILLS.feel = { name: 'Feel your sensitivity', skill: '', weight: 0, secs: 900, what: '', cue: '' };
   // What one try looks like at a level. "r" gives numbers between 0 and 1. Distances in metres, angles in degrees, times in seconds.
   function size(dist) { return 2 * Math.atan(HEAD / dist) / RAD; }
   // How far from the head a crosshair may wait: a better player keeps it closer, so his level leaves him less time to bring it there.
@@ -122,6 +132,10 @@
     var f = tries.map(function (t) { return t.flick; }).filter(Boolean), pc = function (n, d) { return d ? Math.round(n / d * 100) : 0; }, shots = tries.filter(function (t) { return t.err; }), miss = shots.filter(function (t) { return !t.hit; }), o = { n: tries.length, h: pc(tries.filter(function (t) { return t.hit; }).length, shots.length || tries.length) };
     if (f.length >= 5) { o.r = Math.round(median(f.map(function (x) { return x.react; }))); o.o = pc(f.filter(function (x) { return x.over; }).length, f.length); o.u = pc(f.filter(function (x) { return x.short; }).length, f.length); var w = f.map(function (x) { return x.wait; }).filter(function (x) { return x !== null; }); if (w.length >= 4) o.w = Math.round(median(w)); o.z = Math.round(median(f.map(function (x) { return x.total; }))); }
     if (shots.length >= 5) { o.x = Math.round(mean(shots.map(function (t) { return t.err[0]; })) * 100) / 100; o.y = Math.round(mean(shots.map(function (t) { return t.err[1]; })) * 100) / 100; o.l = pc(miss.filter(function (t) { return t.err[1] < -1; }).length, shots.length); o.e = pc(tries.filter(function (t) { return t.why === 'early'; }).length, tries.length); }
+    // Where it goes wrong: left or right, close or far, at the start or at the end. Only with enough tries on both sides.
+    var rate = function (l) { return pc(l.filter(function (t) { return t.hit; }).length, l.length); }, two = function (a, b, x, y) { if (a.length >= 6 && b.length >= 6) { o[x] = rate(a); o[y] = rate(b); } }, from = tries.filter(function (t) { return t.from; });
+    two(from.filter(function (t) { return t.from[0] < -1; }), from.filter(function (t) { return t.from[0] > 1; }), 'hl', 'hr'); two(from.filter(function (t) { return Math.hypot(t.from[0], t.from[1]) < 9; }), from.filter(function (t) { return Math.hypot(t.from[0], t.from[1]) >= 18; }), 'hn', 'hf'); if (tries.length >= 16) two(tries.slice(0, tries.length >> 1), tries.slice(tries.length >> 1), 'h1', 'h2');
+    if (f.length >= 8) o.ln = Math.round(median(f.map(function (x) { return x.land; })) * 100);
     ['slow', 'moving', 'friend'].forEach(function (k) { var n = tries.filter(function (t) { return t.why === k; }).length; if (n) o[k.charAt(0) === 's' ? 's' : k.charAt(0)] = pc(n, tries.length); }); return o;
   }
 
@@ -155,6 +169,27 @@
     return { to: to, text: d > 0 ? 'For several days you have gone past the target far more often than you stopped short. Try ' + to + ' for two weeks, in the game and here.' : 'For several days you have stopped short far more often than you went past. Try ' + to + ' for two weeks, in the game and here.' };
   }
 
+  // ---------- what Aronai gets to learn from him ----------
+  // The numbers it may follow from one session to the next: name, where to read it, and whether less is better.
+  var WATCH = { hit: ['first-bullet hits, %', 'h', 1], too_far: ['flicks that go too far, %', 'o', -1], too_short: ['flicks that stop short, %', 'u', -1], wait: ['wait on the head before the click, ms', 'w', -1], react: ['time before the first movement, ms', 'r', -1], total: ['time to the shot, ms', 'z', -1], low: ['bullets under the head, %', 'l', -1], placement: ['distance from the head when he appears, degrees', 'p', -1], trail: ['degrees behind a moving target', 'g', -1], burst: ['height of the bursts, degrees', 'k', 0], landing: ['where the first move lands, % of the distance, minus is short', 'ln', 0] };
+  function some(runs, d, k) { return arr(runs).filter(function (r) { return !r.c && (!d || r.d === d) && r[k] !== undefined && r[k] !== null; }).map(function (r) { return r[k]; }); }
+  function round1(v) { return Math.round(v * 10) / 10; }
+  function report(aim, now) {
+    var runs = arr(aim.runs).filter(function (r) { return !r.c; }), L = levels(runs), W = levels(runs, now - 7 * 1440), out = { sensitivity: { value: aim.sens, dpi: aim.dpi, edpi: edpi(aim.sens, aim.dpi), cm_for_full_turn: round1(cm360(aim.sens, aim.dpi)) }, level: L.all, skills: {}, drills: [], faults: [], past_advice: [] }, days = {};
+    runs.forEach(function (r) { if (now - r.t < 14 * 1440) days[Math.floor(r.t / 1440)] = 1; }); out.days_trained_in_14 = Object.keys(days).length;
+    Object.keys(L.skills).forEach(function (k) { out.skills[SKILLS[k][0]] = W.skills[k] === undefined ? { now: L.skills[k] } : { now: L.skills[k], week_ago: W.skills[k] }; });
+    IDS.forEach(function (d) {
+      var l = runs.filter(function (r) { return r.d === d; }).slice(0, 6); if (!l.length) return; var x = { drill: d, name: DRILLS[d].name, levels_old_to_new: l.map(function (r) { return r.v; }).reverse() }, put = function (name, k) { var v = some(l, d, k); if (v.length) x[name] = round1(mean(v)); };
+      put('hit_percent', 'h'); put('before_first_move_ms', 'r'); put('to_the_shot_ms', 'z'); put('too_far_percent', 'o'); put('too_short_percent', 'u'); put('first_move_lands_percent', 'ln'); put('waits_on_head_ms', 'w'); put('under_the_head_percent', 'l'); put('clicked_early_percent', 'e'); put('ran_out_of_time_percent', 's'); put('shot_while_moving_percent', 'm'); put('hit_left', 'hl'); put('hit_right', 'hr'); put('hit_near', 'hn'); put('hit_far', 'hf'); put('hit_first_half', 'h1'); put('hit_second_half', 'h2'); put('degrees_from_head', 'p'); put('degrees_behind', 'g'); put('burst_height_degrees', 'k'); out.drills.push(x);
+    });
+    Object.keys(FIX).forEach(function (k) { var f = FIX[k], s = runs.slice(0, 14).map(function (r) { var c = f[1](r); return isFinite(c) && c > 0 ? [c, r] : null; }).filter(Boolean); if (s.length) out.faults.push({ cost: Math.round(mean(s.map(function (x) { return x[0]; })) * s.length / 3), what: f[0], seen: f[2](s[0][1]) }); }); out.faults = out.faults.sort(function (a, b) { return b.cost - a.cost; }).slice(0, 4).map(function (f) { return { what: f.what, seen: f.seen }; });
+    // Did the last advice work? The same number, before and since.
+    arr(aim.notes).slice(0, 4).forEach(function (n) { var w = WATCH[n.watch], since = w ? some(runs.filter(function (r) { return r.t > n.t; }), n.on || '', w[1]) : []; out.past_advice.push({ days_ago: Math.round((now - n.t) / 1440), advice: n.head, asked: arr(n.todo).map(function (x) { return x.drill + ': ' + x.how; }), followed: w ? w[0] : '', before: n.from, since: since.length ? round1(mean(since)) : null, runs_since: since.length }); });
+    var adv = sensAdvice(runs, aim.sens); out.sensitivity.enough_data_to_change = !!adv; if (adv) out.sensitivity.measured_suggestion = adv.to; return out;
+  }
+  // Where a followed number stands today.
+  function reading(runs, watch, d) { var w = WATCH[watch], l = w ? some(runs, d || '', w[1]).slice(0, 5) : []; return l.length ? round1(mean(l)) : null; }
+
   // ---------- levels ----------
   // A run: { d: drill, t: minutes since 1970, v: level, b: weekly check, c: warm-up with cold hands, never counted in a level, and its digest }. Newest first. A drill's level is that of its last runs, so that one bad day does not erase a month.
   function levels(runs, until) {
@@ -168,13 +203,13 @@
   // ---------- the plan of the day ----------
   function lead(skill) { return IDS.filter(function (d) { return DRILLS[d].skill === skill; }).sort(function (a, b) { return DRILLS[b].weight - DRILLS[a].weight; })[0]; }
   // First time and once a week, every skill is measured. Otherwise: wake up, work on the weakest skills in mixed order, finish with what looks like a match.
-  function plan(runs, minutes, now) {
+  function plan(runs, minutes, now, picks) {
     var L = levels(runs), day = Math.floor(now / 1440), list = [], add = function (d, why, secs) { list.push({ d: d, why: why, secs: secs || DRILLS[d].secs }); }, cost = function () { return list.reduce(function (t, x) { return t + x.secs + 15; }, 0); }, room = minutes * 60, skills = Object.keys(SKILLS), full = arr(runs).filter(function (r) { return r.b; })[0];
     if (!full || now - full.t > 7 * 1440 - 240) { if (minutes >= 10 || !arr(runs).length) { ['react', 'taps', 'micro', 'hold', 'strafe', 'multi', 'peek', 'burst', 'place'].forEach(function (d) { add(d, 'Measured once a week', d === 'react' ? 30 : 45); }); return { list: list, kind: full ? 'check' : 'first', focus: [], minutes: Math.round(cost() / 60) }; } }
     // Weak and important first; a skill not seen for days comes back too.
     var rank = skills.map(function (k) { var last = arr(runs).filter(function (r) { return DRILLS[r.d] && DRILLS[r.d].skill === k; })[0], old = last ? (now - last.t) / 1440 : 9; return { k: k, s: (75 - (L.skills[k] === undefined ? 20 : L.skills[k])) * (0.6 + 2.4 * SKILLS[k][1]) + Math.min(9, old) * 1.6 + ((day * 7 + k.length * 3) % 5) }; }).sort(function (a, b) { return b.s - a.s; }).map(function (x) { return x.k; }), focus = rank.slice(0, minutes < 10 ? 1 : 2), rest = rank.slice(focus.length), fix = coach(runs);
     var main = lead(focus[0]), second = focus[1] && lead(focus[1]), end = focus.indexOf('place') >= 0 ? 'hold' : 'place', short = minutes < 10 ? 45 : 0, pool = [[main, 'Your weakest skill']], more = rest.map(lead).filter(function (d) { return d !== end; });
-    if (second) pool.push([second, 'Your second weakest']); if (fix && fix.drill && fix.drill !== main && fix.drill !== second && DRILLS[fix.drill]) pool.push([fix.drill, 'For this: ' + fix.title.toLowerCase()]); if (more[0]) pool.push([more[0], 'So that it does not slip']); pool.push([main, 'Again, while it is fresh']); if (more[1]) pool.push([more[1], 'To keep it alive']); if (second) pool.push([second, 'Again']); if (more[2]) pool.push([more[2], 'To keep it alive']); pool.push([main, 'Third time: this is where it sticks']);
+    arr(picks).forEach(function (d) { if (IDS.indexOf(d) >= 0 && d !== main && !pool.some(function (x) { return x[0] === d; })) pool.push([d, 'Aronai picked this one for you']); }); if (second && !pool.some(function (x) { return x[0] === second; })) pool.push([second, 'Your second weakest']); if (fix && fix.drill && fix.drill !== main && fix.drill !== second && DRILLS[fix.drill]) pool.push([fix.drill, 'For this: ' + fix.title.toLowerCase()]); if (more[0]) pool.push([more[0], 'So that it does not slip']); pool.push([main, 'Again, while it is fresh']); if (more[1]) pool.push([more[1], 'To keep it alive']); if (second) pool.push([second, 'Again']); if (more[2]) pool.push([more[2], 'To keep it alive']); pool.push([main, 'Third time: this is where it sticks']);
     more.slice(3).forEach(function (d) { pool.push([d, 'To keep it alive']); }); for (var k = 0; k < 3; k++) { pool.push(['track', 'Smooth hand'], [second || main, 'One more round'], [more[k] || 'micro', 'To keep it alive'], [main, 'One more round']); }
     if (minutes >= 10) add('grid', 'Wakes up your hand', 45); var last = DRILLS[end].secs + 15;
     for (var i = 0; i < pool.length; i++) { var d = pool[i][0], prev = list[list.length - 1], secs = short || DRILLS[d].secs; if (prev && prev.d === d) continue; if (cost() + secs + 15 + last > room + 25) break; add(d, pool[i][1], secs); }
@@ -186,5 +221,5 @@
   // ---------- days ----------
   function streak(days, today) { var n = 0, d = Date.parse(today + 'T12:00:00Z'), key = function (t) { return new Date(t).toISOString().slice(0, 10); }; if (!days[key(d)]) d -= 864e5; while (days[key(d)]) { n++; d -= 864e5; } return n; }
 
-  return { YAW: YAW, HFOV: HFOV, HEAD: HEAD, RUN: RUN, STILL: STILL, RATE: RATE, SKILLS: SKILLS, DRILLS: DRILLS, IDS: IDS, TRY: TRY, FIX: FIX, cm360: cm360, edpi: edpi, vfov: vfov, dpiFrom: dpiFrom, sensWord: sensWord, crosshair: crosshair, crossRects: crossRects, bits: bits, pace: pace, react: react, allow: allow, holdTime: holdTime, multiTime: multiTime, stair: stair, fit: fit, walkSpeed: walkSpeed, gridLevel: gridLevel, reactLevel: reactLevel, kick: kick, step: step, flick: flick, digest: digest, coach: coach, sensAdvice: sensAdvice, levels: levels, word: word, plan: plan, warmup: warmup, streak: streak, median: median, mean: mean, clamp: clamp, lerp: lerp, size: size };
+  return { YAW: YAW, HFOV: HFOV, HEAD: HEAD, RUN: RUN, STILL: STILL, RATE: RATE, SKILLS: SKILLS, DRILLS: DRILLS, IDS: IDS, TRY: TRY, FIX: FIX, cm360: cm360, edpi: edpi, vfov: vfov, dpiFrom: dpiFrom, stretch: stretch, mend: mend, report: report, reading: reading, WATCH: WATCH, sensWord: sensWord, crosshair: crosshair, crossRects: crossRects, bits: bits, pace: pace, react: react, allow: allow, holdTime: holdTime, multiTime: multiTime, stair: stair, fit: fit, walkSpeed: walkSpeed, gridLevel: gridLevel, reactLevel: reactLevel, kick: kick, step: step, flick: flick, digest: digest, coach: coach, sensAdvice: sensAdvice, levels: levels, word: word, plan: plan, warmup: warmup, streak: streak, median: median, mean: mean, clamp: clamp, lerp: lerp, size: size };
 });

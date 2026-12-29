@@ -1,5 +1,5 @@
 // The arena of the Aim section: a small 3D engine (WebGL 2), raw mouse input, eleven drills. No picture, map, character or sound of the game is used: everything is drawn and synthesized here.
-// Needs aimcore.js. Used by index.html: Aim.start({ list, sens, … }).
+// Needs aimcore.js and rifle.js. Used by index.html: Aim.start({ list, sens, … }).
 (function (root) {
   'use strict';
   var A = root.AimCore, RAD = Math.PI / 180, EYE = 1.64, HEAD = A.HEAD, clamp = A.clamp, lerp = A.lerp, rnd = Math.random, now = function () { return performance.now(); };
@@ -50,7 +50,7 @@
     function mesh(m) { var a = gl.createVertexArray(); gl.bindVertexArray(a); var b = gl.createBuffer(), i = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(m.v), gl.STATIC_DRAW); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, i); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(m.ix), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 24, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 24, 12); return { a: a, n: m.ix.length }; }
     var f = figure(), inside = cube(); for (var i_ = 0; i_ < inside.ix.length; i_ += 3) { var t_ = inside.ix[i_]; inside.ix[i_] = inside.ix[i_ + 1]; inside.ix[i_ + 1] = t_; } var M = { dome: mesh(inside), cube: mesh(cube()), ball: mesh(bar([0, 0, 0], [0, 0, 0], 1, 24)), body: mesh(f.body), vest: mesh(f.vest), gun: mesh(f.gun) }, W = 1, H = 1, look_ = null;
     var p = { gl: gl, size: function (scale) { var r = canvas.getBoundingClientRect(), k = (root.devicePixelRatio || 1) * scale; W = Math.max(2, Math.round(r.width * k)); H = Math.max(2, Math.round(r.height * k)); if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; } gl.viewport(0, 0, W, H); return W / H; },
-      begin: function (view, eye, theme) { look_ = theme; gl.clearColor(theme.sky[0], theme.sky[1], theme.sky[2], 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.uniformMatrix4fv(u.V, false, view); gl.uniform3fv(u.eye, eye); gl.uniform3fv(u.sky, theme.sky); gl.uniform3fv(u.line, theme.line); gl.uniform2f(u.view, W, H); gl.uniform1f(u.fog, 0.016); },
+      begin: function (view, eye, theme) { look_ = theme; gl.useProgram(prog); gl.clearColor(theme.sky[0], theme.sky[1], theme.sky[2], 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.uniformMatrix4fv(u.V, false, view); gl.uniform3fv(u.eye, eye); gl.uniform3fv(u.sky, theme.sky); gl.uniform3fv(u.line, theme.line); gl.uniform2f(u.view, W, H); gl.uniform1f(u.fog, 0.016); },
       draw: function (name, m, c, o) { o = o || {}; var x = M[name]; gl.bindVertexArray(x.a); gl.uniformMatrix4fv(u.M, false, m); gl.uniform4f(u.color, c[0], c[1], c[2], o.a == null ? 1 : o.a); gl.uniform1f(u.grid, o.grid || 0); gl.uniform1f(u.glow, o.glow ? 1 : 0); gl.uniform1f(u.grow, o.grow || 0); if (o.a != null) gl.enable(gl.BLEND); if (o.grow) gl.cullFace(gl.FRONT); gl.drawElements(gl.TRIANGLES, x.n, gl.UNSIGNED_SHORT, 0); if (o.grow) gl.cullFace(gl.BACK); if (o.a != null) gl.disable(gl.BLEND); },
       px: function () { return H; }, end: function () { var x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } };
     return p;
@@ -63,7 +63,7 @@
     function tone(f, to, len, gain, type, late) { if (!ready()) return; var t = ctx.currentTime + (late || 0), o = ctx.createOscillator(), g = ctx.createGain(); o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + len); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(gain, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + len); o.connect(g); g.connect(out); o.start(t); o.stop(t + len + 0.02); }
     function hiss(len, gain, cut) { if (!ready()) return; var t = ctx.currentTime, s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = noise; f.type = 'lowpass'; f.frequency.value = cut; g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(0.0001, t + len); s.connect(f); f.connect(g); g.connect(out); s.start(t); s.stop(t + len); }
     return {
-      ready: ready, shot: function () { hiss(0.09, 0.32, 2600); tone(170, 60, 0.08, 0.35, 'triangle'); }, head: function () { tone(990, 0, 0.09, 0.3); tone(1485, 0, 0.12, 0.22, 'sine', 0.03); }, body: function () { tone(240, 160, 0.06, 0.25, 'square'); }, no: function () { tone(150, 95, 0.11, 0.22, 'sawtooth'); },
+      ready: ready, shot: function (k) { k = k || 1; hiss(0.09, 0.32, 2600 * k); tone(170 * k, 60 * k, 0.08, 0.35, 'triangle'); }, head: function () { tone(990, 0, 0.09, 0.3); tone(1485, 0, 0.12, 0.22, 'sine', 0.03); }, body: function () { tone(240, 160, 0.06, 0.25, 'square'); }, no: function () { tone(150, 95, 0.11, 0.22, 'sawtooth'); },
       tick: function () { tone(660, 0, 0.06, 0.16); }, go: function () { tone(990, 0, 0.14, 0.2); }, end: function () { tone(520, 0, 0.18, 0.2); tone(780, 0, 0.26, 0.2, 'sine', 0.12); }, close: function () { if (ctx) ctx.close().catch(function () {}); ctx = null; }
     };
   }
@@ -78,9 +78,12 @@
     a.dataset.theme = o.theme || 'day'; a.dataset.free = 'true'; a.setAttribute('role', 'dialog'); a.setAttribute('aria-modal', 'true'); a.setAttribute('aria-label', 'Aim training'); hud.append(hL, hT, hR); a.append(gc, xc, hud, note, ring, wash, panel);
     var under = [].filter.call(document.body.children, function (n) { return !n.inert && !/^(SCRIPT|STYLE)$/.test(n.tagName); }); under.forEach(function (n) { n.inert = true; }); document.body.appendChild(a); document.documentElement.classList.add('in-arena');
     var paint = null, at = 0, runs = [], phase = 'ready', g = null, yaw = 0, pitch = 0, keys = {}, down = false, raf = 0, last = 0, aspect = 16 / 9, scale = o.quality || 1, frames = [], locked = false, lockAt = 0, raw = true, countEnd = 0, noteEnd = 0, readyAt = 0, touched = -1e9, fullAt = -1e9, fullAsked = false, dead = false;
-    var foe = FOES[o.color] || FOES.red, theme = THEMES[o.theme] || THEMES.day, cross = A.crosshair(o.crosshair) || A.crosshair('0;P;c;1;h;1;o;1;0t;1;0l;4;0o;2;0a;1;0f;0;1b;0'), only = o.list.every(function (x) { return x.d === 'react'; });
+    var foe = FOES[o.color] || FOES.red, theme = THEMES[o.theme] || THEMES.day, hand = null, kick = 0, flash = 0, seed = 0, swayX = 0, swayY = 0, lookAt = 0, lookOn = false, tone_ = root.Rifle && root.Rifle.SKINS[o.skin] ? root.Rifle.SKINS[o.skin].tone : 1, cross = A.crosshair(o.crosshair) || A.crosshair('0;P;c;1;h;1;o;1;0t;1;0l;4;0o;2;0a;1;0f;0;1b;0'), only = o.list.every(function (x) { return x.d === 'react'; });
     try { if (!only) paint = Painter(gc, !!o.quality); } catch (e) { paint = null; if (root.console) console.error('aim', e); }
     if (!paint && !only) panel.append(el('h2', null, 'This browser can’t show the arena'), el('p', null, 'It needs WebGL 2. Open Aronastan in Chrome or Edge on your computer, with hardware acceleration on.'), btn('Close', 'btn-primary', close));
+
+    if (paint && root.Rifle && o.skin !== 'none') try { hand = root.Rifle.Hand(paint.gl); } catch (e) { if (root.console) console.error('rifle', e); }
+    function fired() { kick = Math.min(1.25, kick + 0.8); flash = 1; seed = rnd() * 6; sound.shot(tone_); lookOn = false; }
 
     // ----- the view -----
     function resize() { if (dead) return; if (paint) aspect = paint.size(scale); drawCross(); }
@@ -117,7 +120,7 @@
         var e = off(headOf(T.e)); tr.err = [e[0] / (T.w / 2), e[1] / (T.w / 2)];
         if (T.flick !== false) { var end = T.pts[T.pts.length - 1]; tr.flick = A.flick(T.pts.map(function (p) { var q = T.moves ? p : end; return [p[0], (p[1] - q[3]) * Math.cos(p[4] * RAD), p[2] - q[4]]; }), T.w); if (!tr.hit && tr.why === 'missed' && tr.flick && tr.flick.speed > 0.03) tr.why = 'early'; }
       }
-      if (T.place != null) tr.place = T.place; g.tries.push(tr); g.stair.add(ok); if (!ok) { sound.no(); say({ slow: 'Too slow', missed: tr.err && tr.err[1] < -1 ? 'Too low' : 'Missed', early: 'Too early', moving: 'Still moving', friend: 'Teammate', body: 'Body' }[tr.why] || ''); } return tr;
+      if (T.pts.length) { var s0 = T.pts[0], c0 = Math.cos(s0[4] * RAD); tr.from = [(s0[3] - s0[1]) * c0, s0[4] - s0[2]]; } if (T.place != null) tr.place = T.place; g.tries.push(tr); g.stair.add(ok); if (!ok) { sound.no(); say({ slow: 'Too slow', missed: tr.err && tr.err[1] < -1 ? 'Too low' : 'Missed', early: 'Too early', moving: 'Still moving', friend: 'Teammate', body: 'Body' }[tr.why] || ''); } return tr;
     }
     // The first thing the bullet meets: a head, a body, a wall.
     function hitWhat(d) {
@@ -131,7 +134,7 @@
     function trigger() {
       if (phase !== 'run' || !g || g.d === 'track') return; var t = now(); if (t - g.fired < 1000 / A.RATE - 4) return; g.fired = t; track(t);
       var y = yaw, p = pitch, fast = Math.abs(g.vx) > A.RUN * A.STILL; if (fast) { var s = 0.8 + 3.2 * Math.abs(g.vx) / A.RUN, u = rnd() * 6.283, q = Math.sqrt(rnd()) * s; y += Math.cos(u) * q; p += Math.sin(u) * q; }
-      sound.shot(); g.shots++; var h = hitWhat(ahead(y, p)); h.moving = fast; if (!h.head && h.t < 1e8) { g.marks.push({ p: h.p, t: 0, s: 0.0045 * h.t }); if (g.marks.length > 14) g.marks.shift(); }
+      fired(); g.shots++; var h = hitWhat(ahead(y, p)); h.moving = fast; if (!h.head && h.t < 1e8) { g.marks.push({ p: h.p, t: 0, s: 0.0045 * h.t }); if (g.marks.length > 14) g.marks.shift(); }
       if (h.head) { g.hits++; sound.head(); burstAt(h.p, h.e.friend ? FRIEND : foe); } else if (h.e) sound.body(); RULES[g.d].hit(h);
     }
 
@@ -217,7 +220,7 @@
           if (e.t.walk) { e.dir = e.dir || 1; if (Math.abs(e.x - e.x0) > 0.8) e.dir = e.x > e.x0 ? -1 : 1; e.x += e.dir * e.t.walk * dt; }
           if (down && !e.over && e.n < e.t.shots && now() - g.fired >= 1000 / A.RATE) {
             g.fired = now(); if (e.n > 6 && rnd() < 0.1) e.side = -e.side; if (!e.n) e.base = pitch; var k = A.kick(e.n, e.side), u = rnd() * 6.283, q = Math.sqrt(rnd()) * k.loose, y2 = yaw + k.across + Math.cos(u) * q, p2 = pitch + k.up + Math.sin(u) * q, h = hitWhat(ahead(y2, p2)), t = angles([e.x, 1.45, e.z]), dist = Math.hypot(e.x - g.eye[0], e.z), ey = Math.tan((p2 - t[1]) * RAD) * dist, ex = Math.tan((y2 - t[0]) * RAD) * dist, ok = Math.abs(ex) < e.t.zone && ey > -0.45 && ey < 0.33;
-            sound.shot(); g.shots++; if (ok) { e.good++; g.hits++; if (h.head) sound.head(); else sound.body(); } g.marks.push({ p: h.p, t: 0, s: 0.0055 * h.t, ok: ok, long: true }); if (e.n >= 2) e.errs.push(p2 - e.base); e.n++;
+            fired(); g.shots++; if (ok) { e.good++; g.hits++; if (h.head) sound.head(); else sound.body(); } g.marks.push({ p: h.p, t: 0, s: 0.0055 * h.t, ok: ok, long: true }); if (e.n >= 2) e.errs.push(p2 - e.base); e.n++;
           }
           if (!e.over && (e.n >= e.t.shots || e.n && !down)) { e.over = true; g.next = g.time + 0.75; if (e.n >= 5) { var share = e.good / e.n, fine = share >= 0.6; g.extra.share.push(share); g.extra.k.push(A.mean(e.errs)); g.tries.push({ ok: fine, hit: fine, why: '', L: L() }); g.stair.add(fine); say(e.good + ' of ' + e.n); if (!fine) sound.no(); } else say('Hold it longer'); }
           if (e.over && g.time >= g.next - 0.12) { drop(e); unbox(e.wall); g.foe = null; g.marks.length = 0; g.next = g.time + 0.25; ring.hidden = true; return; }
@@ -239,6 +242,8 @@
         },
         hit: function (h) { var T = single(h); if (T) drop(T.e); }
       },
+      // A line every 15 degrees all around: he turns until the next one, and compares with the centimetres it should take.
+      feel: { init: function () { g.boxes.length = 0; box(-26, -0.2, -26, 26, 0, 26, theme.floor, 0.9); for (var i = 0; i < 24; i++) { var y = i * 15, big = i % 6 === 0, q = spot(y, 14, big ? 2.4 : 1.7), b = box(-0.04, 0, -0.04, 0.04, 1, 0.04, i === 0 ? foe : theme.cover); b.m = place(q[0], (big ? 4.8 : 3.4) / 2, q[2], i === 0 ? 0.16 : big ? 0.12 : 0.05, big ? 4.8 : 3.4, 0.05, -y * RAD); b.o = { glow: i === 0 }; } }, tick: function () {}, hit: function () {} },
       react: { tick: function () {}, hit: function () {} }
     };
     // Side to side like a player: full speed, sudden turns, never too far from home.
@@ -257,17 +262,17 @@
 
     // ----- the clock -----
     function frame(t) {
-      raf = requestAnimationFrame(frame); var dt = clamp((t - (last || t - 16)) / 1000, 0.0005, 0.05); if (last && phase === 'run') { frames.push(t - last); if (frames.length > 400) frames.shift(); } last = t; if (note.dataset.on && now() > noteEnd) { delete note.dataset.on; note.textContent = ''; } if (!g) return;
+      raf = requestAnimationFrame(frame); var dt = clamp((t - (last || t - 16)) / 1000, 0.0005, 0.05); if (last && phase === 'run') { frames.push(t - last); if (frames.length > 400) frames.shift(); } last = t; kick *= Math.exp(-dt * 15); flash = Math.max(0, flash - dt * 19); swayX *= Math.exp(-dt * 11); swayY *= Math.exp(-dt * 11); lookAt = clamp(lookAt + (lookOn ? dt * 3.2 : -dt * 5), 0, 1); if (note.dataset.on && now() > noteEnd) { delete note.dataset.on; note.textContent = ''; } if (!g) return;
       if (phase === 'count') { var left = Math.ceil((countEnd - now()) / 500); if (left <= 0) { phase = 'run'; panel.hidden = true; sound.go(); if (g.d === 'react') reaction(); } else if (left <= 3 && left !== g.last) { g.last = left; panel.textContent = ''; panel.appendChild(el('strong', 'ar-count', String(left))); sound.tick(); } }
       if (phase === 'run' && g.d !== 'react') {
         g.time += dt; RULES[g.d].tick(dt); if (g.trial) track(now()); g.bits.forEach(function (b) { b.t += dt; b.v[1] -= 12 * dt; b.x += b.v[0] * dt; b.y += b.v[1] * dt; b.z += b.v[2] * dt; }); g.bits = g.bits.filter(function (b) { return b.t < 0.4; }); g.marks.forEach(function (m) { m.t += dt; }); g.marks = g.marks.filter(function (m) { return m.t < (m.long ? 3 : 1.1); });
-        if (g.time >= g.secs) finish(); else if (!(g.tickHud > now())) { g.tickHud = now() + 90; heads(); }
+        if (g.time >= g.secs && g.d !== 'feel') finish(); else if (!(g.tickHud > now())) { g.tickHud = now() + 90; heads(); }
         // Slow pictures, or a fast screen that waits for the graphics card: fewer pixels, at most twice.
         if (frames.length === 120 && !g.eased && !o.quality) { var f = frames.slice().sort(function (a, b) { return a - b; }); if (scale > 0.6 && (f[60] > 21 || f[60] > f[12] * 1.7)) { scale *= 0.7; resize(); frames = []; } else g.eased = true; }
       }
       if (paint && g && (g.d !== 'react' || phase !== 'run') && !dead) draw();
     }
-    function heads() { var s = Math.max(0, Math.ceil(g.secs - g.time)), put = function (n, v) { if (n.textContent !== v) n.textContent = v; }; put(hT, Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2)); put(hL, g.d === 'grid' ? (g.time > 2 ? (g.hits / g.time).toFixed(1) + ' a second' : '') : 'Level ' + Math.round(g.stair.level)); put(hR, g.d === 'track' ? (g.all ? Math.round(g.on / g.all * 100) + '% on him' : '') : g.shots ? Math.round(g.hits / g.shots * 100) + '%' : ''); }
+    function heads() { if (g.d === 'feel') { var deg = yaw, cm = Math.abs(deg) / 360 * A.cm360(o.sens, o.dpi || 800); hL.textContent = Math.abs(deg).toFixed(1) + '°'; hT.textContent = cm.toFixed(1) + ' cm'; hR.textContent = 'speed ' + Math.round((o.scale || 1) * 100) + '%'; return; } var s = Math.max(0, Math.ceil(g.secs - g.time)), put = function (n, v) { if (n.textContent !== v) n.textContent = v; }; put(hT, Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2)); put(hL, g.d === 'grid' ? (g.time > 2 ? (g.hits / g.time).toFixed(1) + ' a second' : '') : 'Level ' + Math.round(g.stair.level)); put(hR, g.d === 'track' ? (g.all ? Math.round(g.on / g.all * 100) + '% on him' : '') : g.shots ? Math.round(g.hits / g.shots * 100) + '%' : ''); }
     function draw() {
       var view = mul(lens(A.vfov(aspect), aspect, 0.05, 130), look(g.eye, yaw, pitch)), line = Math.max(1.6, paint.px() / 520), night = theme === THEMES.night, lit = { glow: true }, edge = { glow: true, grow: line }; paint.begin(view, g.eye, theme); paint.draw('dome', place(g.eye[0], g.eye[1], g.eye[2], 60, 60, 60), theme.top, { grid: -1 });
       g.boxes.forEach(function (b) { paint.draw('cube', b.m, b.c, b.o); }); if (g.strip) paint.draw('cube', place(g.strip[0], 1.7, g.strip[1], 0.07, 3.4, 0.05), foe, lit);
@@ -279,10 +284,11 @@
         if (e.zone) { var n = Math.hypot(g.eye[0] - e.x, g.eye[2] - e.z); paint.draw('ball', place(e.x + (g.eye[0] - e.x) / n * 0.5, e.y + 1.42, e.z + (g.eye[2] - e.z) / n * 0.5, e.zone, e.zone, 0.02, turn), e.lit ? [0.2, 0.85, 0.45] : c, { a: 0.82, glow: true }); }
       });
       g.marks.forEach(function (m) { paint.draw('ball', place(m.p[0], m.p[1], m.p[2], m.s, m.s, m.s), m.long ? m.ok ? [0.15, 0.75, 0.35] : [0.95, 0.35, 0.2] : [0.1, 0.1, 0.12], { a: clamp((m.long ? 3 : 1.1) - m.t, 0, 0.85), glow: true }); }); g.bits.forEach(function (b) { paint.draw('cube', place(b.x, b.y, b.z, b.s, b.s, b.s, b.t * 9), b.c, lit); });
+      if (hand) hand.draw({ skin: o.skin || 'graphite', aspect: aspect, t: now() / 1000 % 3600, kick: kick, flash: flash, seed: seed, sway: [swayX, swayY], bob: g.d === 'place' ? -g.eye[2] * 2.4 : g.eye[0] * 2.6, look: lookAt, night: night });
     }
 
     // ----- mouse, keys, lock -----
-    function onMove(e) { if (!locked || phase !== 'run' && phase !== 'count' || now() - lockAt < 60) return; var mx = e.movementX || 0, my = e.movementY || 0; if (Math.abs(mx) > 1800 || Math.abs(my) > 1800) return; var k = o.sens * A.YAW * (o.scale || 1); yaw += mx * k; pitch = clamp(pitch - my * k, -89, 89); if (g && g.trial) track(Math.min(now(), e.timeStamp > 1 ? e.timeStamp : now())); }
+    function onMove(e) { if (!locked || phase !== 'run' && phase !== 'count' || now() - lockAt < 60) return; var mx = e.movementX || 0, my = e.movementY || 0; if (Math.abs(mx) > 1800 || Math.abs(my) > 1800) return; var k = o.sens * A.YAW * (o.scale || 1); yaw += mx * k; pitch = clamp(pitch - my * k, -89, 89); swayX = clamp(swayX - mx * k * 0.045, -1, 1); swayY = clamp(swayY + my * k * 0.045, -1, 1); if (g && g.trial) track(Math.min(now(), e.timeStamp > 1 ? e.timeStamp : now())); }
     // "mousedown", not "pointerdown": with the right button held, a left click sends no "pointerdown". A finger sends "pointerdown" first.
     function onDown(e) {
       if (dead) return; if (e.type === 'pointerdown') { if (e.pointerType === 'mouse') return; touched = now(); } else if (now() - touched < 900) return; if (e.button > 2) { e.preventDefault(); return; }
@@ -292,7 +298,9 @@
     function onUp(e) { if (e.button > 2) e.preventDefault(); if (e.button === 0) down = false; }
     function onKey(e) {
       if (dead) return; var on = e.type === 'keydown', c = e.code, busy = phase === 'run' || phase === 'count'; e.stopPropagation(); if (c === 'KeyA' || c === 'ArrowLeft') keys.left = on; else if (c === 'KeyD' || c === 'ArrowRight') keys.right = on; if (busy && !/^F\d|^Meta/.test(e.key)) e.preventDefault(); if (!on || e.repeat) return;
-      if (c === 'Escape') { e.preventDefault(); if (busy) pause(); else if (locked) document.exitPointerLock(); else close(); }
+      if (c === 'KeyY' && busy) { lookOn = !lookOn; return; }
+      if (g && g.d === 'feel' && busy) { if (c === 'ArrowUp' || c === 'ArrowDown') { o.scale = Math.round(clamp((o.scale || 1) * (c === 'ArrowUp' ? 1.01 : 1 / 1.01), 0.4, 2.5) * 1000) / 1000; heads(); say(c === 'ArrowUp' ? 'Faster' : 'Slower'); return; } if (c === 'Space') { yaw = 0; pitch = 0; heads(); return; } }
+      if (c === 'Escape') { e.preventDefault(); if (busy) { if (g.d === 'feel') close(); else pause(); } else if (locked) document.exitPointerLock(); else close(); }
       else if (c === 'KeyR' && phase !== 'ready') { e.preventDefault(); make(g.item); lock(go); }
       else if ((c === 'Space' || c === 'Enter') && (phase === 'done' || phase === 'ready') && (locked || !(document.activeElement && document.activeElement.closest('.ar-panel button')))) { e.preventDefault(); if (phase === 'done') next(); else begin(); }
     }
@@ -317,9 +325,10 @@
     }
     // What the drill asks. Shown before the first one, and before any drill he has never played.
     function ready() {
+      if (o.list[at].d === 'feel') { phase = 'ready'; readyAt = now(); make(o.list[at]); delete hud.dataset.on; panel.hidden = false; panel.className = 'ar-panel'; panel.textContent = ''; var q = A.cm360(o.sens, o.dpi || 800) / 4, b = el('div', 'actions'); b.append(btn('Start', 'btn-primary', begin), btn('Close', '', close)); panel.append(el('h2', null, 'Feel your sensitivity'), el('p', null, 'A tall line stands every 90 degrees, a short one every 15. In the game, ' + q.toFixed(1) + ' cm of mouse turn you exactly 90 degrees. Slide that far and see if you land on the next tall line.'), el('p', 'ar-cue', 'Not on the line? Arrow up is faster, arrow down is slower, one percent at a time. It is kept.'), b, chips([['Click', 'Start'], ['Space', 'Back to zero'], ['↑ ↓', 'Adjust'], ['Esc', 'Done']])); return; }
       phase = 'ready'; readyAt = now(); if (!g || g.item !== o.list[at] || g.time) make(o.list[at]); delete hud.dataset.on; panel.hidden = false; panel.className = 'ar-panel'; panel.textContent = ''; var D = g.D, n = o.list.length, acts = el('div', 'actions');
       panel.append(el('div', 'ar-step', (n > 1 ? (at + 1) + ' of ' + n + ', ' : '') + (A.SKILLS[D.skill] || [''])[0].toLowerCase()), el('h2', null, D.name), el('p', null, only && !can().mouse ? D.what.replace('Click', 'Tap') : D.what), el('p', 'ar-cue', D.cue)); if (g.item.why && n > 1 && o.kind === 'day') panel.appendChild(el('p', 'ar-why', g.item.why));
-      acts.append(btn('Start', 'btn-primary', begin), btn(at ? 'Stop here' : 'Close', '', close)); panel.appendChild(acts); if (!only) panel.append(chips([['Click', 'Start'], ['Esc', 'Stop']].concat(g.d === 'peek' ? [['A D', 'Move']] : [])), el('p', 'ar-keys', 'Esc to pause, R to start over' + (g.d === 'peek' ? ', A and D to move' : ''))); if (!locked) acts.firstChild.focus({ preventScroll: true });
+      acts.append(btn('Start', 'btn-primary', begin), btn(at ? 'Stop here' : 'Close', '', close)); panel.appendChild(acts); if (!only) panel.append(chips([['Click', 'Start'], ['Esc', 'Stop']].concat(g.d === 'peek' ? [['A D', 'Move']] : [])), el('p', 'ar-keys', 'Esc to pause, R to start over, Y to look at your rifle' + (g.d === 'peek' ? ', A and D to move' : ''))); if (!locked) acts.firstChild.focus({ preventScroll: true });
     }
     function pause() { if (g && g.stopReact) g.stopReact(); phase = 'pause'; down = false; note.textContent = ''; ring.hidden = true; if (document.pointerLockElement === a) document.exitPointerLock(); g.trial = null; panel.hidden = false; panel.className = 'ar-panel'; panel.textContent = ''; var acts = el('div', 'actions'); acts.append(btn('Start this one over', 'btn-primary', function () { make(g.item); lock(go); }), btn('Stop here', '', close)); if (at + 1 < o.list.length) acts.insertBefore(btn('Skip it', '', function () { at++; make(o.list[at]); if (g.was === null) ready(); else lock(go); }), acts.lastChild); panel.append(el('h2', null, 'Paused'), el('p', null, g.D.name + '. ' + g.D.cue), acts); }
     function finish() {
@@ -340,15 +349,18 @@
     // Where the bullets went, seen from the head: bias shows at a glance.
     function missMap(l) { var s = l.filter(function (t) { return t.err; }).slice(-70); if (s.length < 6) return null; var NS = 'http://www.w3.org/2000/svg', v = document.createElementNS(NS, 'svg'), add = function (t, a) { var n = document.createElementNS(NS, t); Object.keys(a).forEach(function (k) { n.setAttribute(k, a[k]); }); v.appendChild(n); }; v.setAttribute('viewBox', '-60 -44 120 88'); v.setAttribute('class', 'ar-map'); v.setAttribute('role', 'img'); v.setAttribute('aria-label', 'Where your bullets went around the head'); add('path', { d: 'M-60 0H60M0 -44V44', class: 'ax' }); add('circle', { r: 13, class: 'hd' }); s.forEach(function (t) { add('circle', { cx: clamp(t.err[0] * 13, -57, 57).toFixed(1), cy: clamp(-t.err[1] * 13, -41, 41).toFixed(1), r: 2.1, class: t.hit ? 'ok' : 'ko' }); }); return v; }
     function next() { if (at + 1 >= o.list.length) { close(); return; } at++; make(o.list[at]); if (g.was === null) { ready(); return; } lock(function () { go(2600); flash(); }); }
-    function close() { if (dead) return; dead = true; cancelAnimationFrame(raf); if (g && g.stopReact) g.stopReact(); L_.forEach(function (x) { x[0].removeEventListener(x[1], x[2], x[3]); }); if (document.pointerLockElement === a) document.exitPointerLock(); if (navigator.keyboard && navigator.keyboard.unlock) navigator.keyboard.unlock(); if (document.fullscreenElement) document.exitFullscreen().catch(function () {}); sound.close(); if (paint) paint.end(); under.forEach(function (n) { n.inert = false; }); a.remove(); document.documentElement.classList.remove('in-arena'); cur = null; if (o.onClose) o.onClose(runs); }
+    function close() { if (dead) return; dead = true; cancelAnimationFrame(raf); if (g && g.stopReact) g.stopReact(); L_.forEach(function (x) { x[0].removeEventListener(x[1], x[2], x[3]); }); if (document.pointerLockElement === a) document.exitPointerLock(); if (navigator.keyboard && navigator.keyboard.unlock) navigator.keyboard.unlock(); if (document.fullscreenElement) document.exitFullscreen().catch(function () {}); sound.close(); if (o.onScale && o.list[at] && o.list[at].d === 'feel') o.onScale(o.scale || 1); if (paint) paint.end(); under.forEach(function (n) { n.inert = false; }); a.remove(); document.documentElement.classList.remove('in-arena'); cur = null; if (o.onClose) o.onClose(runs); }
     var L_ = [[document, 'pointerlockchange', onLock], [document, 'mousemove', onMove], [a, 'pointerdown', onDown], [a, 'mousedown', onDown], [document, 'mouseup', onUp], [a, 'wheel', function (e) { if (phase === 'run' || phase === 'count') e.preventDefault(); }, { passive: false }], [document, 'keydown', onKey, true], [document, 'keyup', onKey, true], [document, 'visibilitychange', hidden], [root, 'resize', resize], [a, 'contextmenu', function (e) { e.preventDefault(); }]]; L_.forEach(function (x) { x[0].addEventListener(x[1], x[2], x[3]); });
     cur = { close: close, state: function () { return { phase: phase, g: g, yaw: yaw, pitch: pitch, locked: locked, runs: runs, at: at }; }, angles: angles, headOf: headOf, node: a }; wash.hidden = true; resize(); if (paint || only) { ready(); raf = requestAnimationFrame(frame); } return cur;
   }
 
-  // Slide the mouse the length of a bank card: how many counts does the browser give?
-  function card(box, done) {
-    var sum = 0, on = false, up = function () { if (!on) return; on = false; document.removeEventListener('mousemove', move); document.removeEventListener('pointerup', up); if (document.pointerLockElement) document.exitPointerLock(); done(Math.abs(sum)); }, move = function (e) { sum += e.movementX || 0; box.dataset.n = Math.round(Math.abs(sum)); };
-    box.addEventListener('pointerdown', function (e) { if (e.button !== 0 || on) return; e.preventDefault(); sum = 0; on = true; document.addEventListener('mousemove', move); document.addEventListener('pointerup', up); try { var p = box.requestPointerLock({ unadjustedMovement: true }); if (p && p.catch) p.catch(function () { var q = box.requestPointerLock(); if (q && q.catch) q.catch(function () {}); }); } catch (x) {} });
+  // Slide the mouse over a known length: how many counts does the browser give? Farthest point reached, so that a small move back at the end changes nothing.
+  // done(counts, raw): raw is false when Windows' acceleration is mixed in; null when the mouse could not be taken.
+  function slide(box, done) {
+    var sum = 0, far = 0, on = false, held = false, raw = true, end = function () { if (!on) return; on = false; document.removeEventListener('mousemove', move); document.removeEventListener('mouseup', end); var ok = held; held = false; if (document.pointerLockElement === box) document.exitPointerLock(); done(ok ? far : null, raw); },
+      // Before the mouse is taken, the edge of the screen would stop it: nothing is counted.
+      move = function (e) { if (document.pointerLockElement !== box) return; held = true; sum += e.movementX || 0; far = Math.max(far, Math.abs(sum)); box.dataset.n = Math.round(far); };
+    box.addEventListener('mousedown', function (e) { if (e.button !== 0 || on) return; e.preventDefault(); sum = far = 0; raw = true; on = true; held = false; document.addEventListener('mousemove', move); document.addEventListener('mouseup', end); try { var p = box.requestPointerLock({ unadjustedMovement: true }); if (p && p.catch) p.catch(function (x) { if (x && x.name === 'NotSupportedError') { raw = false; var q = box.requestPointerLock(); if (q && q.catch) q.catch(function () {}); } }); } catch (x) {} });
   }
-  root.Aim = { start: start, can: can, card: card, now: function () { return cur; }, geo: { mul: mul, lens: lens, look: look, ahead: ahead, rayBall: rayBall, rayBar: rayBar, rayBox: rayBox, figure: figure } };
+  root.Aim = { start: start, can: can, slide: slide, now: function () { return cur; }, geo: { mul: mul, lens: lens, look: look, ahead: ahead, rayBall: rayBall, rayBar: rayBar, rayBox: rayBox, figure: figure } };
 })(typeof self !== 'undefined' ? self : this);
