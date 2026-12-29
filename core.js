@@ -336,5 +336,59 @@
     return list.filter(function (x) { return !has[x[0]]; }).map(function (x) { return { kind: x[0], title: x[1], why: x[2] }; });
   }
 
-  return { chunk: chunk, tidy: tidy, isToc: isToc, docKinds: KINDS, guessDoc: guessDoc, gaps: gaps, plain: plain, parseQuick: parseQuick, parseRemind: parseRemind, nextTime: nextTime, occurrences: occurrences, addTime: addTime, eq: eq, merge3: merge3, addKey: addKey, diffKeys: diffKeys, schedule: schedule, outlook: outlook, mergeFeed: mergeFeed };
+  // ---------- everything about something: found everywhere, then erased everywhere ----------
+  function flat(s) { return ' ' + String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim() + ' '; }
+  // Whole words, one or several: "aws" finds “AWS exam”, never “laws”.
+  function finder(words) {
+    var l = (words || []).map(function (w) { return flat(w).trim(); }).filter(function (w) { return w.length > 1; }).map(function (w) { return ' ' + (w.length > 4 ? w.replace(/s$/, '') : w) + '(?:s|es)?(?= )'; });
+    var re = l.length ? new RegExp(l.join('|')) : null; return function () { if (!re) return false; for (var i = 0; i < arguments.length; i++) if (arguments[i] != null && re.test(flat(arguments[i]))) return true; return false; };
+  }
+  function arr(x) { return Array.isArray(x) ? x : []; }
+  function many(n, one, more) { return n ? n + ' ' + (n === 1 ? one : more || one + 's') : ''; }
+  // spec: { words, topics: ids of topics to erase even if their name does not match }. Each trace: { k: kind, id or ids, name, sub, off: only linked, to be ticked by hand }.
+  function traces(st, spec) {
+    var hit = finder(spec.words), out = [], add = function (k, x) { out.push(Object.assign({ k: k, sub: '' }, x, { name: String(x.name || '').slice(0, 140) })); }, more = arr(spec.topics), gone = [], inGone = {}, lessons = {}, exams = isObj(st.exams) ? st.exams : {};
+    var sizes = function (ids) { var on = {}; ids.forEach(function (id) { on[id] = 1; }); return [many(ids.length, 'lesson'), many(arr(st.events).filter(function (e) { return on[e.chapterId]; }).length, 'session'), many(arr(st.cards).filter(function (x) { return on[x.ch]; }).length, 'quiz card'), many(arr(st.essays).filter(function (x) { return on[x.ch]; }).length, 'exercise')].filter(Boolean).join(', '); };
+    var lessonsOf = function (s) { var keys = [s.name].concat(arr(s.aliases)).map(flat); return arr(st.chapters).filter(function (c) { return keys.indexOf(flat(c.course)) >= 0; }).map(function (c) { return c.id; }); };
+    arr(st.subjects).forEach(function (s) { if (hit.apply(null, [s.name].concat(arr(s.aliases))) || more.indexOf(s.id) >= 0) { gone.push(s); inGone[s.id] = 1; } });
+    gone.forEach(function (s) { var ids = lessonsOf(s); ids.forEach(function (id) { lessons[id] = 1; }); add('topic', { id: s.id, name: s.name, sub: sizes(ids), ch: ids }); });
+    arr(st.chapters).forEach(function (c) { if (!lessons[c.id] && hit(c.name, c.course)) { lessons[c.id] = 1; add('lesson', { id: c.id, name: c.name, sub: [c.course, sizes([c.id]).replace(/^1 lesson(, )?/, '')].filter(Boolean).join(', '), ch: [c.id] }); } });
+    var linked = [], same = {};
+    arr(st.events).forEach(function (e) {
+      if (e.chapterId || e.examId) return; var x = exams[e.id] || {}, named = hit(e.title, e.room, e.teacher, e.note);
+      if (e.kind === 'examen') { if (named) { add('goal', { id: e.id, name: e.title, sub: e.date }); if (x.subjectId && !inGone[x.subjectId]) linked.push(x.subjectId); } else if (x.subjectId && inGone[x.subjectId]) add('goal', { id: e.id, name: e.title, sub: e.date + ', linked to it', off: true }); return; }
+      if (named) { var k = flat(e.title); if (same[k]) { same[k].ids.push(e.id); same[k].last = e.date; } else same[k] = { ids: [e.id], name: e.title, first: e.date, last: e.date }; }
+    });
+    Object.keys(same).forEach(function (k) { var x = same[k]; add('event', { ids: x.ids, name: x.name, sub: x.ids.length > 1 ? x.ids.length + ' times, ' + (x.first < x.last ? x.first : x.last) + ' to ' + (x.first < x.last ? x.last : x.first) : x.first }); });
+    arr(st.subjects).forEach(function (s) { if (linked.indexOf(s.id) >= 0) add('topic', { id: s.id, name: s.name, sub: [sizes(lessonsOf(s)), 'linked to the goal'].filter(Boolean).join(', '), ch: lessonsOf(s), off: true }); });
+    var set = st.settings || {}; arr(set.reserved).forEach(function (r) { if (hit(r.label)) add('slot', { id: r.id, name: r.label, sub: 'every week' }); });
+    arr(set.calendars).forEach(function (c) { if (hit(c.name)) add('calendar', { id: c.id, name: c.name, sub: 'calendar link and its events' }); });
+    arr(st.tasks).forEach(function (t) { if (hit(t.title)) add('task', { id: t.id, name: t.title, sub: t.done ? 'done' : t.due || '' }); });
+    arr(st.reminders).forEach(function (r) { if (hit.apply(null, [r.title, r.body].concat(arr(r.links).map(function (x) { return x.title + ' ' + x.url; }), arr(r.files).map(function (x) { return x.name; })))) add('reminder', { id: r.id, name: r.title, sub: r.done ? 'done' : r.at ? r.at.slice(0, 10) : '', files: arr(r.files).map(function (x) { return x.id; }) }); });
+    var cards = arr(st.cards).filter(function (x) { return !lessons[x.ch] && hit.apply(null, [x.q, x.w].concat(arr(x.c))); }); if (cards.length) add('card', { ids: cards.map(function (x) { return x.id; }), name: many(cards.length, 'quiz card'), sub: 'in other lessons' });
+    var essays = arr(st.essays).filter(function (x) { return !lessons[x.ch] && (hit(x.q, x.text, x.course)); }); if (essays.length) add('essay', { ids: essays.map(function (x) { return x.id; }), name: many(essays.length, 'written exercise') });
+    var points = arr(st.chapters).filter(function (c) { return !lessons[c.id] && hit.apply(null, [c.aim, c.src, c.doc].concat(arr(c.points))); }); if (points.length) add('mention', { ids: points.map(function (c) { return c.id; }), name: many(points.length, 'lesson mentions it', 'lessons mention it'), sub: 'only those lines go' });
+    arr(st.subjects).forEach(function (s) { var p = s.plan; if (!inGone[s.id] && p && hit.apply(null, [p.want, p.goal].concat(arr(p.answers).map(function (x) { return x.a; })))) add('plan', { id: s.id, name: 'Notes of the plan “' + s.name + '”', sub: 'only those lines go' }); });
+    var g = st.muscu || {}; arr(g.program).forEach(function (p) { if (hit(p.name)) add('routine', { id: p.id, name: p.name, sub: 'workout' }); }); arr(g.custom).forEach(function (x) { if (hit(x.name)) add('exercise', { id: x.name, name: x.name, sub: 'your exercise' }); });
+    var logs = arr(g.logs).filter(function (l) { return hit(l.name, l.note); }); if (logs.length) add('log', { ids: logs.map(function (l) { return l.id; }), name: many(logs.length, 'past workout') });
+    var pr = st.profile || {}; if (hit(pr.why)) add('text', { id: 'why', name: pr.why, sub: 'your why' }); Object.keys(pr.goals || {}).forEach(function (k) { if (hit(pr.goals[k])) add('text', { id: 'goal:' + k, name: pr.goals[k], sub: 'your objective' }); }); if (hit((st.motivation || {}).motto)) add('text', { id: 'motto', name: st.motivation.motto, sub: 'your motto' });
+    return out;
+  }
+  function traceKey(x) { return x.k + ':' + (x.id != null ? x.id : ''); }
+  // The same data without these traces. Nothing that depended on them is left behind.
+  function wipe(st, list) {
+    var s = JSON.parse(JSON.stringify(st)), by = function (k) { var o = {}; list.forEach(function (x) { if (x.k === k) (x.ids || [x.id]).forEach(function (id) { o[id] = 1; }); }); return o; }, keep = function (key, f) { if (Array.isArray(s[key])) s[key] = s[key].filter(f); };
+    var topic = by('topic'), ch = {}, goal = by('goal'), ev = by('event'), cal = by('calendar'), hit = finder(list.words || []); list.forEach(function (x) { arr(x.ch).forEach(function (id) { ch[id] = 1; }); });
+    keep('subjects', function (x) { return !topic[x.id]; }); keep('chapters', function (x) { return !ch[x.id]; });
+    var hidden = {}, out = {}; keep('events', function (e) { var no = ch[e.chapterId] || goal[e.id] || goal[e.examId] || ev[e.id] || cal[e.cal]; if (no) { out[e.id] = 1; if (e.cal && e.uid) (hidden[e.cal] = hidden[e.cal] || []).push(e.uid); } return !no; });
+    var card = by('card'), essay = by('essay'), task = by('task'), rem = by('reminder'), slot = by('slot'); keep('cards', function (x) { return !ch[x.ch] && !card[x.id]; }); keep('quizzes', function (x) { return !ch[x.ch]; }); keep('essays', function (x) { return !ch[x.ch] && !essay[x.id]; }); keep('pace', function (x) { return !out[x.id]; }); keep('tasks', function (x) { return !task[x.id]; }); keep('reminders', function (x) { return !rem[x.id]; });
+    if (isObj(s.exams)) Object.keys(s.exams).forEach(function (id) { if (goal[id]) delete s.exams[id]; else if (s.exams[id] && topic[s.exams[id].subjectId]) delete s.exams[id].subjectId; });
+    if (s.settings) { if (s.settings.reserved) s.settings.reserved = arr(s.settings.reserved).filter(function (x) { return !slot[x.id]; }); if (s.settings.calendars) s.settings.calendars = arr(s.settings.calendars).filter(function (x) { return !cal[x.id]; }).map(function (x) { return hidden[x.id] ? Object.assign({}, x, { hidden: arr(x.hidden).concat(hidden[x.id]) }) : x; }); }
+    var men = by('mention'), plan = by('plan'); arr(s.chapters).forEach(function (c) { if (!men[c.id]) return; if (c.points) c.points = arr(c.points).filter(function (p) { return !hit(p); }); ['aim', 'src', 'doc'].forEach(function (k) { if (hit(c[k])) c[k] = ''; }); }); arr(s.subjects).forEach(function (x) { if (!plan[x.id] || !x.plan) return; ['want', 'goal'].forEach(function (k) { if (hit(x.plan[k])) x.plan[k] = ''; }); x.plan.answers = arr(x.plan.answers).filter(function (a) { return !hit(a.a); }); });
+    if (s.muscu) { var rt = by('routine'), ex = by('exercise'), lg = by('log'); if (s.muscu.program) s.muscu.program = arr(s.muscu.program).filter(function (x) { return !rt[x.id]; }); if (s.muscu.custom) s.muscu.custom = arr(s.muscu.custom).filter(function (x) { return !ex[x.name]; }); if (s.muscu.logs) s.muscu.logs = arr(s.muscu.logs).filter(function (x) { return !lg[x.id]; }); }
+    var tx = by('text'); if (s.profile) { if (tx.why) delete s.profile.why; Object.keys(s.profile.goals || {}).forEach(function (k) { if (tx['goal:' + k]) delete s.profile.goals[k]; }); } if (tx.motto && s.motivation) delete s.motivation.motto;
+    return s;
+  }
+
+  return { finder: finder, traces: traces, traceKey: traceKey, wipe: wipe, chunk: chunk, tidy: tidy, isToc: isToc, docKinds: KINDS, guessDoc: guessDoc, gaps: gaps, plain: plain, parseQuick: parseQuick, parseRemind: parseRemind, nextTime: nextTime, occurrences: occurrences, addTime: addTime, eq: eq, merge3: merge3, addKey: addKey, diffKeys: diffKeys, schedule: schedule, outlook: outlook, mergeFeed: mergeFeed };
 });

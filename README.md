@@ -1,6 +1,6 @@
 # Aronastan
 
-A private assistant for one person: schedule, spoken lessons, goals, to-dos, reminders, workouts, a private page and Aronai, the AI. One page (`index.html`) and one Cloudflare Worker.
+A private assistant for one person: schedule, lessons, goals, to-dos, reminders, workouts, a private page, a video of the day, aim training and Aronai, the AI. One page (`index.html`) and one Cloudflare Worker.
 
 This is the `aronastan` branch of the Metanoia repository. It is a separate app: its own address, database, search index, login and look. `main` stays Metanoia. **Never merge one branch into the other**: `wrangler.jsonc` points to different resources. To bring one fix across, use `git cherry-pick`.
 
@@ -12,12 +12,17 @@ This is the `aronastan` branch of the Metanoia repository. It is a separate app:
 | `core.js` | Pure logic: merging devices, planning, one sentence to an event, calendar links |
 | `guide.js` | The help Aronai uses to answer questions about the app: update it with the interface |
 | `corps.js`, `corps/` | 3D body of the Gym tab, muscles of each exercise (licence in `corps/LICENCE.txt`) |
+| `tools.js` | Mental tools: the quiet line of each page, the thinking traps, the six steps, the words that call for a person first |
+| `aimcore.js` | Aim training without a screen: sensitivity, crosshair codes, difficulty, coach, plan of the day |
+| `aim.js` | Its arena: WebGL 2, raw mouse, the eleven drills, sounds |
 | `images.js` | The 150 pictures and their lines, drawn by the app |
 | `widget/` | iPhone widget script (Scriptable), muscle layers and pictures |
 | `worker.mjs` | API: identity, data (D1), calendars, notifications |
 | `lib/ai.mjs` | Aronai's prompts: chat, questions, plan, lesson, ideas, quizzes, feedback |
-| `lib/teach.mjs` | Spoken lessons: the script, the arithmetic, the proofreading, the tutor, his voice to text |
+| `lib/teach.mjs` | Lessons: the steps, the arithmetic, the proofreading, the tutor |
 | `lib/mind.mjs` | The private page: PIN, moments, plan, panic coach, evening question |
+| `lib/video.mjs`, `lib/channels.mjs` | Video of the day: YouTube feeds, the choice, his taste; the list of channels |
+| `lib/erase.mjs` | Erasing every trace of something, backups included |
 | `lib/files.mjs`, `lib/preview.mjs` | Attached files of any type, link previews |
 | `lib/read.mjs`, `lib/docs.mjs`, `lib/vectors.mjs` | Files: full reading, search by words and by meaning |
 | `lib/workout.mjs` | Workouts described to Aronai |
@@ -32,17 +37,38 @@ Some internal names are still French (`cours`, `examen`, `lire`, `chapitre`…):
 1. The box sends what to learn to `ai/questions`, with a quick look at the attached files.
 2. The answers go to `ai/plan`, which returns lessons. The plan is edited in the page. Nothing is saved before “Approve and schedule”.
 3. Each lesson becomes a chapter with a planned length (`mins`). The planner places Learn, Explain, Practice and Reviews outside work hours. (Internally the tasks keep their names: `resumer` is Explain.)
-4. Nobody reads a lesson. `ai/lesson` prepares a script: spoken lines, pictures as data, questions. One model writes it, another rephrases the lines so that they sound natural, then the first one solves every question again without seeing the answers; what does not match is not asked. The models never do arithmetic: they write `{{sqrt(2*ln(8)/2)}}` and `calc()` works it out.
+4. He never opens his files: Aronai has read them. `ai/lesson` prepares a script for the screen: short lines, pictures as data, questions. One model writes it, then a second pass solves every question again without seeing the answers; what does not match is not asked. The models never do arithmetic: they write `{{sqrt(2*ln(8)/2)}}` and `calc()` works it out.
 5. The script is stored in `texts` as `v-<lesson>`, its plain text under the lesson's own id: quizzes, explanations and search use it. For a file, `pagesOf()` gives the exact pages; long ones are taught in parts.
-6. The page plays it with the voices of the device (`speechSynthesis`, free and offline) and draws the pictures. His answers go through `ai/hear` (Whisper, 16 kHz WAV) and `ai/tutor`.
+6. The page shows it line by line and draws the pictures. What he writes is judged by `ai/tutor`. Nothing talks and nothing listens: he asked for an app without a voice.
 
 A file is a source, not a test: lessons ask about it only when “Question me about this file” is ticked (`plan.quiz`).
 
 ## The private page
 
-Its entries are in the tables `mind` and `mind_set`, never in the app's own data, exports or local copy. `POST /api/mind/open` checks the PIN (salted hash, five tries, then growing waits) and gives a session of 20 minutes, sent in the `X-Mind` header and kept in memory only. Files added there are locked with it. A forgotten PIN is replaced within ten minutes of a new sign-in. The panic button needs neither PIN nor connection. Words that suggest danger always put 988 and emergency numbers before any exercise, whatever the model answers. The methods it may use are listed with their source in `METHODS`. The owner chose that Aronai's normal chat may use this page (`mindNote`).
+Its entries are in the tables `mind` and `mind_set`, never in the app's own data, exports or local copy. `POST /api/mind/open` checks the PIN (salted hash, five tries, then growing waits) and gives a session of 20 minutes, sent in the `X-Mind` header and kept in memory only. Files added there are locked with it. A forgotten PIN is replaced within ten minutes of a new sign-in. The panic button needs neither PIN nor connection. Words that suggest danger always put 988 and emergency numbers before any exercise, whatever the model answers. The methods it may use are listed with their source in `METHODS`. When he writes about eating that hurts, the models give no food or exercise advice (`CARE`) and the page shows who treats it (`careCard`). The owner chose that Aronai's normal chat may use this page (`mindNote`).
 
-The cron runs every minute for reminders, the evening question and the five-minute action.
+### Mental tools
+
+`tools.js` holds about 25 small tools with their steps, reason and source; a line never claims more than its source. `MindTools.pick(place, slot)` gives each page its own line for six hours, in grey under the title: he wants to see them without them being the point. “Take a thought apart” is cognitive restructuring in six screens. It runs without AI; `mind/reframe` only suggests two fair versions. `mind/thought` writes without the PIN, like the panic button, and nothing is read back without it.
+
+The cron runs every minute for reminders, the evening question, the five-minute action and the video of the day.
+
+## Video of the day
+
+1. `lib/channels.mjs` lists channels chosen by hand. The cron reads their public YouTube feeds, a few at a time (playlists `UULP` and `UULF`, which leave Shorts out).
+2. Once a day the model names channels and searches that fit him, then picks among real videos. It sees titles, channels, dates and first lines only. Each pick is checked with YouTube (`oembed`) before it is shown. `HARD` and `DARK` filter titles.
+3. Without AI, the choice is made from his taste alone, so there is always a video.
+4. What he pastes from his other AIs (`PROFILE_PROMPT` in `index.html`) is kept in `taste` and summed up into one profile.
+
+`YOUTUBE_API_KEY` is optional: with it, the searches run on the whole of YouTube instead of the list.
+
+## Aim training
+
+`aimcore.js` has no screen and is covered by the tests; `aim.js` draws and listens. The camera turns 0.07° per count at sensitivity 1 and the field of view is 103°, as in Valorant. A level is a speed of aim: `allow()` gives the time for a target from Fitts' law, `stair()` moves the level to about 80% success, `fit()` reads the level of a run from all its tries. `coach()` turns the numbers of the last runs into the one fault that costs the most. Figures, arena and sounds are drawn here: nothing comes from the game. It needs Pointer Lock with `unadjustedMovement` (Chrome, Edge); elsewhere it warns that the system's acceleration is mixed in.
+
+## Erasing
+
+`traces()` in `core.js` finds a word in every list of the app, `wipe()` removes it, `lib/erase.mjs` does the same in the tables and in each daily backup. The page asks for a confirmation with the full list. Entries of the private page are only searched after the PIN.
 
 ## Develop
 
@@ -58,6 +84,7 @@ npx wrangler dev
 
 A push to `aronastan` deploys automatically (Workers Builds). By hand: `npx wrangler deploy`. Tables create themselves on the first call.
 
+- `YOUTUBE_API_KEY`: optional secret, see “Video of the day”.
 - `GROQ_API_KEY`: optional secret, faster answers and photo reading. Without it, Workers AI does the work.
 - Workers AI: 10,000 free neurons a day **for the whole Cloudflare account**, so Metanoia and Aronastan share them. `READ_PER_DAY` (260) limits how many document parts are read per day.
 - `ACCESS_TEAM` and `ACCESS_AUD` name the Cloudflare Access application that protects the Worker. If it is recreated, update `ACCESS_AUD`, otherwise the API answers 401. Only members of the Cloudflare account can sign in. `/api/w/*` is public for widgets: a random 256-bit link gives read-only access.

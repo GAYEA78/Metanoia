@@ -1,5 +1,7 @@
 import {identify, signedAt} from './lib/access.mjs';
 import {mind, mindNote, nudge, unlocked} from './lib/mind.mjs';
+import {video, everyMinute} from './lib/video.mjs';
+import {find as findTraces, erase, eraseDay} from './lib/erase.mjs';
 import {open, readState, writeState, MAX_STATE} from './lib/store.mjs';
 import {routes as ai, understand, aboutTime} from './lib/ai.mjs';
 import {pieces, transcript} from './lib/teach.mjs';
@@ -19,7 +21,7 @@ const reply = (status, body = {}, headers = {}) => Response.json(body, {status, 
 const IMAGE = /^image\/(png|jpeg|webp|gif)$/;
 const tooBig = (request, max) => { const n = Number(request.headers.get('content-length')); return n > max; };
 
-// One spoken lesson: from the exact pages of his file, else from the text of the lesson, else from what his files say about it. Kept as soon as it is ready, even if he left.
+// One lesson: from the exact pages of his file, else from the text of the lesson, else from what his files say about it. Kept as soon as it is ready, even if he left.
 async function prepareLesson(env, db, user, body, near, ctx) {
   await open(db);
   const id = String(body.chapter || '').slice(0, 58), course = String(body.course || '').slice(0, 120), read = async k => (await db.prepare('SELECT body FROM texts WHERE user = ? AND chapter = ?').bind(user, k).first())?.body || '';
@@ -67,8 +69,8 @@ async function api(request, env, url, ctx) {
     if (head !== 'ics' && head !== 'preview' && !hasModel(env)) return reply(503);
     // Les pages scannées ont leur propre compteur, à la journée : un long document se lit d'une traite.
     if (id === 'read' && db) { await open(db); if (!(await allowed(env))) return reply(429, {error:'day'}); }
-    else if (!(await env.ASK_LIMIT.limit({key:(head === 'ics' || head === 'preview' ? head + ':' : id === 'tutor' || id === 'hear' ? id + ':' : '') + user})).success) return reply(429);
-    const body = await json(id === 'photo' || id === 'read' ? 3500000 : id === 'hear' ? 4300000 : 60000);
+    else if (!(await env.ASK_LIMIT.limit({key:(head === 'ics' || head === 'preview' ? head + ':' : id === 'tutor' ? 'tutor:' : '') + user})).success) return reply(429);
+    const body = await json(id === 'photo' || id === 'read' ? 3500000 : 60000);
     if (head === 'preview') { const p = await preview(body.url); return p ? reply(200, p) : reply(422); }
     if (head === 'ics') {
       const out = await readFeed(body.url, body.tz).catch(() => ({error:'fetch'}));
@@ -95,7 +97,6 @@ async function api(request, env, url, ctx) {
         }
       } catch (e) { console.error('recherche', e?.message); }
     }
-    if (name === 'hear') return reply(200, await ai.hear(env, body));
     if (name === 'lesson' && db) return reply(200, await prepareLesson(env, db, user, body, near, ctx));
     if (['cards', 'essay', 'feedback', 'explain', 'tutor'].includes(name)) {
       if (!db) return reply(503);
@@ -173,8 +174,18 @@ async function api(request, env, url, ctx) {
   }
   // The private page. The PIN session travels in a header, never in an address.
   if (head === 'mind') {
-    const path = [id, sub].filter(Boolean).join('/'); if (['plan', 'calm'].includes(path)) { if (!hasModel(env) || !env.ASK_LIMIT) return reply(503); if (!(await env.ASK_LIMIT.limit({key:'mind:' + user})).success) return reply(429); }
+    const path = [id, sub].filter(Boolean).join('/'); if (['plan', 'calm', 'reframe'].includes(path)) { if (!hasModel(env) || !env.ASK_LIMIT) return reply(503); if (!(await env.ASK_LIMIT.limit({key:'mind:' + user})).success) return reply(429); }
     const r = await mind(db, user, method, path, method === 'GET' || method === 'DELETE' ? {} : await json(20000), request.headers.get('x-mind') || '', env, signedAt(request)); return reply(r.status, r.body);
+  }
+  // Erasing something everywhere: what the server holds, then the daily copies, one by one.
+  if (head === 'erase' && method === 'POST') {
+    const body = await json(60000), r = id === 'find' ? await findTraces(db, user, body) : id === 'day' ? await eraseDay(db, user, body) : id ? null : await erase(env, db, user, body, request.headers.get('x-mind') || '');
+    return r ? reply(r.locked ? 423 : 200, r) : reply(400);
+  }
+  // The video of the day. "pick" may take a minute: it goes on even if he leaves.
+  if (head === 'video') {
+    const path = [id, sub].filter(Boolean).join('/'); if (['pick', 'profile', 'channel'].includes(path) && method === 'POST') { if (!env.ASK_LIMIT) return reply(503); if (!(await env.ASK_LIMIT.limit({key:'video:' + user})).success) return reply(429); }
+    if (method !== 'POST' && method !== 'DELETE') return reply(405); const r = await video(db, user, method, path, method === 'DELETE' ? {} : await json(120000), env, ctx); return reply(r.status, r.body);
   }
   if (head === 'files') {
     if (!id) return method === 'GET' ? reply(200, {files:await listFiles(db, user)}) : method === 'POST' ? (r => reply(r.status, r))(await startFile(db, user, await json(2000))) : reply(405);
@@ -220,7 +231,7 @@ async function api(request, env, url, ctx) {
       const text = (await request.text()).slice(0, 120000);
       if (text.trim().length < 200) return reply(400);
       await db.prepare('INSERT INTO texts (user, chapter, body) VALUES (?, ?, ?) ON CONFLICT (user, chapter) DO UPDATE SET body = excluded.body').bind(user, id.slice(0, 60), text).run();
-      await db.prepare('DELETE FROM texts WHERE user = ? AND chapter = ?').bind(user, 'v-' + id.slice(0, 58)).run(); // Its spoken lesson is prepared again from the new text.
+      await db.prepare('DELETE FROM texts WHERE user = ? AND chapter = ?').bind(user, 'v-' + id.slice(0, 58)).run(); // Its lesson is prepared again from the new text.
       await forget(env, user, 'ch-' + id.slice(0, 60)); await dropDoc(db, user, 'ch-' + id.slice(0, 60)).catch(() => {}); // Relu à la prochaine mise à jour de la bibliothèque.
       return reply(200);
     }
@@ -276,6 +287,6 @@ export default {
   },
   async scheduled(event, env, ctx) {
     if (!env.DB) return;
-    ctx.waitUntil(open(env.DB).then(() => Promise.allSettled([deliver(env.DB, env), nudge(env.DB, env).catch(e => console.error('mind', e?.message)), hasModel(env) && !(new Date(event?.scheduledTime || 0).getUTCMinutes() % 5) ? carryOn(env).catch(e => console.error('lecture', e?.message)) : null])));
+    ctx.waitUntil(open(env.DB).then(() => Promise.allSettled([deliver(env.DB, env), nudge(env.DB, env).catch(e => console.error('mind', e?.message)), everyMinute(env, env.DB).catch(e => console.error('video', e?.message)), hasModel(env) && !(new Date(event?.scheduledTime || 0).getUTCMinutes() % 5) ? carryOn(env).catch(e => console.error('lecture', e?.message)) : null])));
   }
 };
