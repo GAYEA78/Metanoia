@@ -4,36 +4,36 @@
   'use strict';
   // id, nom, muscle de la bibliothèque, angle de vue (0 = face, 180 = dos)
   var ZONES = [
-    ['none', '', '', 0], ['pecs', 'Pectoraux', 'Pectoraux', -12], ['deltf', 'Épaules, avant', 'Épaules', 28], ['deltm', 'Épaules, côté', 'Épaules', 82], ['deltr', 'Épaules, arrière', 'Épaules', 140],
-    ['biceps', 'Biceps', 'Biceps', 14], ['triceps', 'Triceps', 'Triceps', 150], ['avantbras', 'Avant-bras', 'Avant-bras', 20], ['traps', 'Trapèzes', 'Trapèzes', 180], ['dorsaux', 'Grand dorsal', 'Dos', 160],
-    ['hautdos', 'Haut du dos', 'Dos', 168], ['lombaires', 'Lombaires', 'Lombaires', 180], ['abdos', 'Abdos', 'Abdos', 0], ['obliques', 'Obliques', 'Obliques', 38], ['quadris', 'Quadriceps', 'Quadriceps', 12],
-    ['ischios', 'Ischio-jambiers', 'Ischios', 176], ['adducteurs', 'Adducteurs', 'Adducteurs', 0], ['fessiers', 'Fessiers', 'Fessiers', 165], ['mollets', 'Mollets', 'Mollets', 172], ['tibias', 'Avant de la jambe', 'Tibias', 24], ['cou', 'Cou', 'Cou', 22]
+    ['none', '', '', 0], ['pecs', 'Chest', 'Chest', -12], ['deltf', 'Shoulders, front', 'Shoulders', 28], ['deltm', 'Shoulders, side', 'Shoulders', 82], ['deltr', 'Shoulders, back', 'Shoulders', 140],
+    ['biceps', 'Biceps', 'Biceps', 14], ['triceps', 'Triceps', 'Triceps', 150], ['avantbras', 'Forearms', 'Forearms', 20], ['traps', 'Traps', 'Traps', 180], ['dorsaux', 'Lats', 'Back', 160],
+    ['hautdos', 'Upper back', 'Back', 168], ['lombaires', 'Lower Back', 'Lower Back', 180], ['abdos', 'Abs', 'Abs', 0], ['obliques', 'Obliques', 'Obliques', 38], ['quadris', 'Quads', 'Quads', 12],
+    ['ischios', 'Hamstrings', 'Hamstrings', 176], ['adducteurs', 'Adductors', 'Adductors', 0], ['fessiers', 'Glutes', 'Glutes', 165], ['mollets', 'Calves', 'Calves', 172], ['tibias', 'Shins', 'Shins', 24], ['cou', 'Neck', 'Neck', 22]
   ].map(function (z, i) { return { n: i, id: z[0], name: z[1], muscle: z[2], yaw: z[3] }; });
   var BY = {}; ZONES.forEach(function (z) { BY[z.id] = z; });
   // Ordre d'affichage : de haut en bas, devant puis derrière
   var ORDER = ['pecs', 'deltf', 'deltm', 'deltr', 'biceps', 'triceps', 'avantbras', 'traps', 'hautdos', 'dorsaux', 'lombaires', 'abdos', 'obliques', 'fessiers', 'quadris', 'ischios', 'adducteurs', 'mollets', 'tibias', 'cou'];
   // Exercice perso ou inconnu : le muscle choisi suffit.
-  var DEFAULTS = { 'Pectoraux': 'pecs', 'Dos': 'dorsaux hautdos', 'Épaules': 'deltf deltm deltr', 'Biceps': 'biceps', 'Triceps': 'triceps', 'Avant-bras': 'avantbras', 'Trapèzes': 'traps', 'Lombaires': 'lombaires', 'Abdos': 'abdos', 'Obliques': 'obliques',
-    'Quadriceps': 'quadris', 'Ischios': 'ischios', 'Adducteurs': 'adducteurs', 'Fessiers': 'fessiers', 'Mollets': 'mollets', 'Tibias': 'tibias', 'Cou': 'cou' };
+  var DEFAULTS = { 'Chest': 'pecs', 'Back': 'dorsaux hautdos', 'Shoulders': 'deltf deltm deltr', 'Biceps': 'biceps', 'Triceps': 'triceps', 'Forearms': 'avantbras', 'Traps': 'traps', 'Lower Back': 'lombaires', 'Abs': 'abdos', 'Obliques': 'obliques',
+    'Quads': 'quadris', 'Hamstrings': 'ischios', 'Adductors': 'adducteurs', 'Glutes': 'fessiers', 'Calves': 'mollets', 'Shins': 'tibias', 'Neck': 'cou' };
   // Muscles principaux ; muscles en soutien
   var MAP = {
-    'Développé Couché (Barre)': 'pecs;deltf triceps', 'Développé Couché (Haltère)': 'pecs;deltf triceps', 'Développé Couché Incliné (Barre)': 'pecs deltf;triceps', 'Développé Couché Incliné (Haltère)': 'pecs deltf;triceps', 'Développé Couché Décliné (Barre)': 'pecs;triceps deltf',
-    'Chest Press (Machine)': 'pecs;deltf triceps', 'Écarté (Haltère)': 'pecs;deltf', 'Écarté à la Poulie (Vis-à-vis)': 'pecs;deltf', 'Pec Deck (Machine)': 'pecs;deltf', 'Pompes': 'pecs;triceps deltf abdos', 'Dips': 'pecs triceps;deltf',
-    'Tractions': 'dorsaux;biceps hautdos avantbras', 'Tractions Supination': 'dorsaux biceps;hautdos avantbras', 'Tirage Poitrine (Poulie)': 'dorsaux;biceps hautdos', 'Tirage Prise Serrée (Poulie)': 'dorsaux;biceps hautdos',
-    'Rowing Poulie Assis - Prise en V': 'dorsaux hautdos;biceps traps deltr', 'Rowing Barre T': 'dorsaux hautdos;biceps traps deltr lombaires', 'Rowing Barre': 'dorsaux hautdos;biceps traps deltr lombaires', 'Rowing Haltère Unilatéral': 'dorsaux hautdos;biceps deltr', 'Rowing (Machine)': 'dorsaux hautdos;biceps traps deltr',
-    'Pull-over (Poulie)': 'dorsaux;triceps hautdos', 'Soulevé de Terre (Barre)': 'lombaires fessiers ischios;quadris traps dorsaux avantbras adducteurs', 'Extension Lombaire': 'lombaires;fessiers ischios', 'Shrug (Haltère)': 'traps;avantbras',
-    'Développé Militaire (Barre)': 'deltf deltm;triceps traps', 'Développé Épaules (Haltère)': 'deltf deltm;triceps traps', 'Développé Épaules (Machine)': 'deltf deltm;triceps', 'Élévation Latérale (Haltère)': 'deltm;traps', 'Élévation Latérale (Poulie)': 'deltm;traps', 'Élévation Frontale (Haltère)': 'deltf;deltm pecs',
-    'Oiseau Penché (Haltère)': 'deltr;hautdos traps', 'Oiseau (Machine)': 'deltr;hautdos traps', 'Face Pull (Poulie)': 'deltr hautdos;traps',
-    'Curl Biceps (Barre)': 'biceps;avantbras', 'Curl Biceps (Haltère)': 'biceps;avantbras', 'Curl Marteau (Haltère)': 'biceps avantbras', 'Curl Incliné (Haltère)': 'biceps;avantbras', 'Curl Pupitre (Machine)': 'biceps;avantbras', 'Curl Biceps (Poulie)': 'biceps;avantbras',
-    'Extension Triceps Poulie Haute': 'triceps', 'Extension Triceps au-dessus de la Tête (Poulie)': 'triceps', 'Barre au Front': 'triceps', 'Extension Triceps (Haltère)': 'triceps', 'Curl Poignets (Barre)': 'avantbras',
-    'Extension Mollets Debout (Machine)': 'mollets', 'Extension Mollets Assis (Machine)': 'mollets', 'Relevé de Pointes Debout': 'tibias', 'Flexion du Cou (Disque)': 'cou', 'Extension du Cou (Disque)': 'cou',
-    'Développé Couché Prise Serrée': 'triceps;pecs deltf', 'Dips Banc': 'triceps;deltf pecs', 'Farmer Walk': 'avantbras traps;abdos obliques',
-    'Crunch': 'abdos;obliques', 'Crunch à la Poulie': 'abdos;obliques', 'Relevé de Jambes Suspendu': 'abdos;obliques avantbras', 'Gainage': 'abdos;obliques lombaires', 'Roue Abdominale': 'abdos;obliques dorsaux', 'Russian Twist': 'obliques;abdos', 'Gainage Latéral': 'obliques;abdos', 'Inclinaison Latérale (Haltère)': 'obliques;lombaires',
-    'Squat (Barre)': 'quadris fessiers;adducteurs ischios lombaires', 'Goblet Squat': 'quadris;fessiers adducteurs', 'Front Squat (Barre)': 'quadris;fessiers adducteurs abdos', 'Presse à Cuisses (Machine)': 'quadris;fessiers adducteurs', 'Hack Squat (Machine)': 'quadris;fessiers', 'Leg Extension (Machine)': 'quadris',
-    'Fentes (Haltère)': 'quadris fessiers;ischios adducteurs', 'Squat Bulgare (Haltère)': 'quadris fessiers;ischios adducteurs',
-    'Soulevé de Terre Roumain (Barre)': 'ischios fessiers;lombaires avantbras', 'Soulevé de Terre Roumain (Haltère)': 'ischios fessiers;lombaires avantbras', 'Leg Curl Allongé (Machine)': 'ischios;mollets', 'Leg Curl Assis (Machine)': 'ischios;mollets',
-    'Hip Thrust (Barre)': 'fessiers;ischios quadris', 'Abducteurs (Machine)': 'fessiers', 'Kickback (Poulie)': 'fessiers;ischios', 'Adducteurs (Machine)': 'adducteurs',
-    'Course à Pied': ';mollets quadris ischios fessiers', 'Vélo': ';quadris mollets fessiers', 'Rameur': ';dorsaux quadris hautdos biceps', 'Corde à Sauter': ';mollets avantbras'
+    'Bench Press (Barbell)': 'pecs;deltf triceps', 'Bench Press (Dumbbell)': 'pecs;deltf triceps', 'Incline Bench Press (Barbell)': 'pecs deltf;triceps', 'Incline Bench Press (Dumbbell)': 'pecs deltf;triceps', 'Decline Bench Press (Barbell)': 'pecs;triceps deltf',
+    'Chest Press (Machine)': 'pecs;deltf triceps', 'Chest Fly (Dumbbell)': 'pecs;deltf', 'Cable Crossover': 'pecs;deltf', 'Pec Deck (Machine)': 'pecs;deltf', 'Push Up': 'pecs;triceps deltf abdos', 'Dips': 'pecs triceps;deltf',
+    'Pull Up': 'dorsaux;biceps hautdos avantbras', 'Chin Up': 'dorsaux biceps;hautdos avantbras', 'Lat Pulldown (Cable)': 'dorsaux;biceps hautdos', 'Close-Grip Lat Pulldown (Cable)': 'dorsaux;biceps hautdos',
+    'Seated Cable Row (V Grip)': 'dorsaux hautdos;biceps traps deltr', 'T Bar Row': 'dorsaux hautdos;biceps traps deltr lombaires', 'Bent Over Row (Barbell)': 'dorsaux hautdos;biceps traps deltr lombaires', 'One-Arm Row (Dumbbell)': 'dorsaux hautdos;biceps deltr', 'Seated Row (Machine)': 'dorsaux hautdos;biceps traps deltr',
+    'Straight-Arm Pulldown (Cable)': 'dorsaux;triceps hautdos', 'Deadlift (Barbell)': 'lombaires fessiers ischios;quadris traps dorsaux avantbras adducteurs', 'Back Extension': 'lombaires;fessiers ischios', 'Shrug (Dumbbell)': 'traps;avantbras',
+    'Overhead Press (Barbell)': 'deltf deltm;triceps traps', 'Shoulder Press (Dumbbell)': 'deltf deltm;triceps traps', 'Shoulder Press (Machine)': 'deltf deltm;triceps', 'Lateral Raise (Dumbbell)': 'deltm;traps', 'Lateral Raise (Cable)': 'deltm;traps', 'Front Raise (Dumbbell)': 'deltf;deltm pecs',
+    'Bent Over Reverse Fly (Dumbbell)': 'deltr;hautdos traps', 'Reverse Fly (Machine)': 'deltr;hautdos traps', 'Face Pull (Cable)': 'deltr hautdos;traps',
+    'Bicep Curl (Barbell)': 'biceps;avantbras', 'Bicep Curl (Dumbbell)': 'biceps;avantbras', 'Hammer Curl (Dumbbell)': 'biceps avantbras', 'Incline Curl (Dumbbell)': 'biceps;avantbras', 'Preacher Curl (Machine)': 'biceps;avantbras', 'Bicep Curl (Cable)': 'biceps;avantbras',
+    'Triceps Pushdown (Cable)': 'triceps', 'Overhead Triceps Extension (Cable)': 'triceps', 'Skullcrusher (Barbell)': 'triceps', 'Triceps Extension (Dumbbell)': 'triceps', 'Wrist Curl (Barbell)': 'avantbras',
+    'Standing Calf Raise (Machine)': 'mollets', 'Seated Calf Raise (Machine)': 'mollets', 'Standing Tibialis Raise': 'tibias', 'Neck Flexion (Plate)': 'cou', 'Neck Extension (Plate)': 'cou',
+    'Close-Grip Bench Press': 'triceps;pecs deltf', 'Bench Dip': 'triceps;deltf pecs', 'Farmer’s Walk': 'avantbras traps;abdos obliques',
+    'Crunch': 'abdos;obliques', 'Cable Crunch': 'abdos;obliques', 'Hanging Leg Raise': 'abdos;obliques avantbras', 'Plank': 'abdos;obliques lombaires', 'Ab Wheel': 'abdos;obliques dorsaux', 'Russian Twist': 'obliques;abdos', 'Side Plank': 'obliques;abdos', 'Side Bend (Dumbbell)': 'obliques;lombaires',
+    'Squat (Barbell)': 'quadris fessiers;adducteurs ischios lombaires', 'Goblet Squat': 'quadris;fessiers adducteurs', 'Front Squat (Barbell)': 'quadris;fessiers adducteurs abdos', 'Leg Press (Machine)': 'quadris;fessiers adducteurs', 'Hack Squat (Machine)': 'quadris;fessiers', 'Leg Extension (Machine)': 'quadris',
+    'Lunge (Dumbbell)': 'quadris fessiers;ischios adducteurs', 'Bulgarian Split Squat (Dumbbell)': 'quadris fessiers;ischios adducteurs',
+    'Romanian Deadlift (Barbell)': 'ischios fessiers;lombaires avantbras', 'Romanian Deadlift (Dumbbell)': 'ischios fessiers;lombaires avantbras', 'Lying Leg Curl (Machine)': 'ischios;mollets', 'Seated Leg Curl (Machine)': 'ischios;mollets',
+    'Hip Thrust (Barbell)': 'fessiers;ischios quadris', 'Hip Abduction (Machine)': 'fessiers', 'Glute Kickback (Cable)': 'fessiers;ischios', 'Hip Adduction (Machine)': 'adducteurs',
+    'Running': ';mollets quadris ischios fessiers', 'Cycling': ';quadris mollets fessiers', 'Rowing Machine': ';dorsaux quadris hautdos biceps', 'Jump Rope': ';mollets avantbras'
   };
   function key(n) { return String(n || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim(); }
   var KEYED = {}; Object.keys(MAP).forEach(function (n) { KEYED[key(n)] = MAP[n]; });

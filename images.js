@@ -1,4 +1,4 @@
-// Collection de Metanoia : 150 images dessinées par le code (rien à télécharger), chacune avec sa phrase.
+// Aronastan's collection: 150 pictures drawn by code (nothing to download), each with its line.
 // Phrases écrites pour l'appli. Ajouter une phrase à la fin d'un thème change les images suivantes : préférer remplacer.
 (function (root, factory) {
   var api = factory();
@@ -7,46 +7,46 @@
   'use strict';
   var W = 900, H = 1200;
   var THEMES = [
-    { key: 'commencer', name: 'Commencer', scenes: ['aube', 'route', 'porte', 'pousse', 'fenetre'], pals: [0, 1, 7, 5, 10], text: [
-      'Commence petit, mais commence aujourd’hui.', 'Dix minutes suffisent pour démarrer.', 'La première page est la plus lourde. Tourne-la.', 'Ouvre le cours. Le reste suivra.', 'Le bon moment, c’est le prochain quart d’heure.',
-      'Un pas maintenant vaut mieux que cent demain.', 'Pas besoin d’envie pour commencer. Elle arrive en route.', 'Chaque matin remet le compteur à zéro.', 'Pose ton téléphone. Prends ton stylo.', 'Ce que tu commences ce matin t’allège ce soir.',
-      'Une ligne écrite bat une page rêvée.', 'Le plus dur, c’est de s’asseoir. C’est fait ?', 'Aujourd’hui compte autant que le jour de l’examen.', 'Commence avec ce que tu sais déjà.', 'Ton année change dès cette séance.'] },
+    { key: 'commencer', name: 'Start', scenes: ['aube', 'route', 'porte', 'pousse', 'fenetre'], pals: [0, 1, 7, 5, 10], text: [
+      'Start small, but start today.', 'Ten minutes is enough to begin.', 'The first page is the heaviest. Turn it.', 'Open the lesson. The rest will follow.', 'The right moment is the next quarter of an hour.',
+      'One step now beats a hundred tomorrow.', 'You don’t need to feel like it. That comes on the way.', 'Every morning resets the counter.', 'Put the phone down. Open the editor.', 'What you start this morning lightens tonight.',
+      'One line written beats a page imagined.', 'The hardest part is sitting down. Done?', 'Today counts as much as launch day.', 'Begin with what you already know.', 'Your year changes with this session.'] },
     { key: 'discipline', name: 'Discipline', scenes: ['sommet', 'escalier', 'cadran', 'route', 'vagues'], pals: [2, 8, 3, 9, 4], text: [
-      'La discipline prend le relais quand l’envie s’en va.', 'Fais-le même sans en avoir envie. Surtout sans.', 'À fond ou à moitié ? Choisis à fond.', 'Fini les choses à moitié.', 'Tiens parole envers toi.',
-      'Une heure honnête vaut trois heures distraites.', 'La régularité gagne contre le talent pressé.', 'Le planning décide. Toi, tu avances.', 'Un petit effort, chaque jour, sans négocier.', 'Les grandes années sont faites de mardis ordinaires.',
-      'Sois fidèle au rendez-vous que tu t’es donné.', 'Moins d’excuses, plus de pages.', 'Ce que tu répètes finit par te ressembler.', 'Cent pour cent, même sur les petites choses.', 'La rigueur d’aujourd’hui fait la liberté de demain.'] },
-    { key: 'concentration', name: 'Concentration', scenes: ['lampe', 'phare', 'lune', 'cercles', 'lac'], pals: [6, 3, 11, 9, 2], text: [
-      'Une seule chose à la fois.', 'Le silence est un outil. Sers-t’en.', 'Ferme les onglets, ouvre le chapitre.', 'Ton attention est précieuse. Choisis où elle va.', 'Quarante-cinq minutes entières, puis respire.',
-      'Ici, maintenant, cette page.', 'Le bruit attendra.', 'Lis lentement ce qui compte.', 'Un esprit clair commence par un bureau clair.', 'Reviens à la phrase. Encore.',
-      'Rien d’urgent ne se cache dans tes notifications.', 'Comprends d’abord. Tu retiendras ensuite.', 'La profondeur se gagne minute par minute.', 'Garde le cap, même à petite vitesse.', 'Ton esprit s’échappe ? Ramène-le, sans te gronder.'] },
-    { key: 'politique', name: 'Droit et politique', scenes: ['temple', 'balance', 'livres', 'hemicycle', 'ville'], pals: [8, 6, 1, 4, 7], text: [
-      'Connais les règles avant de les discuter.', 'Un bon plan, c’est déjà la moitié du devoir.', 'Définis, distingue, démontre.', 'Derrière chaque institution, une question de pouvoir.', 'Le doute est le début d’un bon argument.',
-      'Une idée claire vaut dix citations.', 'Lis le texte avant le commentaire.', 'Argumenter, c’est aussi savoir écouter.', 'La nuance n’est pas une hésitation.', 'Chaque notion apprise éclaire l’actualité.',
-      'Problématise. Le reste s’ordonne.', 'Comprendre la cité pour y prendre ta place.', 'Les mots justes font les raisonnements solides.', 'Une thèse, des preuves, une conclusion.', 'Qui maîtrise les concepts maîtrise la copie.'] },
-    { key: 'psychologie', name: 'Psychologie', scenes: ['esprit', 'reseau', 'labyrinthe', 'cercles', 'esprit'], pals: [11, 9, 5, 4, 7], text: [
-      'Ton cerveau apprend aussi quand tu te trompes.', 'Se tester, c’est déjà mémoriser.', 'Espace tes rappels, renforce ta mémoire.', 'Oublier fait partie d’apprendre. Reviens-y.', 'La curiosité est un excellent carburant.',
-      'Observe avant d’interpréter.', 'Comprendre l’humain commence par la patience.', 'Une habitude se construit un jour à la fois.', 'Parle-toi comme à quelqu’un que tu aimes bien.', 'Le stress dit que ça compte. Respire et avance.',
-      'Relie les idées : la mémoire s’y accroche.', 'Dormir, c’est laisser le cours s’installer.', 'Explique-le simplement : tu verras ce qui manque.', 'L’erreur est une donnée, pas un verdict.', 'Ton attention façonne ce que tu deviens.'] },
-    { key: 'examens', name: 'Examens', scenes: ['cadran', 'lampe', 'pont', 'livres', 'aube'], pals: [6, 0, 8, 2, 10], text: [
-      'Un sujet à la fois. Une question à la fois.', 'Respire. Lis. Relis. Réponds.', 'Tu as travaillé pour ce moment.', 'La copie blanche ne résiste pas à un bon plan.', 'Arrive avec du calme et deux stylos.',
-      'Ce que tu sais est déjà là. Laisse-le venir.', 'Chaque sujet blanc enlève un peu de peur.', 'Vise la clarté. Les points suivront.', 'Compte aussi les chapitres déjà faits.', 'Dernière ligne droite : rien de nouveau, tout en mieux.',
-      'Une question difficile ? Passe, puis reviens.', 'La veille, ton meilleur outil s’appelle sommeil.', 'Garde dix minutes pour te relire.', 'L’examen passe. Ce que tu as appris reste.', 'Fais de ton mieux, puis tourne la page.'] },
-    { key: 'perseverance', name: 'Persévérance', scenes: ['voilier', 'sommet', 'desert', 'escalier', 'etoiles'], pals: [3, 1, 6, 11, 4], text: [
-      'La mer se calme. Garde la barre.', 'La pente est raide parce que tu montes.', 'Ralentis si tu veux, mais continue.', 'Encore une page. Puis encore une.', 'Par des chemins ardus, jusqu’aux étoiles.',
-      'Un mauvais jour ne fait pas une mauvaise année.', 'Aucun effort sérieux n’est perdu.', 'Reprends exactement où tu en étais.', 'Recommencer, c’est encore avancer.', 'Les progrès sont silencieux avant d’être visibles.',
-      'Tiens bon jusqu’au prochain petit cap.', 'Ce chapitre t’a résisté ? Reviens demain.', 'Goutte après goutte, la pierre cède.', 'Compare-toi à hier, à personne d’autre.', 'Ce qui pèse aujourd’hui te portera demain.'] },
-    { key: 'repos', name: 'Repos', scenes: ['lac', 'foret', 'lune', 'vagues', 'fenetre'], pals: [5, 2, 11, 10, 9], text: [
-      'Le repos fait partie du programme.', 'Marche un peu. Les idées marchent avec toi.', 'Dors. Demain se prépare maintenant.', 'Respire profondément. Rien ne presse.', 'Ferme le livre. C’est assez pour aujourd’hui.',
-      'Une vraie pause vaut mieux qu’une heure à moitié.', 'Prends l’air, il est gratuit.', 'Ce soir, la réussite, c’est de se reposer.', 'Lever le pied, c’est préparer la suite.', 'Appelle quelqu’un que tu aimes.',
-      'Tu vaux plus que tes notes.', 'Bois de l’eau, étire-toi, reprends.', 'Un esprit reposé lit deux fois mieux.', 'Laisse le silence faire son travail.', 'Savoure ce moment. Le travail t’attendra.'] },
-    { key: 'muscu', name: 'Musculation', scenes: ['barre', 'piste', 'halteres', 'barre', 'sommet'], pals: [0, 6, 4, 8, 7], text: [
-      'Charge la barre, allège l’esprit.', 'Pousse, respire, recommence.', 'Une répétition propre vaut mieux que trois bâclées.', 'Le corps suit, la tête décide.', 'Ton seul adversaire, c’est la version d’hier.',
-      'La technique d’abord, le poids ensuite.', 'Un corps en mouvement, un esprit plus clair.', 'La force se construit aussi entre les séances.', 'Échauffe-toi. Le reste sera plus facile.', 'Même séance, meilleure version.',
-      'Pose la barre avec fierté.', 'On regrette rarement une séance faite.', 'Constance à la salle, constance au bureau.', 'Récupère avec le même sérieux que tu t’entraînes.', 'Chaque série compte. La prochaine aussi.'] },
-    { key: 'reussite', name: 'Réussite', scenes: ['drapeau', 'etoiles', 'ballons', 'ville', 'aube'], pals: [1, 11, 10, 9, 0], text: [
-      'Le sommet se mérite marche après marche.', 'Jusqu’aux étoiles, une séance après l’autre.', 'Rêve grand, planifie précis.', 'Tu construis quelque chose qui dure.', 'Regarde le chemin déjà parcouru.',
-      'Vise haut. Avance droit.', 'Célèbre aussi les petites victoires.', 'La confiance vient du travail fait.', 'Deux formations, une seule détermination.', 'Fais de cette année une fierté.',
-      'Tu es plus près que tu ne le crois.', 'Un jour, ce sera ton histoire.', 'Ce diplôme se gagne aujourd’hui.', 'Ton avenir prend des notes. Donne-lui de la matière.', 'À la fin, tu pourras dire : j’ai tout donné.'] }
+      'Discipline takes over when the mood leaves.', 'Do it without wanting to. Especially then.', 'All in or halfway? Pick all in.', 'No more half measures.', 'Keep your word to yourself.',
+      'One honest hour beats three distracted ones.', 'Consistency outlasts talent in a hurry.', 'The schedule decides. You move.', 'A small effort, every day, no negotiation.', 'Great years are made of ordinary Tuesdays.',
+      'Show up for the appointment you made with yourself.', 'Fewer excuses, more commits.', 'What you repeat starts to look like you.', 'One hundred percent, even on small things.', 'Today’s rigor is tomorrow’s freedom.'] },
+    { key: 'concentration', name: 'Focus', scenes: ['lampe', 'phare', 'lune', 'cercles', 'lac'], pals: [6, 3, 11, 9, 2], text: [
+      'One thing at a time.', 'Silence is a tool. Use it.', 'Close the tabs, open the lesson.', 'Your attention is precious. Choose where it goes.', 'Forty-five full minutes, then breathe.',
+      'Here, now, this page.', 'The noise can wait.', 'Read slowly what matters.', 'A clear mind starts with a clear desk.', 'Come back to the line. Again.',
+      'Nothing urgent is hiding in your notifications.', 'Understand first. You’ll remember after.', 'Depth is earned minute by minute.', 'Hold the course, even at low speed.', 'Your mind wandered? Bring it back, gently.'] },
+    { key: 'politique', name: 'Ideas', scenes: ['temple', 'balance', 'livres', 'hemicycle', 'ville'], pals: [8, 6, 1, 4, 7], text: [
+      'Know the rules before you challenge them.', 'A good plan is already half the work.', 'Define, compare, demonstrate.', 'Behind every system, a question of trade-offs.', 'Doubt is where a good argument starts.',
+      'One clear idea beats ten quotes.', 'Read the source before the summary.', 'Arguing well also means listening.', 'Nuance is not hesitation.', 'Every concept you learn lights up the news.',
+      'Name the problem. The rest falls into place.', 'Understand the world to take your place in it.', 'The right words make reasoning solid.', 'A claim, some evidence, a conclusion.', 'Master the concepts and the details follow.'] },
+    { key: 'psychologie', name: 'Mind', scenes: ['esprit', 'reseau', 'labyrinthe', 'cercles', 'esprit'], pals: [11, 9, 5, 4, 7], text: [
+      'Your brain also learns when you’re wrong.', 'Testing yourself is already remembering.', 'Space your reviews, strengthen your memory.', 'Forgetting is part of learning. Come back.', 'Curiosity is excellent fuel.',
+      'Observe before you interpret.', 'Understanding people starts with patience.', 'A habit is built one day at a time.', 'Talk to yourself like someone you like.', 'Nerves mean it matters. Breathe and go.',
+      'Connect ideas: memory holds on to them.', 'Sleep lets the lesson settle in.', 'Explain it simply and you’ll see what’s missing.', 'An error is data, not a verdict.', 'Your attention shapes who you become.'] },
+    { key: 'examens', name: 'Goals', scenes: ['cadran', 'lampe', 'pont', 'livres', 'aube'], pals: [6, 0, 8, 2, 10], text: [
+      'One problem at a time. One question at a time.', 'Breathe. Read. Reread. Answer.', 'You worked for this moment.', 'A blank page can’t resist a good plan.', 'Arrive calm, arrive early.',
+      'What you know is already there. Let it come.', 'Every practice run removes a little fear.', 'Aim for clarity. Results will follow.', 'Count the lessons you’ve already done, too.', 'Final stretch: nothing new, everything better.',
+      'Hard question? Skip it, then come back.', 'The night before, your best tool is sleep.', 'Keep ten minutes to check your work.', 'The deadline passes. What you learned stays.', 'Do your best, then turn the page.'] },
+    { key: 'perseverance', name: 'Perseverance', scenes: ['voilier', 'sommet', 'desert', 'escalier', 'etoiles'], pals: [3, 1, 6, 11, 4], text: [
+      'The sea will calm. Keep your hand on the wheel.', 'The slope is steep because you’re climbing.', 'Slow down if you like, but keep going.', 'One more page. Then one more.', 'Through hard paths, to the stars.',
+      'A bad day doesn’t make a bad year.', 'No serious effort is ever lost.', 'Pick up exactly where you left off.', 'Starting over is still moving forward.', 'Progress is silent before it’s visible.',
+      'Hold on until the next small milestone.', 'This lesson resisted you? Come back tomorrow.', 'Drop after drop, the stone gives way.', 'Compare yourself to yesterday, to no one else.', 'What weighs on you today will carry you tomorrow.'] },
+    { key: 'repos', name: 'Rest', scenes: ['lac', 'foret', 'lune', 'vagues', 'fenetre'], pals: [5, 2, 11, 10, 9], text: [
+      'Rest is part of the program.', 'Walk a little. Ideas walk with you.', 'Sleep. Tomorrow is being prepared now.', 'Breathe deeply. Nothing is rushing you.', 'Close the laptop. That’s enough for today.',
+      'A real break beats an hour at half speed.', 'Get some air. It’s free.', 'Tonight, success means resting.', 'Easing off is how you prepare what’s next.', 'Call someone you love.',
+      'You’re worth more than your output.', 'Drink water, stretch, start again.', 'A rested mind reads twice as well.', 'Let silence do its work.', 'Enjoy this moment. Work will wait.'] },
+    { key: 'muscu', name: 'Training', scenes: ['barre', 'piste', 'halteres', 'barre', 'sommet'], pals: [0, 6, 4, 8, 7], text: [
+      'Load the bar, lighten the mind.', 'Push, breathe, repeat.', 'One clean rep beats three sloppy ones.', 'The body follows, the mind decides.', 'Your only opponent is yesterday’s version.',
+      'Form first, weight second.', 'A body in motion, a clearer mind.', 'Strength is also built between sessions.', 'Warm up. The rest gets easier.', 'Same workout, better version.',
+      'Set the bar down with pride.', 'You rarely regret a workout you did.', 'Consistent at the gym, consistent at the desk.', 'Recover as seriously as you train.', 'Every set counts. So does the next one.'] },
+    { key: 'reussite', name: 'Success', scenes: ['drapeau', 'etoiles', 'ballons', 'ville', 'aube'], pals: [1, 11, 10, 9, 0], text: [
+      'The summit is earned one step at a time.', 'To the stars, one session after another.', 'Dream big, plan precisely.', 'You’re building something that lasts.', 'Look at how far you’ve already come.',
+      'Aim high. Walk straight.', 'Celebrate the small wins, too.', 'Confidence comes from work done.', 'Many skills, one determination.', 'Make this a year you’re proud of.',
+      'You’re closer than you think.', 'One day, this will be your story.', 'The next level is earned today.', 'Your future is taking notes. Give it material.', 'At the end, you’ll say: I gave it everything.'] }
   ];
   // ciel haut, ciel milieu, ciel bas, astre, plan lointain, plan moyen, premier plan, accent
   var PALS = [

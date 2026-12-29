@@ -1,11 +1,11 @@
 // Hors connexion : la dernière version de l'appli reste disponible. L'API n'est jamais mise en cache.
-const CACHE = 'metanoia-__BUILD__', LIBS = 'metanoia-libs';
+const CACHE = 'aronastan-__BUILD__', LIBS = 'aronastan-libs';
 const SHELL = ['/', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/badge.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith('metanoia-') && k !== CACHE && k !== LIBS).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith('aronastan-') && k !== CACHE && k !== LIBS).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {
   const req = e.request, url = new URL(req.url);
@@ -35,7 +35,7 @@ self.addEventListener('fetch', e => {
 });
 self.addEventListener('push', e => {
   let d = {}; try { d = e.data.json(); } catch {}
-  e.waitUntil(self.registration.showNotification(d.title || 'Metanoia', {body:d.body || '', tag:d.tag, icon:'/icons/icon-192.png', badge:'/icons/badge.png', data:{url:d.url || '/'}}));
+  e.waitUntil(self.registration.showNotification(d.title || 'Aronastan', {body:d.body || '', tag:d.tag, icon:'/icons/icon-192.png', badge:'/icons/badge.png', data:{url:d.url || '/'}}));
 });
 self.addEventListener('notificationclick', e => {
   e.notification.close();

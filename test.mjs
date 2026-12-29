@@ -15,10 +15,10 @@ const test = async (name, fn) => { await fn(); console.log('ok  ' + name); };
 
 // ---------- page ----------
 const html = fs.readFileSync('index.html', 'utf8'), script = html.split('<script>')[1].split('</script>')[0];
-await test('page : script valide, libellés Noia, scripts intégrables', () => {
+await test('page : script valide, libellés Aronai, scripts intégrables', () => {
   new Function(script);
-  assert.equal(html.match(/data-advisor[^>]*>Noia<\/button>/g)?.length, 2);
-  assert.match(html, /<h1 id="advisor-title"[^>]*>Noia<\/h1>/);
+  assert.equal(html.match(/data-advisor[^>]*>Aronai<\/button>/g)?.length, 2);
+  assert.match(html, /<h1 id="advisor-title"[^>]*>Aronai<\/h1>/);
   for (const f of ['index.html', 'guide.js', 'lib/ai.mjs', 'worker.mjs', 'README.md']) assert(!/goldjon/i.test(fs.readFileSync(f, 'utf8')), 'ancien nom dans ' + f);
   assert.equal(html.split('<script src="core.js"></script>').length, 2);
   const ids = [...html.split('<script src="core.js"')[0].matchAll(/\sid="([^"]+)"/g)].map(m => m[1]);
@@ -39,37 +39,40 @@ await test('images : 150 dessins et 150 phrases, tous différents et valides', (
   const svgs = Images.list.map(x => Images.svg(x.id));
   assert.equal(new Set(svgs).size, 150);
   assert(svgs.every(x => !/NaN|undefined|Infinity/.test(x) && x.length < 30000));
-  assert(Images.list.every(x => x.text.length <= 60 && !/[ ]{2}|'/.test(x.text)));
+  assert(Images.list.every(x => x.text.length <= 60 && !/[à-ÿ]/.test(x.text) && !/[ ]{2}|'/.test(x.text)));
 });
-await test('phrase : dates, heures, salles et répétitions en français', () => {
+await test('one sentence: dates, times, rooms and repeats in English', () => {
   const q = t => Core.parseQuick(t, '2026-12-24'), pick = (t, ...k) => k.map(x => q(t)[x]);
-  assert.deepEqual(pick('Partiel de droit public le 25 janvier à 9h, salle B204', 'title', 'kind', 'date', 'start', 'end', 'room'), ['Partiel de droit public', 'examen', '2027-01-25', '09:00', '11:00', 'B204']);
-  assert.deepEqual(pick('Muscu tous les mardis de 18h à 19h30', 'title', 'weekly', 'day', 'start', 'end'), ['Muscu', true, 1, '18:00', '19:30']);
-  assert.deepEqual(pick('Examen stats 03/02 à 14:00 pendant 3h amphi Descartes', 'title', 'date', 'end', 'room'), ['Examen stats', '2027-02-03', '17:00', 'amphi Descartes']);
-  assert.deepEqual(pick('Oral d’anglais après-demain à midi', 'title', 'date', 'start'), ['Oral d’anglais', '2026-12-26', '12:00']);
-  assert.deepEqual(pick('Dentiste demain 14h30', 'title', 'date', 'start'), ['Dentiste', '2026-12-25', '14:30']);
-  assert.deepEqual(pick('Appeler maman', 'title', 'date', 'start'), ['Appeler maman', '', '']);
-  assert.equal(q('Rendu le 31 février à 9h').date, '');
-  assert.equal(q('').title, '');
+  assert.deepEqual(pick('Team meeting January 25 at 9am, room 4B', 'title', 'kind', 'date', 'start', 'end', 'room'), ['Team meeting', 'expose', '2027-01-25', '09:00', '10:00', 'room 4B']);
+  assert.deepEqual(pick('Gym every Tuesday from 6pm to 7:30pm', 'title', 'weekly', 'day', 'start', 'end'), ['Gym', true, 1, '18:00', '19:30']);
+  assert.deepEqual(pick('AWS ML certification on 2/3 at 2pm for 3 hours', 'title', 'kind', 'date', 'end'), ['AWS ML certification', 'examen', '2027-02-03', '17:00']);
+  assert.deepEqual(pick('Meeting with Elizabeth 1/5 10-11:30am', 'title', 'start', 'end'), ['Meeting with Elizabeth', '10:00', '11:30']);
+  assert.deepEqual(pick('1:1 with Sam 11 to 1pm tomorrow', 'date', 'start', 'end'), ['2026-12-25', '11:00', '13:00']);
+  assert.deepEqual(pick('Lunch the day after tomorrow at noon', 'title', 'date', 'start'), ['Lunch', '2026-12-26', '12:00']);
+  assert.deepEqual(pick('Dentist tomorrow 2:30', 'title', 'date', 'start'), ['Dentist', '2026-12-25', '14:30']);
+  assert.deepEqual(pick('flight 14 march 18:20', 'title', 'date', 'start'), ['Flight', '2027-03-14', '18:20']);
+  assert.deepEqual(pick('Send the report by Friday', 'title', 'date', 'start', 'kind'), ['Send the report', '2026-12-25', '', 'autre']);
+  assert.deepEqual(pick('Renew passport in 2 weeks', 'title', 'date'), ['Renew passport', '2027-01-07']);
+  assert.deepEqual(pick('Call mom', 'title', 'date', 'start'), ['Call mom', '', '']);
+  assert.equal(q('Due February 31 at 9am').date, ''); assert.equal(q('').title, '');
 });
 
-await test('mode d’emploi : la bonne rubrique pour des questions réelles', () => {
+await test('help guide: the right section for real questions, and only buttons that exist', () => {
   const first = (q, screen) => Guide.pick(q, screen, 1)[0]?.title;
-  for (const [q, t] of [['c quoi passer 2 sujets en condition reel', '2 sujets en conditions réelles'], ['À quoi sert « Pas la forme ? » ?', 'Pas la forme ?'], ['où sont les images', 'Images'], ['comment marche la muscu', 'Musculation'], ['what does the + button do', 'Bouton + (Ajouter)'], ['comment ajouter le code pénal', 'Documents de Noia'], ['c est quoi l indice de préparation', 'Examens et indice de préparation'], ['comment recevoir une notification', 'Rappels'], ['comment exporter mes données', 'Synchronisation et sauvegarde'], ['comment passer en mode sombre', 'Clair ou sombre']]) { assert(Guide.about(q) || Guide.pick(q)[0].score >= 6, q); assert.equal(first(q), t, q); }
-  assert.equal(first('ça sert à quoi ici ?', 'week'), 'Planning');
-  assert.equal(Guide.pick('Qu’est-ce que la légitime défense ?').length, 0);
-  // Chaque bouton cité entre guillemets dans le guide existe vraiment.
-  const page = html + '1. Enregistrer Partager Installer Sur l’écran d’accueil';
-  const norm = x => x.replace(/\\'|’/g, "'").replace(/\s+/g, ' ');
-  for (const sec of Guide.sections) for (const [, b] of sec.text.matchAll(/« ([^»]{3,40}) »/g)) if (!/\d|Job|Muscu tous|Partiel/.test(b)) assert(norm(page).includes(norm(b)), sec.title + ' cite un bouton absent : ' + b);
+  for (const [q, t] of [['what are practice runs', 'Practice runs'], ['what does “Low energy?” do?', 'Low energy?'], ['where are the pictures', 'Pictures'], ['how do I log a gym workout', 'Gym'], ['what does the + button do', '+ button (Add)'], ['how do I add a to-do', 'To-dos'], ['how do I learn something new', 'Learn something new'], ['what is the readiness score of my goal', 'Goals and readiness'], ['how can I get a reminder notification', 'Reminders'], ['how do I export my data', 'Sync and backup'], ['how to turn on dark mode', 'Light or dark'], ['how do I set my work hours', 'Work hours']]) { assert(Guide.about(q) || Guide.pick(q)[0].score >= 6, q); assert.equal(first(q), t, q); }
+  assert.equal(first('what is this page for?', 'week'), 'Schedule');
+  for (const q of ['How does attention work in transformers?', 'how do I fix a KeyError in pandas', 'What is gradient clipping?']) assert(!Guide.about(q), q);
+  // Every button quoted in the guide really exists in the page.
+  const page = html + ' Share Install Add to Home Screen ', norm = x => x.replace(/\\'|’/g, "'").replace(/\s+/g, ' ');
+  for (const sec of Guide.sections) for (const [, b] of sec.text.matchAll(/“([^”]{3,40})”/g)) if (!/\d|Friday|to-dos…|^why$/.test(b)) assert(norm(page).includes(norm(b).replace(/[.,]$/, '')), sec.title + ' quotes a missing button: ' + b);
+  assert(!/[à-ÿ«»]/.test(Guide.map + JSON.stringify(Guide.sections)));
 });
 await test('documents : découpage, type deviné, manques', () => {
   const parts = Core.chunk([{n:4, text:'Article 122-5\nN’est pas pénalement responsable la personne qui accomplit un acte de défense. ' + 'Texte long. '.repeat(200) + '\nArticle 122-6\nEst présumé avoir agi en état de légitime défense.'}], 'p.');
-  assert(parts.length >= 3 && parts.every(p => p[0] === 'p. 4' && p[1].length <= 1150)); assert(parts[1][1].startsWith('[Article 122-5, suite]')); assert(parts.at(-1)[1].startsWith('Article 122-6'));
+  assert(parts.length >= 3 && parts.every(p => p[0] === 'p. 4' && p[1].length <= 1150)); assert(parts[1][1].startsWith('[Article 122-5, continued]')); assert(parts.at(-1)[1].startsWith('Article 122-6'));
   assert.equal(Core.chunk([{n:1, text:'a'.repeat(5000)}], '').map(p => p[1]).join('').length, 5000);
-  for (const [n, k] of [['Code pénal 2026', 'code'], ['annales_droit_2024', 'sujet'], ['Corrigé partiel', 'corrige'], ['DM1', 'devoir'], ['Fiche chapitre 3', 'fiche'], ['IMG_2031', 'autre']]) assert.equal(Core.guessDoc(n, ''), k, n);
-  assert.deepEqual(Core.gaps(['cours', 'code'], 'Droit pénal').slice(0, 2).map(g => g.kind), ['sujet', 'corrige']);
-  assert(!Core.gaps([], 'Psychologie cognitive').some(g => g.kind === 'code'));
+  for (const [n, k] of [['sagemaker docs', 'code'], ['practice exam 2', 'sujet'], ['Answer key week 3', 'corrige'], ['HW1', 'devoir'], ['transformers cheat sheet', 'fiche'], ['2305.12345v2', 'livre'], ['Lecture 4 slides', 'cours'], ['IMG_2031', 'autre']]) assert.equal(Core.guessDoc(n, ''), k, n);
+  assert.deepEqual(Core.gaps(['cours', 'livre']).slice(0, 2).map(g => g.kind), ['code', 'notes']);
 });
 
 // ---------- fusion ----------
@@ -272,11 +275,11 @@ await test('images : privées, types vérifiés', async () => {
   assert.equal((await call('images/' + id, {jwt:other})).status, 404);
   await call('images/' + id, {method:'DELETE'}); assert.equal((await call('images/' + id)).status, 404);
 });
-await test('Noia : propose des actions valides, jamais les autres', async () => {
+await test('Aronai : propose des actions valides, jamais les autres', async () => {
   model = {answer:'Je te propose jeudi.', actions:[{type:'move', id:'e1', date:'2027-01-14', start:'14:00', end:'15:00'}, {type:'move', id:'e1', date:'2027-01-14', start:'15:00', end:'14:00'}, {type:'add', title:'x', kind:'pirate', date:'2027-01-14', start:'10:00', end:'11:00'}, {type:'drop_table'}, {type:'delete'}]};
   const out = await (await call('ask', {method:'POST', body:{question:'Déplace', calendar:{events:[]}}})).json();
   assert.deepEqual(out.actions.map(a => a.type + (a.kind || '')), ['move', 'addautre']);
-  assert.match(groq.messages[0].content, /You are Noia/); assert.equal(groq.response_format.type, 'json_object');
+  assert.match(groq.messages[0].content, /You are Aronai/); assert.equal(groq.response_format.type, 'json_object');
   assert.equal((await call('ask', {method:'POST', body:{question:'x'.repeat(3001), calendar:{events:[]}}})).status, 400);
   assert.equal((await call('ask', {method:'POST', body:{question:'x', calendar:{events:[]}}, jwt:null})).status, 401);
   model = new Response('{}', {status:429}); assert.equal((await call('ask', {method:'POST', body:{question:'x', calendar:{events:[]}}})).status, 429);
@@ -290,7 +293,7 @@ await test('questions : créées depuis le texte du chapitre, propositions banca
   model = {cards:[{q:'Quand ?', choices:['1958', '1946', '1875', '1962'], why:'Cours.'}, {q:'Trois choix', choices:['a', 'b', 'c']}, {q:'Doublon', choices:['a', 'A', 'b', 'c']}]};
   const out = await (await call('ai/cards', {method:'POST', body:{chapter:'c1', part:1}})).json();
   assert.deepEqual(out.cards, [{q:'Quand ?', c:['1958', '1946', '1875', '1962'], w:'Cours.'}]);
-  assert.equal(JSON.parse(groq.messages[1].content).texte, text.trim().length && text.slice(11000, 22000));
+  assert.equal(JSON.parse(groq.messages[1].content).text, text.trim().length && text.slice(11000, 22000));
   assert.equal((await call('ai/cards', {method:'POST', body:{chapter:'c1'}, jwt:other})).status, 404);
 });
 await test('écrit, avis, explications et photo : texte du bon étudiant, réponses vérifiées', async () => {
@@ -334,12 +337,12 @@ await test('bibliothèque : ajout, recherche, sources, matière liée, cloisonne
   const a = await (await call('ask', {method:'POST', body:{question:'Que dit l’article 122-5 ?', screen:'docs', calendar:{events:[]}}})).json();
   assert.equal(a.sources.length, 1); assert.equal(a.sources[0].name, 'Code pénal'); assert.match(a.sources[0].loc, /^p\. 12/);
   let sent = JSON.parse(groq.messages[1].content); assert(sent.library.some(x => x.startsWith('Code pénal | code | Droit pénal'))); assert(!JSON.stringify(sent).includes('autre étudiant'));
-  await call('ask', {method:'POST', body:{question:'À quoi sert « Pas la forme ? » ?', screen:'dash', calendar:{events:[]}}});
-  sent = JSON.parse(groq.messages[1].content); assert.match(sent.app_help[0].text, /15 minutes/); assert.equal(sent.documents.length, 0);
+  await call('ask', {method:'POST', body:{question:'What does “Low energy?” do?', screen:'dash', calendar:{events:[]}}});
+  sent = JSON.parse(groq.messages[1].content); assert.match(sent.app_help[0].text, /15-minute/); assert.equal(sent.documents.length, 0);
   // Les documents liés à la matière nourrissent les autres exercices, et eux seuls.
   model = {text:'Parce que la loi le dit.'};
   await call('ai/explain', {method:'POST', body:{chapter:'c1', course:'Droit pénal', question:'La légitime défense exclut-elle la responsabilité ?', right:'Oui'}});
-  sent = JSON.parse(groq.messages[1].content); assert.equal(sent.documents[0].nom, 'Code pénal');
+  sent = JSON.parse(groq.messages[1].content); assert.equal(sent.documents[0].name, 'Code pénal');
   await call('ai/explain', {method:'POST', body:{chapter:'c1', course:'Psychologie cognitive', question:'La légitime défense exclut-elle la responsabilité ?', right:'Oui'}});
   assert.equal(JSON.parse(groq.messages[1].content).documents.length, 0);
   assert.equal((await call('docs/penal', {jwt:other})).status, 200); assert.equal((await (await call('docs/penal', {jwt:other})).json()).parts.length, 0);
@@ -357,11 +360,11 @@ await test('muscles : chaque exercice est relié, chaque zone a un exercice et u
   for (const n of Object.keys(Body.map)) assert(lib.some(x => x[0] === n), 'exercice inconnu : ' + n);
   for (const id of Body.order) { assert(hit.has(id), 'aucun exercice pour ' + id); assert(fs.existsSync('corps/' + id + '.webp'), id); assert(muscles.includes(Body.by[id].muscle), id); }
   assert.equal(Body.order.length, 20);
-  const s = (n, ok = true) => Array.from({length:n}, () => ({w:20, r:10, ok})), of = n => (lib.find(x => x[0] === n) || [, 'Mollets'])[1];
+  const s = (n, ok = true) => Array.from({length:n}, () => ({w:20, r:10, ok})), of = n => (lib.find(x => x[0] === n) || [, 'Calves'])[1];
   const logs = [
-    {date:'2026-12-21', done:true, entries:[{name:'Développé Couché (Barre)', sets:s(3)}, {name:'Pec Deck (Machine)', sets:s(2)}]},
-    {date:'2026-12-23', done:true, entries:[{name:'developpe couche barre', sets:s(4)}, {name:'Curl Marteau (Haltère)', sets:s(3, false)}]},
-    {date:'2026-12-24', done:false, entries:[{name:'Pompes', sets:s(5)}]}, {date:'2026-12-20', done:true, entries:[{name:'Mon exercice', sets:s(1)}]}];
+    {date:'2026-12-21', done:true, entries:[{name:'Bench Press (Barbell)', sets:s(3)}, {name:'Pec Deck (Machine)', sets:s(2)}]},
+    {date:'2026-12-23', done:true, entries:[{name:'bench press barbell', sets:s(4)}, {name:'Hammer Curl (Dumbbell)', sets:s(3, false)}]},
+    {date:'2026-12-24', done:false, entries:[{name:'Push Up', sets:s(5)}]}, {date:'2026-12-20', done:true, entries:[{name:'Mon exercice', sets:s(1)}]}];
   const t = Body.tally(logs, '2026-12-21', '2026-12-27', of);
   assert.deepEqual([t.pecs.times, t.pecs.sets, t.pecs.days.length, t.pecs.exercises.length], [2, 9, 2, 2]); assert.deepEqual([t.triceps.times, t.triceps.help], [0, 2]); assert.equal(t.biceps.times, 0); assert.deepEqual([t.mollets.times, t.mollets.last], [0, '2026-12-20']);
   const {gunzipSync} = await import('node:zlib'), b = gunzipSync(fs.readFileSync('corps/corps.bin.gz')), m = Body.decode(b.buffer.slice(b.byteOffset, b.byteOffset + b.length));
@@ -370,37 +373,64 @@ await test('muscles : chaque exercice est relié, chaque zone a un exercice et u
   // Chaque muscle est assez grand pour être touché ; les images gardées par le téléphone changent avec le corps.
   assert(m.nv < 65536); for (const z of Body.zones) assert(m.zone.filter(x => x === z.n).length > 150, z.id);
   assert.equal((Body.zones[Body.hit(m, [.1, .05, -3], [0, 0, 1])] || {}).id, 'fessiers');
-  assert.match(html, /corps\.bin\.gz\?v=4/); assert.match(html, /peau\.webp\?v=4/); assert(fs.existsSync('corps/peau.webp')); assert.match(fs.readFileSync('widget/metanoia.js', 'utf8'), /startsWith\('corps\/'\) \? '4'/);
+  assert.match(html, /corps\.bin\.gz\?v=4/); assert.match(html, /peau\.webp\?v=4/); assert(fs.existsSync('corps/peau.webp')); assert.match(fs.readFileSync('widget/aronastan.js', 'utf8'), /startsWith\('corps\/'\) \? '4'/);
 });
-await test('séances décrites à Noia : fidèles, rien d’inventé en silence, une création n’écrase rien', async () => {
+await test('workouts described to Aronai: faithful, nothing invented in silence, creating never overwrites', async () => {
   const {tidyWorkouts, saidNumbers} = await import('./lib/workout.mjs');
-  const library = ['Développé Couché (Barre)', 'Élévation Latérale (Haltère)', 'Pompes', 'Squat (Barre)', 'Dips'], routines = [{id:'r1', name:'Push', weekly:['lundi'], start:'18:30', exercises:['Développé Couché (Barre) | 4 × 8 à 60 kg | repos 120 s', 'Dips | 3 × 10 | repos 90 s']}];
+  const library = ['Bench Press (Barbell)', 'Lateral Raise (Dumbbell)', 'Push Up', 'Squat (Barbell)', 'Dips'], routines = [{id:'r1', name:'Push', weekly:['monday'], start:'18:30', exercises:['Bench Press (Barbell) | 4 × 8 at 135 lb | rest 120 s', 'Dips | 3 × 10 | rest 90 s']}];
   const go = (question, item, more = {}) => tidyWorkouts({items:[item]}, {question, library, routines, ...more});
-  const n = saidNumbers('quatre séries de douze, 1 min 30 de repos, 22,5 kg, deux minutes, vingt-cinq'); for (const v of [4, 12, 90, 22.5, 120, 25]) assert(n.has(v), String(v));
-  let [w] = go('crée Push A tous les lundis à 18h30 : développé couché 12, 10, 8 à 40, 50, 60 kg, 2 min de repos, élévations 3x15 superset pompes au max, belt squat 3x10', {op:'replace', id:'r1', name:'Push A', weekly:['lundi'], start:'18:30', exercises:[
-    {said:'développé couché', match:'Développé Couché (Barre)', sets:[{count:1, reps:'12', kg:40}, {count:1, reps:'10', kg:50}, {count:1, reps:8, kg:60}], rest:120}, {said:'élévations', match:'Élévation Latérale (Haltère)', sets:[{count:3, reps:'15', kg:null}], rest:null, superset:'a'}, {said:'pompes', match:'pompes', sets:[{count:3, reps:'max'}], superset:'A'}, {said:'belt squat', match:'', muscle:'quadriceps', equip:'Ceinture', sets:[{count:3, reps:'10'}], superset:'B'}]});
-  assert.equal(w.op, 'create'); assert.equal(w.id, ''); assert.deepEqual(w.weekly, [0]); assert.deepEqual(w.exercises[0].sets.map(s => [s.reps, s.kg]), [['12', 40], ['10', 50], ['8', 60]]);
-  assert.deepEqual(w.exercises.map(x => x.superset), ['', 'A', 'A', '']); assert.deepEqual([w.exercises[3].name, w.exercises[3].custom, w.exercises[3].muscle, w.exercises[3].equip], ['Belt squat', true, 'Quadriceps', 'Autre']); assert.deepEqual(w.doubt, []); assert.deepEqual(w.missing, []); assert.equal(w.exercises[1].rest, null);
-  // Charge, repos, jour ou date absents de la demande : signalés ou écartés.
-  [w] = go('crée une séance squat 5x5', {op:'create', name:'Jambes', weekly:['mardi'], date:'2026-12-25', exercises:[{said:'squat', match:'Squat (Barre)', sets:[{count:5, reps:'5', kg:100}], rest:180}]});
-  assert.match(w.doubt[0], /100 kg, 180 s/); assert.deepEqual(w.weekly, []); assert.equal(w.date, '');
-  [w] = go('crée une séance avec squat et dips', {op:'create', name:'X', exercises:[{said:'squat', match:'Squat (Barre)', sets:[]}, {said:'dips', match:'Dips', sets:[{count:null, reps:null}]}]}); assert.equal(w.missing.length, 4); assert.equal(w.exercises[0].sets.length, 3);
-  // Modifier : la routine doit exister, ses anciens chiffres sont connus.
-  [w] = go('passe le développé couché à 65 sur ma séance push', {op:'replace', id:'r1', name:'Push', weekly:['lundi'], start:'18:30', exercises:[{said:'Développé Couché (Barre) | 4 × 8 à 60 kg', match:'Développé Couché (Barre)', sets:[{count:4, reps:'8', kg:65}], rest:120}, {match:'Dips', sets:[{count:3, reps:'10'}], rest:90}]});
+  const n = saidNumbers('four sets of twelve, 1 min 30 rest, 22.5 lb, two minutes, twenty five'); for (const v of [4, 12, 90, 22.5, 120, 25]) assert(n.has(v), String(v));
+  let [w] = go('create Push A every Monday at 6:30pm: bench press 12, 10, 8 at 95, 115, 135, 2 min rest, lateral raises 3x15 superset push ups to max, belt squat 3x10', {op:'replace', id:'r1', name:'Push A', weekly:['monday'], start:'18:30', exercises:[
+    {said:'bench press', match:'Bench Press (Barbell)', sets:[{count:1, reps:'12', lb:95}, {count:1, reps:'10', lb:115}, {count:1, reps:8, lb:135}], rest:120}, {said:'lateral raises', match:'Lateral Raise (Dumbbell)', sets:[{count:3, reps:'15', lb:null}], rest:null, superset:'a'}, {said:'push ups', match:'push up', sets:[{count:3, reps:'max'}], superset:'A'}, {said:'belt squat', match:'', muscle:'quads', equip:'Belt', sets:[{count:3, reps:'10'}], superset:'B'}]});
+  assert.equal(w.op, 'create'); assert.equal(w.id, ''); assert.deepEqual(w.weekly, [0]); assert.deepEqual(w.exercises[0].sets.map(s => [s.reps, s.kg]), [['12', 95], ['10', 115], ['8', 135]]);
+  assert.deepEqual(w.exercises.map(x => x.superset), ['', 'A', 'A', '']); assert.deepEqual([w.exercises[3].name, w.exercises[3].custom, w.exercises[3].muscle, w.exercises[3].equip], ['Belt squat', true, 'Quads', 'Other']); assert.deepEqual(w.doubt, []); assert.deepEqual(w.missing, []); assert.equal(w.exercises[1].rest, null);
+  [w] = go('create a squat 5x5 workout', {op:'create', name:'Legs', weekly:['tuesday'], date:'2026-12-25', exercises:[{said:'squat', match:'Squat (Barbell)', sets:[{count:5, reps:'5', lb:225}], rest:180}]});
+  assert.match(w.doubt[0], /225 lb, 180 s/); assert.deepEqual(w.weekly, []); assert.equal(w.date, '');
+  [w] = go('create a squat workout at 100 kg, 5x5', {op:'create', name:'Legs', exercises:[{said:'squat', match:'Squat (Barbell)', sets:[{count:5, reps:'5', lb:220.5, note:'100 kg'}]}]}); assert.deepEqual(w.doubt, []); assert.equal(w.exercises[0].sets[0].kg, 220.5);
+  [w] = go('create a workout with squat and dips', {op:'create', name:'X', exercises:[{said:'squat', match:'Squat (Barbell)', sets:[]}, {said:'dips', match:'Dips', sets:[{count:null, reps:null}]}]}); assert.equal(w.missing.length, 4); assert.equal(w.exercises[0].sets.length, 3);
+  [w] = go('move bench to 145 on my push workout', {op:'replace', id:'r1', name:'Push', weekly:['monday'], start:'18:30', exercises:[{said:'Bench Press (Barbell) | 4 × 8 at 135 lb', match:'Bench Press (Barbell)', sets:[{count:4, reps:'8', lb:145}], rest:120}, {match:'Dips', sets:[{count:3, reps:'10'}], rest:90}]});
   assert.equal(w.op, 'replace'); assert.deepEqual(w.doubt, []); assert.deepEqual(w.weekly, [0]); assert.equal(w.exercises[0].said, '');
-  assert.equal(go('modifie', {op:'replace', id:'zz', exercises:[{match:'Dips'}]}).length, 0); assert.deepEqual(go('supprime push', {op:'delete', id:'r1'}), [{op:'delete', id:'r1', name:'Push'}]);
-  // Par l'API : séance, puis question qui n'en est pas une.
-  const body = {question:'crée une séance squat 5x5', calendar:{events:[]}, muscu:{library, routines}};
-  model = {workout:true, reply:'Voici ta séance.', items:[{op:'create', name:'Jambes', exercises:[{said:'squat', match:'Squat (Barre)', sets:[{count:5, reps:'5'}]}]}]};
-  let r = await (await call('ask', {method:'POST', body})).json(); assert.equal(r.workouts[0].exercises[0].sets.length, 5); assert.equal(r.answer, 'Voici ta séance.'); assert.match(groq.messages[0].content, /EXACTLY as described/);
-  model = {workout:false, answer:'Réponse normale.', actions:[]}; r = await (await call('ask', {method:'POST', body})).json(); assert.equal(r.answer, 'Réponse normale.'); assert.equal(r.workouts, undefined);
+  assert.equal(go('change it', {op:'replace', id:'zz', exercises:[{match:'Dips'}]}).length, 0); assert.deepEqual(go('delete push', {op:'delete', id:'r1'}), [{op:'delete', id:'r1', name:'Push'}]);
+  const body = {question:'create a squat 5x5 workout', calendar:{events:[]}, muscu:{library, routines}};
+  model = {workout:true, reply:'Here is your workout.', items:[{op:'create', name:'Legs', exercises:[{said:'squat', match:'Squat (Barbell)', sets:[{count:5, reps:'5'}]}]}]};
+  let r = await (await call('ask', {method:'POST', body})).json(); assert.equal(r.workouts[0].exercises[0].sets.length, 5); assert.equal(r.answer, 'Here is your workout.'); assert.match(groq.messages[0].content, /EXACTLY as described/);
+  model = {workout:false, answer:'A normal answer.', actions:[]}; r = await (await call('ask', {method:'POST', body})).json(); assert.equal(r.answer, 'A normal answer.'); assert.equal(r.workouts, undefined);
+});
+await test('learning: questions, plan, lesson and ideas are checked before reaching the page', async () => {
+  const post = (path, body, jwt) => call('ai/' + path, {method:'POST', body, ...(jwt ? {jwt} : {})}), sent = () => JSON.parse(groq.messages[1].content);
+  assert.equal((await post('questions', {want:''})).status, 400);
+  await call('docs/paper', {method:'POST', body:{name:'Attention paper', kind:'livre'}}); await call('docs/paper/chunks?from=0', {method:'PUT', body:[['p. 1', 'Scaled dot-product attention. '.repeat(40)], ['p. 2', 'Multi-head attention lets the model attend to several positions. '.repeat(20)]]}); await call('docs/paper/done', {method:'POST', body:{}});
+  model = {topic:'Transformers', questions:[{q:'Level?', options:['New', 'Some']}, {q:'No options', options:['only one']}, {q:'Goal?', options:['Build', 'Read']}, {q:'Time?', options:['1 h', '3 h']}, {q:'Too many', options:['a', 'b']}]};
+  let r = await (await post('questions', {want:'transformers', docs:['paper', 'not-mine'], already:['PyTorch']})).json(); assert.equal(r.questions.length, 3); assert(r.questions.every(q => q.options.length > 1)); assert.equal(sent().documents[0].name, 'Attention paper');
+  await post('questions', {want:'transformers', docs:['paper']}, other); assert.equal(sent().documents.length, 0);
+  model = {topic:'Transformers', area:'nope', summary:'S', goal:'Ship it', deadline:'2020-01-01', lessons:[{title:'1. Attention', aim:'a', minutes:500, points:['x', 3]}, {title:'attention', minutes:30}, {title:'Heads', minutes:'33'}, {title:''}]};
+  r = await (await post('plan', {want:'transformers', docs:['paper'], answers:[{q:'Level?', a:'Some'}, {q:'Skipped', a:''}], today:'2026-12-28', week:'5 h'})).json();
+  assert.deepEqual(r.lessons, [{title:'Attention', aim:'a', minutes:120, points:['x']}, {title:'Heads', aim:'', minutes:35, points:[]}]); assert.equal(r.area, 'curiosity'); assert.equal(r.deadline, ''); assert.equal(sent().answers.length, 1); assert.match(sent().documents[0].text, /Multi-head/);
+  model = {topic:'X', lessons:[]}; assert.equal((await post('plan', {want:'x y'})).status, 502);
+  model = {topic:'X', lessons:[], note:'I can’t help with that.'}; assert.equal((await (await post('plan', {want:'x y'})).json()).note, 'I can’t help with that.');
+  // A lesson is free text, long enough to be useful, then kept for quizzes.
+  const text = '```markdown\nAttention mixes values.\n\n## Why\n' + 'It scales the scores so that gradients stay useful. '.repeat(30) + '\n```', e = {...env, AI:{run:async (m, o) => ({response:o.messages[1].content.includes('short') ? 'Too short.' : text})}, GROQ_API_KEY:''};
+  r = await (await call('ai/lesson', {method:'POST', body:{title:'Attention', topic:'Transformers', points:['softmax']}, e})).json(); assert(r.text.startsWith('Attention mixes') && !r.text.includes('```')); assert.equal((await call('ai/lesson', {method:'POST', body:{title:'short'}, e})).status, 502); assert.equal((await post('lesson', {})).status, 400);
+  assert.equal((await call('text/l1')).status, 404); await call('text/l1', {method:'PUT', body:r.text, headers:{'content-type':'text/plain'}}); assert.equal(await (await call('text/l1')).text(), r.text); assert.equal((await call('text/l1', {jwt:other})).status, 404);
+  model = {ideas:[{title:'A', why:'b', want:'c'}, {title:''}, {title:'B'}]}; assert.equal((await (await post('ideas', {})).json()).ideas.length, 2);
+  await call('docs/paper', {method:'DELETE'});
+});
+await test('Aronai: to-do and learning proposals are cleaned like the others', async () => {
+  model = {answer:'Here:\n\n```python\nprint("hi")\n```', actions:[{type:'task', title:'Send report', due:'tomorrow'}, {type:'task', title:''}, {type:'done', id:'t2'}, {type:'learn', topic:'Rust'}, {type:'wipe'}]};
+  const r = await (await call('ask', {method:'POST', body:{question:'plan my evening', calendar:{events:[]}, topics:['Rust: 1 of 4 lessons learned']}})).json();
+  assert.deepEqual(r.actions, [{type:'task', title:'Send report', due:''}, {type:'done', id:'t2'}, {type:'learn', topic:'Rust'}]); assert.match(r.answer, /```python\nprint/); assert.deepEqual(JSON.parse(groq.messages[1].content).topics, ['Rust: 1 of 4 lessons learned']);
+});
+await test('no French left in what the user or the AI reads', () => {
+  const words = /\b(?:séance|matière|étudiant|réglages|semaine|aucune?|votre|cette|avec|pour les|n’est|qu’il)\b/i;
+  for (const f of ['lib/ai.mjs', 'lib/read.mjs', 'guide.js', 'images.js', 'widget/aronastan.js', 'manifest.webmanifest', 'worker.mjs', 'lib/widgets.mjs']) fs.readFileSync(f, 'utf8').split('\n').forEach((l, i) => { const code = l.replace(/^\s*(?:\/\/|\*|\/\*).*$/, '').replace(/\s\/\/ .*$/, ''); assert(!words.test(code), f + ':' + (i + 1) + ' ' + code.trim().slice(0, 90)); });
+  assert(!/metanoia/i.test(html + fs.readFileSync('worker.mjs', 'utf8') + fs.readFileSync('wrangler.jsonc', 'utf8') + fs.readFileSync('sw.js', 'utf8')));
 });
 await test('recherche par le sens : trouve sans mot commun, par personne, et s’efface avec le document', async () => {
   // Faux modèle : une dimension par idée. Le vrai rapproche « vitre du voisin » de « dommage causé par l'enfant ».
   const ideas = [/enfant|fils|parents/i, /dommage|cassé|vitre|voisin/i, /bail|loyer|appart/i, /vol|soustraction/i], vec = t => { const v = ideas.map(r => r.test(t) ? 1 : 0); return v.some(Boolean) ? v : [0, 0, 0, 0.01]; };
   const store = new Map(), cos = (a, b) => a.reduce((t, x, i) => t + x * b[i], 0) / (Math.hypot(...a) * Math.hypot(...b) || 1);
   let down = false, asked = 0;
-  const e = {...env, GROQ_API_KEY:'', AI:{run:async (m, o) => { if (o.text) { asked++; if (down) throw new Error('3040 capacity'); return {data:o.text.map(vec)}; } return {response:/^TITRE:/m.test(o.messages[0].content) ? 'TITRE: Responsabilité\n- Une règle complète et utile.\nMOTS: x' : '{"summary":"Un code."}'}; }},
+  const e = {...env, GROQ_API_KEY:'', AI:{run:async (m, o) => { if (o.text) { asked++; if (down) throw new Error('3040 capacity'); return {data:o.text.map(vec)}; } return {response:/^TITLE:/m.test(o.messages[0].content) ? 'TITRE: Responsabilité\n- Une règle complète et utile.\nMOTS: x' : '{"summary":"Un code."}'}; }},
     VECTORS:{upsert:async l => l.forEach(x => store.set(x.id, x)), deleteByIds:async ids => ids.forEach(i => store.delete(i)), query:async (v, o) => ({matches:[...store.values()].filter(x => x.namespace === o.namespace).map(x => ({id:x.id, score:cos(v, x.values)})).sort((a, b) => b.score - a.score).slice(0, o.topK)})}};
   const texts = ['Est responsable du dommage causé par un mineur habitant avec lui celui qui en a la garde : père, mère ou tuteur, parents compris.', 'Le locataire paie le loyer du bail aux termes convenus, au lieu fixé par la convention.', 'Le preneur use de la chose louée en bon père de famille et la restitue en fin de jouissance.'];
   const parts = texts.map((t, i) => ['p. ' + (i + 1), 'ARTICLE ' + (143 + i) + '\n' + (t + ' ').repeat(5)]);
@@ -429,13 +459,13 @@ await test('texte de PDF : mots coupés réparés, colonnes recollées, sommaire
   assert.equal(Core.tidy('peut-\nelle agir ; 1° la vente\na) le prix'), 'peut-elle agir ; 1° la vente\na) le prix');
   assert(Core.isToc('SECTION II : LA CAUSE ......... 14\nSECTION III : L’OBJET ........ 15')); assert(!Core.isToc('Nom : ..............\nPrénom : ............\nExpliquez la cause.')); assert(!Core.isToc('ARTICLE 47\nLe contrat exige quatre conditions.'));
 });
-await test('lecture : Noia lit chaque partie, saute le sommaire, reprend après une limite, puis fait le bilan', async () => {
+await test('lecture : Aronai lit chaque partie, saute le sommaire, reprend après une limite, puis fait le bilan', async () => {
   const db = env.DB, seen = []; let mode = 'ok';
   const e = {...env, AI:{run:async (m, o) => {
     const user = o.messages[1].content, sys = o.messages[0].content;
     if (mode === 'quota') throw new Error('4006: you have used up your daily free allocation of 10,000 neurons');
     if (mode === 'vide') return {response:'désolé'};
-    if (/^TITRE:/m.test(sys)) { seen.push(user); const a = user.match(/ARTICLE \d+/g) || ['?']; return {choices:[{message:{content:'TITRE: ' + a[0] + ' à ' + a.at(-1) + '\n' + a.map(x => '- ' + x + ' : une règle complète.').join('\n') + '\nMOTS: chantage, arnaque'}}]}; }
+    if (/^TITLE:/m.test(sys)) { seen.push(user); const a = user.match(/ARTICLE \d+/g) || ['?']; return {choices:[{message:{content:'TITRE: ' + a[0] + ' à ' + a.at(-1) + '\n' + a.map(x => '- ' + x + ' : une règle complète.').join('\n') + '\nMOTS: chantage, arnaque'}}]}; }
     return {choices:[{message:{content:'```json\n' + JSON.stringify({summary:'Un code sur les contrats.', outline:[{title:'Les contrats', where:'p. 2', text:'Conditions et effets.'}], topics:['contrat'], questions:['Quand un contrat est-il nul ?'], suggest:[{title:'Annales', why:'Format', kind:'sujet'}, {title:'Manuel', kind:'roman'}]}) + '\n```'}}]};
   }}, GROQ_API_KEY:''};
   const toc = Array.from({length:30}, (_, i) => 'SECTION ' + i + ' : LA FORMATION DU CONTRAT ' + '.'.repeat(60) + ' ' + i).join('\n');
@@ -459,25 +489,25 @@ await test('lecture : Noia lit chaque partie, saute le sommaire, reprend après 
   assert.match((await find('force majeure et prestation'))[0].text, /ARTICLE/); assert.match((await find('formation du contrat obligation des parties'))[0].text, /oblige les parties/); assert.match((await find('article 41'))[0].text, /^ARTICLE 41\n/);
   // Questions : document entier, article précis, vocabulaire courant.
   const ask = async (question, want, recent = []) => { let sent; const keep = globalThis.fetch;
-    const g = {...env, AI:{run:async (m, o) => { if (/retrouver la réponse dans les documents/.test(o.messages[0].content)) { if (!want) throw new Error('panne'); return {response:JSON.stringify(want)}; } sent = JSON.parse(o.messages[1].content); return {response:'{"answer":"ok","sources":[1]}'}; }}, GROQ_API_KEY:''};
+    const g = {...env, AI:{run:async (m, o) => { if (/help an assistant find the answer/.test(o.messages[0].content)) { if (!want) throw new Error('panne'); return {response:JSON.stringify(want)}; } sent = JSON.parse(o.messages[1].content); return {response:'{"answer":"ok","sources":[1]}'}; }}, GROQ_API_KEY:''};
     const out = await (await call('ask', {method:'POST', body:{question, recent, calendar:{events:[]}}, e:g})).json(); globalThis.fetch = keep; return {sent, out}; };
-  let x = await ask('Résume-moi COCC', {about:'documents', whole:true, docs:[1], words:[]}); assert.equal(x.sent.documents[0].where, 'résumé de lecture'); assert.match(x.sent.documents[0].text, /Un code sur les contrats[\s\S]*Les contrats \(p\. 2\)[\s\S]*Notes de lecture[\s\S]*ARTICLE 120/); assert(x.sent.library.some(l => /COCC.*thèmes : contrat.*lu en entier/.test(l))); assert.equal(x.out.sources[0].name, 'COCC');
+  let x = await ask('Résume-moi COCC', {about:'documents', whole:true, docs:[1], words:[]}); assert.equal(x.sent.documents[0].where, 'reading summary'); assert.match(x.sent.documents[0].text, /Un code sur les contrats[\s\S]*Les contrats \(p\. 2\)[\s\S]*Reading notes[\s\S]*ARTICLE 120/); assert(x.sent.library.some(l => /COCC.*topics: contrat.*read in full/.test(l))); assert.equal(x.out.sources[0].name, 'COCC');
   x = await ask('de quoi parle ce document ?', null); assert.match(x.sent.documents[0].text, /Un code sur les contrats/);
   x = await ask('Et dans quel délai pour l’article 77 ?', null); assert.match(x.sent.documents[0].text, /ARTICLE 77\n[\s\S]*78 mois/);
-  x = await ask('on m’a fait du chantage', {about:'documents', words:['violence', 'dol']}); assert(x.sent.documents.some(f => /notes de lecture/.test(f.where)));
+  x = await ask('on m’a fait du chantage', {about:'documents', words:['violence', 'dol']}); assert(x.sent.documents.some(f => /reading notes/.test(f.where)));
   x = await ask('à quoi sert le bouton Annuler ?', {about:'appli', words:['contrat']}); assert.equal(x.sent.documents.length, 0);
   x = await ask('Mon planning demain ?', {about:'planning', words:['contrat']}); assert.equal(x.sent.documents.length, 0);
   assert(JSON.stringify((await ask('explique les contrats', {words:['contrat', 'obligation', 'parties', 'délai']})).sent.documents).length < 14000);
   // Réponse en texte libre, ou numéros d'article à la place des sources : rien n'est perdu.
-  const free = {...env, GROQ_API_KEY:'', AI:{run:async (m, o) => ({response:/retrouver la réponse/.test(o.messages[0].content) ? '{"about":"documents"}' : reply1})}}; let reply1 = '## Réponse\n1️⃣ **Le délai** est de 78 mois [1].\n\n**Sources**\n- Article 77 [1]';
-  let y = await (await call('ask', {method:'POST', body:{question:'que dit l’article 77 ?', calendar:{events:[]}}, e:free})).json(); assert.equal(y.answer, 'Réponse\n1 Le délai est de 78 mois [1].'); assert.equal(y.sources.length, 1);
+  const free = {...env, GROQ_API_KEY:'', AI:{run:async (m, o) => ({response:/help an assistant find the answer/.test(o.messages[0].content) ? '{"about":"documents"}' : reply1})}}; let reply1 = '## Réponse\n1️⃣ **Le délai** est de 78 mois [1].\n\n**Sources**\n- Article 77 [1]';
+  let y = await (await call('ask', {method:'POST', body:{question:'que dit l’article 77 ?', calendar:{events:[]}}, e:free})).json(); assert.equal(y.answer, '**Réponse**\n1 **Le délai** est de 78 mois [1].'); assert.equal(y.sources.length, 1);
   reply1 = '{"answer":"Voir le 77.","sources":[77]}'; y = await (await call('ask', {method:'POST', body:{question:'que dit l’article 77 ?', calendar:{events:[]}}, e:free})).json(); assert.match(y.sources[0].text, /^ARTICLE 77/);
   // Trois réponses inutilisables : la partie est laissée de côté, puis relue sur demande.
   await call('docs/td', {method:'POST', body:{name:'TD', kind:'devoir', course:'Droit civil'}}); await call('docs/td/chunks?from=0', {method:'PUT', body:[['', 'Exercice 1. Expliquez la notion de cause dans le contrat de vente et donnez un exemple tiré du cours.']]}); await call('docs/td/done', {method:'POST', body:{}});
   const td = async (q = '') => (await call('docs/td/learn' + q, {method:'POST', body:{}, e})).json();
   mode = 'vide'; for (let i = 0; i < 6; i++) r = await td(); assert.equal(r.state, 'fini'); assert.equal((await (await call('docs/td/notes')).json()).missed, 1);
   mode = 'ok'; r = await td('?again=1'); assert.equal(r.done, 1); r = await td(); assert.equal(r.state, 'fini'); assert.equal((await (await call('docs/td/notes')).json()).missed, 0);
-  x = await ask('Aide-moi pour l’exercice du TD', {about:'documents', docs:[1], words:['cause']}); assert(x.sent.documents.some(f => f.where === 'texte entier' && /notion de cause/.test(f.text)));
+  x = await ask('Aide-moi pour l’exercice du TD', {about:'documents', docs:[1], words:['cause']}); assert(x.sent.documents.some(f => f.where === 'full text' && /notion de cause/.test(f.text)));
   // Appli fermée : la tâche planifiée termine la lecture, sauf si l'IA est coupée.
   await call('docs/td/learn?again=1', {method:'POST', body:{}, e:{...e, AI:{run:async () => { throw new Error('capacity'); }}}});
   const tick = async () => { const jobs = []; await worker.scheduled({}, e, {waitUntil:p => jobs.push(p)}); await Promise.all(jobs); };
@@ -508,7 +538,7 @@ await test('rappels : envoyés une fois, périmés ignorés, abonnement mort ret
   await deliver(env.DB, env, now); assert.equal(pushed.length, 2);
   await deliver(env.DB, env, now + 9.05e6); assert.equal(pushed.length, 3);
 });
-await test('bibliothèque en panne : le planning et Noia continuent', async () => {
+await test('bibliothèque en panne : le planning et Aronai continuent', async () => {
   const db = d1(), broken = {...db, prepare:sql => { if (/fts5|library|chunks|docs/i.test(sql)) throw new Error('module absent'); return db.prepare(sql); }}, e = {...env, DB:broken}, log = console.error; console.error = () => {};
   assert.equal((await call('state', {method:'PUT', body:{a:1}, headers:{'x-base-version':'0'}, e})).status, 200);
   model = {answer:'Bonjour'}; assert.equal((await call('ask', {method:'POST', body:{question:'Bonjour', calendar:{events:[]}}, e})).status, 200);
@@ -519,20 +549,20 @@ await test('widgets iPhone : lien secret, lecture seule, contenu et agenda', asy
   const {foldLine} = await import('./lib/widgets.mjs'), assets = {fetch:async r => { const f = new URL(r.url).pathname.slice(1); return fs.existsSync(f) ? new Response(fs.readFileSync(f)) : new Response('', {status:404}); }};
   const e = {...env, DB:d1(), ASSETS:assets}, today = new Date().toISOString().slice(0, 10), plus = n => Core.addKey(today, n), dow = (new Date(today + 'T12:00:00Z').getUTCDay() + 6) % 7;
   const state = {events:[{id:'a', date:today, start:'09:00', end:'10:30', title:'Droit pénal, TD', kind:'td', room:'B; 204'}, {id:'x', date:plus(3), start:'14:00', end:'17:00', title:'Partiel', kind:'examen'}, {id:'j', date:plus(1), allDay:true, title:'Forum', kind:'autre'}, {id:'s', date:today, start:'18:00', end:'19:00', chapterId:'c1', chapterName:'Le vol', task:'lire', kind:'revision', done:true}, {id:'m', date:today, start:'07:00', end:'08:00', title:'Manqué', missed:true, kind:'revision'}],
-    muscu:{program:[{id:'p1', name:'Push', days:[(dow + 1) % 7], start:'19:00', dur:75, exercises:[]}], logs:[{date:today, done:true, name:'Pull', entries:[{name:'Tirage Poitrine (Poulie)', sets:[{ok:true, r:10, w:50}, {ok:true, r:10, w:50}]}]}], custom:[]}};
+    muscu:{program:[{id:'p1', name:'Push', days:[(dow + 1) % 7], start:'19:00', dur:75, exercises:[]}], logs:[{date:today, done:true, name:'Pull', entries:[{name:'Lat Pulldown (Cable)', sets:[{ok:true, r:10, w:50}, {ok:true, r:10, w:50}]}]}], custom:[]}};
   await call('state', {method:'PUT', body:state, headers:{'x-base-version':'0'}, e});
   const {token} = await (await call('widgets', {method:'POST', body:{}, e})).json(); assert.match(token, /^[A-Za-z0-9_-]{43}$/);
   const list = (await (await call('widgets', {e})).json()).links; assert.equal(list.length, 1); assert(!JSON.stringify(list).includes(token));
   await call('widgets/scores', {method:'PUT', body:{x:41.6, y:'abc'}, e});
   // Aucun en-tête de connexion : le lien suffit, et seulement pour lire.
   const open = (path, init) => worker.fetch(new Request('https://app.test/api/w/' + path, init), e), x = await (await open(token + '/data?d=' + today)).json();
-  assert.deepEqual(x.days[0].items.map(i => i.title), ['Droit pénal, TD', 'Lire Le vol']); assert.equal(x.days[1].items.length, 2); assert.equal(x.days[1].items[1].title, 'Push'); assert.equal(x.days[1].items[1].end, '20:15');
+  assert.deepEqual(x.days[0].items.map(i => i.title), ['Droit pénal, TD', 'Learn Le vol']); assert.equal(x.days[1].items.length, 2); assert.equal(x.days[1].items[1].title, 'Push'); assert.equal(x.days[1].items[1].end, '20:15');
   assert.deepEqual(x.exams.map(i => [i.title, i.score]), [['Partiel', 42]]); assert.equal(x.muscu.sessions, 1); assert.equal(x.muscu.zones.dorsaux, 1); assert.deepEqual(x.muscu.next, {name:'Push', date:plus(1), start:'19:00'});
   assert(!JSON.stringify(x).includes('@'), 'aucune adresse e-mail'); assert(fs.existsSync('widget/' + x.image.file));
   const ics = await (await open(token + '/calendar.ics')).text();
-  assert(ics.includes('DTSTART:' + today.replace(/-/g, '') + 'T090000\r\n')); assert(ics.includes('LOCATION:B\\; 204')); assert(ics.includes('SUMMARY:Examen : Partiel')); assert(ics.includes('RRULE:FREQ=WEEKLY;BYDAY=')); assert(!ics.includes('Manqué')); assert.equal(ics.split('BEGIN:VEVENT').length, ics.split('END:VEVENT').length);
+  assert(ics.includes('DTSTART:' + today.replace(/-/g, '') + 'T090000\r\n')); assert(ics.includes('LOCATION:B\\; 204')); assert(ics.includes('SUMMARY:Goal: Partiel')); assert(ics.includes('RRULE:FREQ=WEEKLY;BYDAY=')); assert(!ics.includes('Manqué')); assert.equal(ics.split('BEGIN:VEVENT').length, ics.split('END:VEVENT').length);
   for (const l of foldLine('é'.repeat(200)).split('\r\n')) assert(Buffer.byteLength(l) <= 75);
-  assert.match(await (await open(token + '/script')).text(), /^\/\/ Metanoia/); assert.equal((await open(token + '/f/corps/dorsaux-1.png')).status, 200);
+  assert.match(await (await open(token + '/script')).text(), /^\/\/ Aronastan/); assert.equal((await open(token + '/f/corps/dorsaux-1.png')).status, 200);
   for (const [p, init] of [['/data', {method:'POST'}], ['/f/../worker.mjs'], ['/f/corps/%2e%2e/x.png'], ['/state'], ['']]) assert.equal((await open(token + p, init)).status === 200, false, p);
   assert.equal((await open('A'.repeat(43) + '/data')).status, 404); assert.equal((await worker.fetch(new Request('https://app.test/api/widgets'), e)).status, 401);
   for (let i = 0; i < 8; i++) await call('widgets', {method:'POST', body:{}, e}); assert.equal((await (await call('widgets', {e})).json()).links.length, 6);

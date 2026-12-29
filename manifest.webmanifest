@@ -1,8 +1,8 @@
 {
- "name": "Metanoia",
- "short_name": "Metanoia",
- "description": "Planning, révisions et examens",
- "lang": "fr",
+ "name": "Aronastan",
+ "short_name": "Aronastan",
+ "description": "Schedule, learning, goals and workouts, with Aronai",
+ "lang": "en",
  "id": "/",
  "start_url": "/",
  "scope": "/",
@@ -29,11 +29,11 @@
  ],
  "shortcuts": [
   {
-   "name": "Prochaine séance",
+   "name": "What now",
    "url": "/#maintenant"
   },
   {
-   "name": "Planning",
+   "name": "Schedule",
    "url": "/#week"
   }
  ]

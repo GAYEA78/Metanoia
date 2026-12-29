@@ -1,68 +1,54 @@
-# Metanoia
+# Aronastan
 
-Planning, révisions et examens pour un étudiant : emploi du temps, chapitres, préparation d'examens, questions d'entraînement, musculation et Noia, l'assistante. Une page (`index.html`) et un Worker Cloudflare.
+A private assistant for one person: schedule, learning plans, goals, to-dos, workouts and Aronai, the AI. One page (`index.html`) and one Cloudflare Worker.
 
-## Structure
+This is the `aronastan` branch of the Metanoia repository. It is a separate app: its own address, database, search index, login and look. `main` stays Metanoia. **Never merge one branch into the other**: `wrangler.jsonc` points to different resources. To bring one fix across, use `git cherry-pick`.
 
-| Fichier | Rôle |
+## Files
+
+| File | Role |
 | --- | --- |
-| `index.html` | L'application |
-| `core.js` | Logique pure : fusion entre appareils, planning à rebours, agenda universitaire |
-| `guide.js` | Mode d'emploi que Noia utilise pour répondre sur l'appli : à mettre à jour avec l'interface |
-| `corps.js` | Corps en 3D du volet Muscu : zones, muscles de chaque exercice, décompte de la semaine, affichage WebGL sans dépendance |
-| `widget/` | Script des widgets iPhone (appli Scriptable), calques des muscles et images du jour |
-| `lib/widgets.mjs` | Liens secrets, données des widgets et agenda abonné (`/api/w/…`, sans connexion) |
-| `corps/` | Corps en 3D, peinture des fibres, tendons et visage (`peau.webp`) et images des muscles (licence dans `corps/LICENCE.txt`) |
-| `images.js` | Les 150 images : phrases et dessins, générés par l'appli |
-| `worker.mjs` | API : identité, données (D1), agendas ICS, notifications |
-| `lib/model.mjs` | Les deux fournisseurs d'IA, Groq et Workers AI, qui se relaient |
-| `lib/read.mjs` | Lecture complète des documents : notes par partie, puis bilan |
-| `lib/workout.mjs` | Séances décrites à Noia : consigne et contrôle de fidélité |
-| `lib/docs.mjs`, `lib/vectors.mjs` | Bibliothèque : recherche par mots (FTS5) et par le sens (Vectorize) |
-| `sw.js`, `manifest.webmanifest`, `icons/` | Installation, hors connexion, notifications |
-| `build.mjs` | Copie l'application dans `public/` (lancé par Wrangler) |
-| `test.mjs` | Tests hors ligne |
+| `index.html` | The app |
+| `core.js` | Pure logic: merging devices, planning, one sentence to an event, calendar links |
+| `guide.js` | The help Aronai uses to answer questions about the app: update it with the interface |
+| `corps.js`, `corps/` | 3D body of the Gym tab, muscles of each exercise (licence in `corps/LICENCE.txt`) |
+| `images.js` | The 150 pictures and their lines, drawn by the app |
+| `widget/` | iPhone widget script (Scriptable), muscle layers and pictures |
+| `worker.mjs` | API: identity, data (D1), calendars, notifications |
+| `lib/ai.mjs` | Aronai's prompts: chat, questions, plan, lesson, ideas, quizzes, feedback |
+| `lib/read.mjs`, `lib/docs.mjs`, `lib/vectors.mjs` | Files: full reading, search by words and by meaning |
+| `lib/workout.mjs` | Workouts described to Aronai |
+| `lib/model.mjs` | The two AI providers, Groq and Workers AI, which take over from each other |
+| `lib/widgets.mjs` | Secret links, widget data and calendar subscription |
+| `test.mjs` | Offline tests |
 
-`index.html` s'ouvre aussi directement dans un navigateur : planning, examens et recherches locales, sans synchronisation ni IA.
+Some internal names are still French (`cours`, `examen`, `lire`, `chapitre`…): they are stored in the data and shared with Metanoia, so keep them.
 
-## Développer
+## How learning works
 
-Node 22.5+ et Wrangler 4.
+1. The box sends what to learn to `ai/questions`, with a quick look at the attached files.
+2. The answers go to `ai/plan`, which returns lessons. The plan is edited in the page. Nothing is saved before “Approve and schedule”.
+3. Each lesson becomes a chapter with a planned length (`mins`). The planner places Learn, Summarize, Practice and Reviews outside work hours.
+4. The first time a lesson is opened, `ai/lesson` writes it. The text is stored in `texts` and feeds quizzes, explanations and search.
+
+## Develop
+
+Node 22.5+ and Wrangler 4.
 
 ```
 node test.mjs
-echo 'DEV_USER=moi@exemple.fr' > .dev.vars     # identité locale, ignorée hors de localhost
+echo 'DEV_USER=me@example.com' > .dev.vars     # local identity, ignored outside localhost
 npx wrangler dev
 ```
 
-Ajouter `GROQ_API_KEY=…` à `.dev.vars` pour essayer l'IA en local. Workers AI et Vectorize demandent `npx wrangler login` ; sans eux, Groq et la recherche par mots suffisent.
+## Deploy
 
-## Déployer
+A push to `aronastan` deploys automatically (Workers Builds). By hand: `npx wrangler deploy`. Tables create themselves on the first call.
 
-Un push sur `main` déploie automatiquement (Workers Builds). À la main : `npx wrangler deploy`. Les tables D1 se créent au premier appel.
+- `GROQ_API_KEY`: optional secret, faster answers and photo reading. Without it, Workers AI does the work.
+- Workers AI: 10,000 free neurons a day **for the whole Cloudflare account**, so Metanoia and Aronastan share them. `READ_PER_DAY` (260) limits how many document parts are read per day.
+- `ACCESS_TEAM` and `ACCESS_AUD` name the Cloudflare Access application that protects the Worker. If it is recreated, update `ACCESS_AUD`, otherwise the API answers 401. Only members of the Cloudflare account can sign in. `/api/w/*` is public for widgets: a random 256-bit link gives read-only access.
 
-- `GROQ_API_KEY` : secret (`npx wrangler secret put GROQ_API_KEY`). `ASK_MODEL` remplace `openai/gpt-oss-120b` et `VISION_MODEL` remplace `qwen/qwen3.8-27b` (photos d'emploi du temps) si besoin.
-- Workers AI (`AI`) : inclus, 10 000 neurones gratuits par jour. Lire 100 pages en prend environ 4 000. `READ_PER_DAY` (260 par défaut) limite les lectures par jour, une partie de document ou une page scannée comptant pour une ; un très long document en utilise au plus 55 %, puis continue le lendemain.
-- Vectorize (`VECTORS`) : l'index doit exister avant le déploiement, `npx wrangler vectorize create metanoia --dimensions=1024 --metric=cosine`.
-- `ACCESS_TEAM` et `ACCESS_AUD` (`wrangler.jsonc`) désignent l'application Cloudflare Access qui protège le Worker. Si elle est recréée, mettre à jour `ACCESS_AUD`, sinon l'API répond 401 et l'appli reste en local.
+## Data
 
-## Donner l'accès à quelqu'un
-
-Dans Cloudflare Zero Trust : ajouter la méthode de connexion **One-time PIN**, l'autoriser pour l'application Metanoia, puis ajouter l'adresse e-mail à une règle *Allow*. Chaque adresse a ses propres données.
-
-## Apparence
-
-Les couleurs sont des variables CSS en haut de `index.html` : un bloc clair, un bloc sombre (`data-theme="dark"`). Réglages, « Apparence » : automatique, clair ou sombre, gardé dans le navigateur (`metanoia-theme`). Un petit script en tête de page applique le choix avant l'affichage. Règles : police du système, un seul rouge (`--accent` pour les fonds, `--ink` pour le texte), pas de capitales ni de contours. Au planning, un cours prend la couleur de sa formation, le travail personnel est gris, un examen rouge.
-
-## Widgets iPhone
-
-Les adresses `/api/w/<lien>/…` sont en lecture seule et répondent sans connexion : le lien, tiré au hasard (256 bits), tient lieu d'accès et seule son empreinte est enregistrée. Cloudflare Access protège tout le site : l'application Access « metanoia » a donc un chemin public, `/api/w/*` (réglage « overrides » de sa destination). Rien d'autre ne doit être ouvert.
-
-## Données
-
-- Chaque appareil garde une copie locale. En cas de modifications simultanées, les deux versions sont fusionnées élément par élément.
-- Le serveur garde une version par jour pendant 30 jours (Réglages, Synchronisation et sauvegarde). L'export JSON contient tout sauf les images, le texte des chapitres et les documents de Noia.
-- Groq et Workers AI reçoivent : la question, les derniers échanges, les semaines utiles du planning (salles et enseignants inclus), les matières et l'avancement ; pour les imports, le texte de l'emploi du temps ou le plan du cours ; les photos d'emploi du temps ; pour les questions, les explications et l'écrit, le texte du chapitre et le plan rédigé ; les documents de Noia et les chapitres importés, en entier. Pour créer ou modifier une séance de muscu : les routines et la liste des exercices. Jamais les séances de musculation enregistrées ni les notes d'événements.
-- Documents de Noia : le navigateur extrait le texte (les photos et pages scannées sont lues par l'IA), le serveur le garde en extraits. Il lit ensuite tout le document : empreinte de chaque passage (Vectorize, sous un identifiant anonyme), notes sur chaque partie, puis bilan. Une étape par appel à `docs/:id/learn` ; la tâche planifiée termine si l'appli est fermée. Le modèle n'est pas réentraîné (c'est du RAG) : à chaque question, un petit modèle propose les mots à chercher, les recherches par mots et par le sens sont combinées, et les passages exacts, les notes ou le bilan sont joints. Le fichier d'origine n'est pas conservé. `wrangler d1 export` ne prend pas en charge l'index FTS5 : supprimer les tables `library` et `notebook` et la ligne `schema` de `meta` avant un export, puis relancer l'appli (elle les recrée) et exécuter `INSERT INTO library(library) VALUES('rebuild')` et `INSERT INTO notebook(notebook) VALUES('rebuild')`.
-- Désactiver l'IA dans Réglages arrête ces envois.
-- Limite : 10 demandes d'IA par minute et par personne, hors lecture des documents.
+Each device keeps a local copy, merged item by item. The server keeps one version a day for 30 days. Groq and Workers AI receive the question, the useful weeks of the schedule, open to-dos, topics, the lessons and the files added. Turning AI off in Settings stops it. Limit: 10 AI requests a minute.

@@ -4,7 +4,7 @@ import {routes as ai, understand, aboutTime} from './lib/ai.mjs';
 import {hasModel} from './lib/model.mjs';
 import {open_ as widget, listLinks, newLink, dropLinks, saveScores} from './lib/widgets.mjs';
 import {workout} from './lib/workout.mjs';
-import {listDocs, startDoc, addChunks, endDoc, editDoc, dropDoc, readDoc, adoptChapters, search, gather} from './lib/docs.mjs';
+import {listDocs, startDoc, addChunks, endDoc, editDoc, dropDoc, readDoc, adoptChapters, search, gather, skim} from './lib/docs.mjs';
 import {step, readNotes, retry, carryOn, allowed} from './lib/read.mjs';
 import {similar, forget, hasVectors} from './lib/vectors.mjs';
 import {readFeed} from './lib/ics.mjs';
@@ -46,7 +46,7 @@ async function api(request, env, url) {
     }
     const name = head === 'ask' ? 'ask' : id;
     if (!Object.hasOwn(ai, name)) return reply(404);
-    // Une séance de muscu décrite à Noia a sa propre consigne. Si ce n'en est pas une, la question suit son cours.
+    // Une séance de muscu décrite à Aronai a sa propre consigne. Si ce n'en est pas une, la question suit son cours.
     if (name === 'ask' && body.muscu && typeof body.question === 'string' && body.question.trim() && body.question.length <= 3000) {
       const made = await workout(env, body); if (made) return reply(200, made);
     }
@@ -74,6 +74,15 @@ async function api(request, env, url) {
       // Pas de texte pour ce chapitre, mais des documents liés à la matière en parlent.
       if (!text && found.length) text = found.map(f => f.body).join('\n\n');
       if (text.length < 200) text = '';
+    }
+    // Learning: the attached files, then the topic's own files, feed the questions, the plan and each lesson.
+    if (['questions', 'plan', 'lesson'].includes(name) && db) {
+      await open(db);
+      try {
+        const ids = Array.isArray(body.docs) ? body.docs.filter(x => typeof x === 'string') : [];
+        if (name !== 'lesson') found = await skim(db, user, ids, name === 'plan' ? 4400 : 1600);
+        else if (body.course) found = (await search(db, user, [body.title, ...(Array.isArray(body.points) ? body.points : [])].join(' ').slice(0, 700), {course:String(body.course).slice(0, 120), limit:4, budget:6000, near})).filter(f => f.kind !== 'chapitre');
+      } catch (e) { console.error('learning', e?.message); }
     }
     return reply(200, await ai[name](env, body, text, found, library));
   }
@@ -157,6 +166,10 @@ async function api(request, env, url) {
     return reply(405);
   }
   if (head === 'text' && id) {
+    if (method === 'GET') {
+      const row = await db.prepare('SELECT body FROM texts WHERE user = ? AND chapter = ?').bind(user, id.slice(0, 60)).first();
+      return row ? new Response(row.body, {headers:{...NO_STORE, 'Content-Type':'text/plain; charset=utf-8'}}) : reply(404);
+    }
     if (method === 'PUT') {
       if (tooBig(request, 400000)) return reply(413);
       const text = (await request.text()).slice(0, 120000);
@@ -196,7 +209,7 @@ async function api(request, env, url) {
     }
     if (method === 'POST' && id === 'test') {
       const {results} = await db.prepare('SELECT json FROM subs WHERE user = ?').bind(user).all();
-      const sent = await Promise.allSettled(results.map(r => send(db, JSON.parse(r.json), {title:'Metanoia', body:'Les rappels fonctionnent sur cet appareil.', url:'/', tag:'test'}, subject(env))));
+      const sent = await Promise.allSettled(results.map(r => send(db, JSON.parse(r.json), {title:'Aronastan', body:'Reminders work on this device.', url:'/', tag:'test'}, subject(env))));
       return reply(200, {sent:sent.filter(x => x.value === true).length});
     }
   }
