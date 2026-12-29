@@ -11,6 +11,7 @@
   "vectorize":[{"binding":"VECTORS","index_name":"aronastan"}],
   // Identity: the Cloudflare Access application that protects this Worker. These values are not secret.
   "vars":{"ACCESS_TEAM":"gayea.cloudflareaccess.com","ACCESS_AUD":"bffb9c2a2a4f79f1c560c9ca486aa73c9edcba4af57c14c4ab290c91693d0bb3","PUBLIC_HOST":"aronastan.gayea.workers.dev"},
-  "triggers":{"crons":["*/5 * * * *"]},
+  // Every minute, so that a reminder arrives at its minute.
+  "triggers":{"crons":["* * * * *"]},
   "ratelimits":[{"name":"ASK_LIMIT","namespace_id":"1002","simple":{"limit":10,"period":60}}]
 }

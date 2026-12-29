@@ -210,6 +210,77 @@
     return out;
   }
 
+  // ---------- reminders ----------
+  // Times are local and written "2027-01-25T09:00". A repeat is { u: 'day|week|month|year', n: every n, d: [weekdays] }.
+  function stamp(ms) { return new Date(ms).toISOString().slice(0, 16); }
+  function msOf(at) { return Date.parse(at + ':00Z'); }
+  function addTime(at, min) { return stamp(msOf(at) + min * 6e4); }
+  // The next time of a repeating reminder, strictly after a moment.
+  function nextTime(at, rep, after) {
+    if (!rep || !rep.u) return at > after ? at : '';
+    var n = Math.max(1, rep.n || 1), day = at.slice(0, 10), t = at.slice(10), i;
+    // Every few minutes or hours, inside a window of the day.
+    if (rep.u === 'min') {
+      var f = rep.f || '09:00', e = rep.t || '18:00', md = +f.slice(0, 2) * 60 + +f.slice(3), me = +e.slice(0, 2) * 60 + +e.slice(3), dd = after.slice(0, 10) > day ? after.slice(0, 10) : day; n = Math.max(10, n);
+      for (i = 0; i < 9; i++, dd = addKey(dd, 1)) { if (rep.d && rep.d.length && rep.d.indexOf((new Date(dd + 'T00:00:00Z').getUTCDay() + 6) % 7) < 0) continue; for (var q = md; q <= me; q += n) { var h = addTime(dd + 'T00:00', q); if (h > after) return h; } }
+      return '';
+    }
+    if (rep.u === 'day') { var k = day, gap = diffKeys(day, after.slice(0, 10)); if (gap > 0) k = addKey(day, Math.floor(gap / n) * n); while (k + t <= after) k = addKey(k, n); return k + t; }
+    if (rep.u === 'week') {
+      var dow = function (x) { return (new Date(x + 'T00:00:00Z').getUTCDay() + 6) % 7; }, days = (rep.d && rep.d.length ? rep.d : [dow(day)]).slice().sort(), mon = addKey(day, -dow(day)), w = Math.max(0, Math.floor(diffKeys(mon, after.slice(0, 10)) / 7 / n) * n);
+      for (i = 0; i < 4; i++, w += n) for (var j = 0; j < days.length; j++) { var x = addKey(mon, w * 7 + days[j]) + t; if (x > after && x >= at) return x; }
+      return '';
+    }
+    var y = +day.slice(0, 4), m = +day.slice(5, 7) - 1, d = +day.slice(8), step = rep.u === 'year' ? 12 * n : n, far = Math.max(0, (+after.slice(0, 4) - y) * 12 + +after.slice(5, 7) - 1 - m);
+    for (i = Math.floor(far / step); i < far / step + 60; i++) { var mo = m + i * step, last = new Date(Date.UTC(y, mo + 1, 0)).getUTCDate(), z = new Date(Date.UTC(y, mo, Math.min(d, last))).toISOString().slice(0, 10) + t; if (z > after && z >= at) return z; }
+    return '';
+  }
+  function occurrences(at, rep, from, to, max) {
+    var out = [], x = at > from ? at : nextTime(at, rep, from);
+    while (x && x <= to && out.length < (max || 40)) { out.push(x); x = rep && rep.u ? nextTime(at, rep, x) : ''; }
+    return out;
+  }
+  var UNIT = { m: 1, h: 60, d: 1440, w: 10080 }, PART = { morning: '09:00', noon: '12:00', afternoon: '15:00', evening: '19:00', night: '20:00', tonight: '20:00', midnight: '00:00' };
+  function count(w) { return /^an?$/.test(w) ? 1 : /^half/.test(w) ? 0.5 : ({ one: 1, two: 2, three: 3, four: 4, five: 5, ten: 10, fifteen: 15, twenty: 20, thirty: 30 })[w] || +w; }
+  // One sentence to a reminder, without AI. sure = false: something about time was not understood.
+  function parseRemind(text, now) {
+    var today = now.slice(0, 10), out = { title: '', body: '', at: '', repeat: null, alerts: [0], sure: true }, lines = String(text || '').replace(/\r/g, '').split('\n').map(function (l) { return l.trim(); });
+    while (lines.length && !lines[0]) lines.shift();
+    var NOURL = /https?:\/\/\S+|\bwww\.\S+/gi, first = (lines[0] || '').replace(NOURL, ' ').replace(/\s+/g, ' ').trim(); out.body = lines.slice(1).join('\n').trim();
+    if (!first && out.body) { first = out.body.split('\n')[0].replace(NOURL, ' ').trim(); out.body = out.body.split('\n').slice(1).join('\n').trim(); }
+    var s = ' ' + first.replace(/^(?:hey |ok |please |can you |could you )*(?:remind me|set (?:me )?(?:a |an )?(?:reminder|alarm)|reminder|don['’]?t let me forget|remember)\b\s*(?:to|about|that|for|of|:)?\s*/i, '') + ' ', m, N = '(\\d{1,3}|an?|half an?|one|two|three|four|five|ten|fifteen|twenty|thirty)', U = '(min(?:ute)?s?|h(?:ou)?rs?|days?|weeks?)', part = '', soon = '';
+    var take = function (re) { var x = re.exec(s); if (x) s = s.slice(0, x.index) + ' ' + s.slice(x.index + x[0].length); return x; };
+    if ((m = take(new RegExp('(?:,|\\band)?\\s*(?:(?:and )?(?:alert|notify|warn|remind|tell) me )?\\b' + N + '\\s*' + U + '(?:\\s*(?:,|and)\\s*' + N + '\\s*' + U + ')?\\s+(?:before(?:hand)?|ahead|early|earlier|in advance)\\b(?!\\s+(?:my|the|our|his|her|i|we|it)\\b)', 'i')))) out.alerts = [[m[1], m[2]], [m[3], m[4]]].filter(function (x) { return x[0]; }).map(function (x) { return Math.round(count(x[0].toLowerCase()) * UNIT[x[1].charAt(0).toLowerCase()]); });
+    if ((m = take(new RegExp('\\bin\\s+' + N + '\\s*(min(?:ute)?s?|h(?:ou)?rs?)\\b', 'i')))) soon = addTime(now, Math.round(count(m[1].toLowerCase()) * UNIT[m[2].charAt(0).toLowerCase()]));
+    var DAYS = '(?:' + DAYRE + ')s?', dom = 0;
+    if ((m = take(/\bon\s+the\s+(\d{1,2})(?:st|nd|rd|th)?\s+(?:day\s+)?of\s+(?:every|each|the)\s+month\b/i)) || (m = take(/\b(?:every|each)\s+month\s+on\s+the\s+(\d{1,2})(?:st|nd|rd|th)?\b/i))) { dom = Math.min(31, Math.max(1, +m[1])); out.repeat = { u: 'month', n: 1 }; }
+    else if ((m = take(new RegExp('\\bevery\\s+(?:(' + N.slice(1) + '\\s+)?(min(?:ute)?s?|hours?)\\b', 'i')))) out.repeat = { u: 'min', n: Math.max(10, Math.round((m[1] ? count(m[1].trim().toLowerCase()) : 1) * UNIT[m[2].charAt(0).toLowerCase()])), f: '09:00', t: '18:00' };
+    else if ((m = take(new RegExp('\\b(?:every|each)\\s+(?:(other|second|\\d{1,2})\\s+)?(' + DAYS + '(?:\\s*(?:,|and|&)\\s*(?:and\\s+)?' + DAYS + ')*)\\b', 'i')))) out.repeat = { u: 'week', n: /other|second/i.test(m[1] || '') ? 2 : +m[1] || 1, d: m[2].toLowerCase().match(new RegExp(DAYRE, 'g')).map(dayIndex).filter(function (d, i, a) { return a.indexOf(d) === i; }).sort() };
+    else if ((m = take(/\b(?:every|each)\s+(?:(other|second|\d{1,3})\s+)?(weekday|workday|weekend|day|week|month|year|morning|afternoon|evening|night)s?\b/i))) {
+      var u = m[2].toLowerCase(), n = /other|second/i.test(m[1] || '') ? 2 : +m[1] || 1; if (PART[u]) { part = PART[u]; u = 'day'; }
+      out.repeat = /weekday|workday/.test(u) ? { u: 'week', n: 1, d: [0, 1, 2, 3, 4] } : u === 'weekend' ? { u: 'week', n: 1, d: [5, 6] } : { u: u, n: n };
+    } else if ((m = take(/\b(daily|weekly|monthly|yearly|annually|on weekdays)\b/i))) { var v = m[1].toLowerCase(); out.repeat = /weekdays/.test(v) ? { u: 'week', n: 1, d: [0, 1, 2, 3, 4] } : { u: { d: 'day', w: 'week', m: 'month', y: 'year', a: 'year' }[v.charAt(0)], n: 1 }; }
+    // "on the 5th": the next one, or every month.
+    if (!dom && (!out.repeat || out.repeat.u === 'month') && !/\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b/i.test(s) && (m = take(/\bon\s+the\s+(\d{1,2})(?:st|nd|rd|th)\b/i))) dom = Math.min(31, Math.max(1, +m[1]));
+    if (!part && (m = /\b(tomorrow|today|this|(?:on )?(?:mon|tues|wednes|thurs|fri|satur|sun)day|in the|at)\s+(morning|afternoon|evening|night|midnight)\b/i.exec(s))) { part = PART[m[2].toLowerCase()]; s = s.slice(0, m.index) + (/^(?:this|in the|at)$/i.test(m[1]) ? (/this/i.test(m[1]) ? ' today ' : ' ') : m[1]) + s.slice(m.index + m[0].length); }
+    if (!part && /\btonight\b/i.test(s)) part = PART.tonight;
+    var q = parseQuick(s.trim(), today), start = q.start || '', date = q.date || ''; if (q.weekly && !out.repeat) out.repeat = { u: 'week', n: 1, d: [q.day] };
+    out.title = q.title || (first.charAt(0).toUpperCase() + first.slice(1));
+    var at = function (d, t) { return d + 'T' + t; };
+    if (soon) out.at = soon;
+    else if (out.repeat && out.repeat.u === 'min') { if (start) out.repeat.f = start; if (start && q.end > start) out.repeat.t = q.end; out.at = nextTime(today + 'T00:00', out.repeat, now); }
+    else if (start || date || part || dom || out.repeat) {
+      var t = start || part || '09:00', d0 = dom ? today.slice(0, 8) + two(Math.min(28, dom)) : date || today; if (dom > 28) d0 = '2024-01-' + two(dom);
+      out.at = at(d0, t);
+      if (out.repeat) { if (out.repeat.d) out.at = nextTime(at(today, t), out.repeat, now) || out.at; else if (out.at <= now) out.at = nextTime(out.at, out.repeat, now); }
+      else if (out.at <= now && dom) out.at = nextTime(out.at, { u: 'month', n: 1 }, now);
+      else if (out.at <= now) out.at = date && date < today ? out.at : date && !start ? addTime(now.slice(0, 13) + ':00', 60) : date ? out.at : at(addKey(today, 1), t);
+    } else out.alerts = [0];
+    if (!out.at && new RegExp('\\b(?:today|tomorrow|tonight|' + DAYRE + '|\\d{1,2}\\s*(?:am|pm)|\\d{1,2}:\\d\\d|every)\\b', 'i').test(out.body.replace(NOURL, ''))) { out.sure = false; return out; }
+    out.sure = !/\b(?:today|tomorrow|tonight|(?:mon|tues|wednes|thurs|fri|satur|sun)days?|next (?:week|month|year)|before|after|until|every|each|weeks?|months?|o['’]?clock|end of|\d{1,2}\s*(?:am|pm)|beforehand|hours?|minutes?|once|twice)\b/i.test(out.title) && !(q.kind === 'examen' && !out.at && /\bdue\b/i.test(first));
+    return out;
+  }
+
   // ---------- documents ----------
   var HEAD = /^\s*((?:article|art\.)\s+(?:[LRDA]\.?\s?\*?)?\d[\d-]*(?:\s?(?:bis|ter|quater))?|(?:chapter|section|part|book|exercise|question|problem|appendix|figure|table|theorem|algorithm|chapitre|partie|exercice|annexe)\s+(?:[ivxlc]+|\d+)\b)/i;
   // pages : [{ n, text }] -> [[repère, texte]], coupé aux articles, titres et paragraphes.
@@ -265,5 +336,5 @@
     return list.filter(function (x) { return !has[x[0]]; }).map(function (x) { return { kind: x[0], title: x[1], why: x[2] }; });
   }
 
-  return { chunk: chunk, tidy: tidy, isToc: isToc, docKinds: KINDS, guessDoc: guessDoc, gaps: gaps, plain: plain, parseQuick: parseQuick, eq: eq, merge3: merge3, addKey: addKey, diffKeys: diffKeys, schedule: schedule, outlook: outlook, mergeFeed: mergeFeed };
+  return { chunk: chunk, tidy: tidy, isToc: isToc, docKinds: KINDS, guessDoc: guessDoc, gaps: gaps, plain: plain, parseQuick: parseQuick, parseRemind: parseRemind, nextTime: nextTime, occurrences: occurrences, addTime: addTime, eq: eq, merge3: merge3, addKey: addKey, diffKeys: diffKeys, schedule: schedule, outlook: outlook, mergeFeed: mergeFeed };
 });

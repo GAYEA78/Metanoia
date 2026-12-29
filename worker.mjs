@@ -1,6 +1,8 @@
-import {identify} from './lib/access.mjs';
+import {identify, signedAt} from './lib/access.mjs';
+import {mind, mindNote, nudge, unlocked} from './lib/mind.mjs';
 import {open, readState, writeState, MAX_STATE} from './lib/store.mjs';
 import {routes as ai, understand, aboutTime} from './lib/ai.mjs';
+import {pieces, transcript} from './lib/teach.mjs';
 import {hasModel} from './lib/model.mjs';
 import {open_ as widget, listLinks, newLink, dropLinks, saveScores} from './lib/widgets.mjs';
 import {workout} from './lib/workout.mjs';
@@ -8,6 +10,8 @@ import {listDocs, startDoc, addChunks, endDoc, editDoc, dropDoc, readDoc, adoptC
 import {step, readNotes, retry, carryOn, allowed} from './lib/read.mjs';
 import {similar, forget, hasVectors} from './lib/vectors.mjs';
 import {readFeed} from './lib/ics.mjs';
+import {preview} from './lib/preview.mjs';
+import {startFile, addPiece, endFile, dropFile, listFiles, openFile} from './lib/files.mjs';
 import {vapid, send, deliver, subject, PUSH_HOSTS} from './lib/push.mjs';
 
 const NO_STORE = {'Cache-Control':'no-store', 'X-Content-Type-Options':'nosniff'};
@@ -15,7 +19,32 @@ const reply = (status, body = {}, headers = {}) => Response.json(body, {status, 
 const IMAGE = /^image\/(png|jpeg|webp|gif)$/;
 const tooBig = (request, max) => { const n = Number(request.headers.get('content-length')); return n > max; };
 
-async function api(request, env, url) {
+// One spoken lesson: from the exact pages of his file, else from the text of the lesson, else from what his files say about it. Kept as soon as it is ready, even if he left.
+async function prepareLesson(env, db, user, body, near, ctx) {
+  await open(db);
+  const id = String(body.chapter || '').slice(0, 58), course = String(body.course || '').slice(0, 120), read = async k => (await db.prepare('SELECT body FROM texts WHERE user = ? AND chapter = ?').bind(user, k).first())?.body || '';
+  const write = (k, v) => db.prepare('INSERT INTO texts (user, chapter, body) VALUES (?, ?, ?) ON CONFLICT (user, chapter) DO UPDATE SET body = excluded.body').bind(user, k, v).run();
+  let text = '', found = [], kept = {v:1, total:1, parts:[]};
+  try { const x = JSON.parse(await read('v-' + id)); if (x?.v === 1) kept = x; } catch {}
+  try { text = (await pagesOf(db, user, course, String(body.from || '').slice(0, 200), 9000, 70000)).map(f => f.body).join('\n'); } catch (e) { console.error('learning', e?.message); }
+  // A lesson Aronai wrote itself is not a source for the next version of itself.
+  if (!text && id && (!body.made || !kept.parts.length)) text = await read(id);
+  if (text.length < 200) text = '';
+  if (!text && course) try { found = (await search(db, user, [body.title, ...(Array.isArray(body.points) ? body.points : [])].join(' ').slice(0, 700), {course, limit:5, budget:7000, near})).filter(f => f.kind !== 'chapitre'); } catch (e) { console.error('learning', e?.message); }
+  const all = text ? pieces(text) : [''], part = Math.max(0, Math.min(all.length - 1, Math.floor(+body.part || 0)));
+  const work = ai.lesson(env, {...body, part, parts:all.length}, all[part], found).then(async script => {
+    if (id) {
+      kept.total = all.length; kept.parts = Array.from({length:all.length}, (_, i) => i === part ? script : kept.parts[i] || null);
+      const j = JSON.stringify(kept); if (j.length < 400000) await write('v-' + id, j);
+      if (body.made) { await write(id, kept.parts.filter(Boolean).map(transcript).join('\n\n').slice(0, 100000)); await forget(env, user, 'ch-' + id); await dropDoc(db, user, 'ch-' + id).catch(() => {}); }
+    }
+    return {script, part, parts:all.length};
+  });
+  ctx?.waitUntil?.(work.catch(() => {}));
+  return work;
+}
+
+async function api(request, env, url, ctx) {
   const method = request.method, path = url.pathname.slice(5), [head, id = '', sub = ''] = path.split('/').map(x => { try { return decodeURIComponent(x); } catch { return ''; } });
   // Widgets et agenda abonné : le lien secret remplace la connexion, en lecture seule.
   if (head === 'w') { if (!env.DB) return reply(503); await open(env.DB); return widget(request, env, url, readState); }
@@ -32,14 +61,15 @@ async function api(request, env, url) {
     throw {status:400};
   };
 
-  if (['ask', 'ai', 'ics'].includes(head)) {
+  if (['ask', 'ai', 'ics', 'preview'].includes(head)) {
     if (method !== 'POST') return reply(405);
     if (!env.ASK_LIMIT) return reply(503);
-    if (head !== 'ics' && !hasModel(env)) return reply(503);
+    if (head !== 'ics' && head !== 'preview' && !hasModel(env)) return reply(503);
     // Les pages scannées ont leur propre compteur, à la journée : un long document se lit d'une traite.
     if (id === 'read' && db) { await open(db); if (!(await allowed(env))) return reply(429, {error:'day'}); }
-    else if (!(await env.ASK_LIMIT.limit({key:(head === 'ics' ? 'ics:' : '') + user})).success) return reply(429);
-    const body = await json(id === 'photo' || id === 'read' ? 3500000 : 60000);
+    else if (!(await env.ASK_LIMIT.limit({key:(head === 'ics' || head === 'preview' ? head + ':' : id === 'tutor' || id === 'hear' ? id + ':' : '') + user})).success) return reply(429);
+    const body = await json(id === 'photo' || id === 'read' ? 3500000 : id === 'hear' ? 4300000 : 60000);
+    if (head === 'preview') { const p = await preview(body.url); return p ? reply(200, p) : reply(422); }
     if (head === 'ics') {
       const out = await readFeed(body.url, body.tz).catch(() => ({error:'fetch'}));
       return reply(out.error ? 422 : 200, out);
@@ -52,7 +82,7 @@ async function api(request, env, url) {
     }
     let text = '', found = [], library = [];
     if (name === 'ask' && db) {
-      await open(db);
+      await open(db); body.mind = await mindNote(db, user).catch(() => null);
       try {
         const q = String(body.question || '').slice(0, 800), recent = Array.isArray(body.recent) ? body.recent.slice(-2) : [];
         library = (await db.prepare("SELECT d.id, d.name, d.kind, d.course, d.chars, COALESCE(r.state, '') AS state, COALESCE(r.total, 0) AS total, substr(COALESCE(r.summary, ''), 1, 260) AS about, (SELECT COUNT(*) FROM notes n WHERE n.user = d.user AND n.doc = d.id AND n.done > 0) AS done, json_extract(r.data, '$.topics') AS topics FROM docs d LEFT JOIN reads r ON r.user = d.user AND r.doc = d.id WHERE d.user = ? AND d.ready = 1 ORDER BY d.kind = 'chapitre', d.created DESC LIMIT 40").bind(user).all()).results
@@ -65,7 +95,9 @@ async function api(request, env, url) {
         }
       } catch (e) { console.error('recherche', e?.message); }
     }
-    if (['cards', 'essay', 'feedback', 'explain'].includes(name)) {
+    if (name === 'hear') return reply(200, await ai.hear(env, body));
+    if (name === 'lesson' && db) return reply(200, await prepareLesson(env, db, user, body, near, ctx));
+    if (['cards', 'essay', 'feedback', 'explain', 'tutor'].includes(name)) {
       if (!db) return reply(503);
       await open(db);
       const chapter = String(body.chapter || ''), course = String(body.course || '').slice(0, 120);
@@ -76,16 +108,11 @@ async function api(request, env, url) {
       if (text.length < 200) text = '';
     }
     // Learning: the attached files, then the topic's own files, feed the questions, the plan and each lesson.
-    if (['questions', 'plan', 'lesson'].includes(name) && db) {
+    if (['questions', 'plan'].includes(name) && db) {
       await open(db);
       try {
         const ids = Array.isArray(body.docs) ? body.docs.filter(x => typeof x === 'string') : [];
-        if (name !== 'lesson') found = await skim(db, user, ids, name === 'plan' ? 24000 : 6000);
-        else if (body.course) {
-          const course = String(body.course).slice(0, 120), exact = await pagesOf(db, user, course, String(body.from || '').slice(0, 200)), have = exact.reduce((n, f) => n + f.body.length, 0);
-          const more = have > 7000 ? [] : (await search(db, user, [body.title, ...(Array.isArray(body.points) ? body.points : [])].join(' ').slice(0, 700), {course, limit:5, budget:10000 - have, near})).filter(f => f.kind !== 'chapitre' && !exact.some(x => x.doc === f.doc && f.n >= x.n && f.n <= x.n + 12));
-          found = [...exact, ...more];
-        }
+        found = await skim(db, user, ids, name === 'plan' ? 24000 : 6000);
       } catch (e) { console.error('learning', e?.message); }
     }
     return reply(200, await ai[name](env, body, text, found, library));
@@ -144,6 +171,20 @@ async function api(request, env, url) {
     }
     if (method === 'DELETE') { await db.prepare('DELETE FROM images WHERE id = ? AND user = ?').bind(id, user).run(); return reply(200); }
   }
+  // The private page. The PIN session travels in a header, never in an address.
+  if (head === 'mind') {
+    const path = [id, sub].filter(Boolean).join('/'); if (['plan', 'calm'].includes(path)) { if (!hasModel(env) || !env.ASK_LIMIT) return reply(503); if (!(await env.ASK_LIMIT.limit({key:'mind:' + user})).success) return reply(429); }
+    const r = await mind(db, user, method, path, method === 'GET' || method === 'DELETE' ? {} : await json(20000), request.headers.get('x-mind') || '', env, signedAt(request)); return reply(r.status, r.body);
+  }
+  if (head === 'files') {
+    if (!id) return method === 'GET' ? reply(200, {files:await listFiles(db, user)}) : method === 'POST' ? (r => reply(r.status, r))(await startFile(db, user, await json(2000))) : reply(405);
+    if (!/^[\w-]{1,64}$/.test(id)) return reply(400);
+    if (method === 'GET') return (await openFile(db, user, id, url.searchParams.has('save'), !!(await unlocked(db, user, request.headers.get('x-mind') || '')))) || reply(404);
+    if (method === 'PUT') { if (tooBig(request, 1300000)) return reply(413); return reply(await addPiece(db, user, id, +url.searchParams.get('n'), await request.text())); }
+    if (method === 'POST' && sub === 'done') return reply(await endFile(db, user, id));
+    if (method === 'DELETE') { await dropFile(db, user, id); return reply(200); }
+    return reply(405);
+  }
   if (head === 'docs') {
     const status = n => reply(n);
     if (!id) return method === 'GET' ? reply(200, {docs:await listDocs(db, user)}) : reply(405);
@@ -179,20 +220,21 @@ async function api(request, env, url) {
       const text = (await request.text()).slice(0, 120000);
       if (text.trim().length < 200) return reply(400);
       await db.prepare('INSERT INTO texts (user, chapter, body) VALUES (?, ?, ?) ON CONFLICT (user, chapter) DO UPDATE SET body = excluded.body').bind(user, id.slice(0, 60), text).run();
+      await db.prepare('DELETE FROM texts WHERE user = ? AND chapter = ?').bind(user, 'v-' + id.slice(0, 58)).run(); // Its spoken lesson is prepared again from the new text.
       await forget(env, user, 'ch-' + id.slice(0, 60)); await dropDoc(db, user, 'ch-' + id.slice(0, 60)).catch(() => {}); // Relu à la prochaine mise à jour de la bibliothèque.
       return reply(200);
     }
     if (method === 'DELETE') {
-      await db.prepare('DELETE FROM texts WHERE user = ? AND (chapter = ? OR ? = ?)').bind(user, id, id, 'all').run();
+      await db.prepare('DELETE FROM texts WHERE user = ? AND (chapter IN (?, ?) OR ? = ?)').bind(user, id, 'v-' + id, id, 'all').run();
       if (id !== 'all') await forget(env, user, 'ch-' + id), await dropDoc(db, user, 'ch-' + id).catch(() => {});
       return reply(200);
     }
   }
   if (head === 'reminders' && method === 'PUT') {
-    const list = (await json(60000)).list;
+    const list = (await json(200000)).list;
     if (!Array.isArray(list)) return reply(400);
     const s = (x, n) => String(x ?? '').slice(0, n);
-    const clean = list.slice(0, 120).filter(r => Number.isFinite(r?.at) && Number.isFinite(r?.until)).sort((a, b) => a.at - b.at)
+    const clean = list.slice(0, 300).filter(r => Number.isFinite(r?.at) && Number.isFinite(r?.until)).sort((a, b) => a.at - b.at)
       .map(r => ({at:r.at, until:r.until, title:s(r.title, 120), body:s(r.body, 200), url:/^\/#[\w=:.-]*$/.test(r.url) ? r.url : '/', tag:s(r.tag, 80)}));
     await db.prepare('INSERT INTO reminders (user, next, json) VALUES (?, ?, ?) ON CONFLICT (user) DO UPDATE SET next = excluded.next, json = excluded.json').bind(user, clean[0]?.at ?? null, JSON.stringify(clean)).run();
     return reply(200, {count:clean.length});
@@ -221,10 +263,10 @@ async function api(request, env, url) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
-    try { return await api(request, env, url); }
+    try { return await api(request, env, url, ctx); }
     catch (e) {
       if (e?.status) return reply(e.status);
       if (e?.name === 'TimeoutError') return reply(504);
@@ -234,6 +276,6 @@ export default {
   },
   async scheduled(event, env, ctx) {
     if (!env.DB) return;
-    ctx.waitUntil(open(env.DB).then(() => Promise.allSettled([deliver(env.DB, env), hasModel(env) ? carryOn(env).catch(e => console.error('lecture', e?.message)) : null])));
+    ctx.waitUntil(open(env.DB).then(() => Promise.allSettled([deliver(env.DB, env), nudge(env.DB, env).catch(e => console.error('mind', e?.message)), hasModel(env) && !(new Date(event?.scheduledTime || 0).getUTCMinutes() % 5) ? carryOn(env).catch(e => console.error('lecture', e?.message)) : null])));
   }
 };
