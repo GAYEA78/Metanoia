@@ -810,6 +810,7 @@ input::placeholder, textarea::placeholder { color:var(--muted); }
 .b3-card[data-on=true] span { color:var(--ink); }
 .b3-credit { font-size:12px!important;color:var(--muted)!important;margin:4px 0 0!important; }
 .b3-credit a { color:inherit; }
+.ai-list { display:grid; margin:12px 0 0; } .ai-list div { display:flex; justify-content:space-between; gap:14px; padding:10px 0; border-top:1px solid var(--line); font-size:15px; } .ai-list dt { font-weight:500; } .ai-list dd { margin:0; text-align:right; color:var(--muted); } .ai-list [data-bad=true] dd { color:var(--ink); }
 .b3-ex { display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:0!important;overflow:hidden;gap:0!important; }
 .b3-ex .b3-worked { padding:22px;display:flex;flex-direction:column;gap:13px;justify-content:center; }
 .b3-worked h3 { margin:0;font-size:13.5px;color:var(--muted);font-weight:550; }
@@ -1370,7 +1371,8 @@ select { appearance:none; -webkit-appearance:none; padding-right:32px!important;
       <div class="card">
         <h2>Intelligence artificielle</h2>
         <label class="check-line" for="s-ai"><input type="checkbox" id="s-ai"><span>Activer Noia, les imports assistés et les questions</span></label>
-        <p class="hint">Ces fonctions passent par Groq et Cloudflare : tes questions, les semaines utiles du planning, les emplois du temps et photos importés, tes plans, et les cours et documents ajoutés, que Noia lit en entier. Leur texte et ses notes sont gardés dans ton espace. Désactive l’IA pour ne plus rien envoyer.</p>
+        <div id="ai-box" hidden><p id="ai-line"></p><dl class="ai-list" id="ai-list"></dl><button class="btn" id="ai-test" style="margin-top:12px">Les essayer</button></div>
+        <p class="hint">Noia passe d’abord par Groq et Cloudflare, puis, s’ils sont branchés, par Google Gemini et OpenRouter en secours : tes questions, les semaines utiles du planning, les emplois du temps et photos importés, tes plans, et les cours et documents ajoutés, que Noia lit en entier. Leur texte et ses notes sont gardés dans ton espace. Les versions gratuites de Google Gemini et d’OpenRouter peuvent réutiliser ce qu’elles reçoivent. Désactive l’IA pour ne plus rien envoyer.</p>
       </div>
       </div>
     </details>
@@ -1865,12 +1867,15 @@ select { appearance:none; -webkit-appearance:none; padding-right:32px!important;
   }
   function aiCall(name, body) {
     return api('ai/' + name, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(75000) }).then(function (r) {
-      if (r.status === 429) throw { code: 'rate_limited' };
+      if (r.status === 429) return r.json().catch(function () { return {}; }).then(function (x) { throw { code: 'rate_limited', until: x.until || 0 }; });
       if (r.status === 404) throw { code: 'no_text' };
       if (!r.ok) throw { code: r.status === 503 ? 'not_granted' : 'error' };
       return r.json();
     });
   }
+  // Quand toutes les IA se reposent, on dit l'heure du retour.
+  function clockAt(ms) { var d = new Date(ms), n = new Date(), h = d.toLocaleTimeString('fr-FR', { hour: 'numeric', minute: '2-digit' }); return d.toDateString() === n.toDateString() ? h : (d.getDay() === (n.getDay() + 1) % 7 ? 'demain ' : d.toLocaleDateString('fr-FR', { weekday: 'long' }) + ' ') + h; }
+  function limitText(e) { return e && e.until && e.until - Date.now() > 90000 ? 'Les IA de Noia se reposent toutes. Retour : ' + clockAt(e.until) + '.' : 'Trop de demandes d’un coup. Réessaie dans une minute.'; }
   function aiOn() { return !!(state.settings.useAI && remote.on); }
   function loadSync() {
     try { var x = JSON.parse(localStorage.getItem(SYNC_KEY)); if (x) { remote.version = x.version || 0; remote.base = x.base || null; remote.user = x.user || ''; } } catch (e) {}
@@ -4187,6 +4192,25 @@ select { appearance:none; -webkit-appearance:none; padding-right:32px!important;
     if (!document.getElementById('ci-overlay').hidden) closeCourseImport();
     if (!document.getElementById('sess-overlay').hidden) closeSession();
   });
+  // ----- État des IA, dans les réglages avancés -----
+  function drawEngines(list) {
+    var box = byId('ai-list'), on = list.filter(function (x) { return x.state !== 'off'; }), up = on.filter(function (x) { return x.state === 'ready'; }); box.textContent = '';
+    list.forEach(function (x) {
+      if (x.state === 'off') return;
+      var d = el('div'), t = x.said === 'ok' ? 'Fonctionne' : x.said === 'slow' ? 'Trop lente pour l’instant' : x.state === 'rest' ? 'Au repos jusqu’à ' + clockAt(x.until) : x.state === 'key' ? 'Clé refusée' : x.state === 'credit' ? 'Crédit épuisé' : x.state === 'off' ? 'Pas branchée' : x.said === 'no' || x.state === 'gone' ? 'Pas de réponse pour l’instant' : 'Prête' + (x.today ? ', ' + x.today + ' réponse' + (x.today === 1 ? '' : 's') + ' aujourd’hui' : '');
+      d.dataset.bad = String(x.state === 'key' || x.state === 'credit' || x.said === 'no' && x.state === 'ready');
+      d.appendChild(el('dt', null, x.id === 'paid' ? 'OpenRouter, payant' : x.name)); d.appendChild(el('dd', null, t)); box.appendChild(d);
+    });
+    byId('ai-line').textContent = up.length === on.length ? 'Si une IA est épuisée, la suivante prend le relais toute seule. Toutes sont prêtes.' : up.length ? 'Si une IA est épuisée, la suivante prend le relais toute seule. ' + up.length + ' sur ' + on.length + ' prêtes.' : 'Toutes se reposent. Noia revient toute seule.';
+    byId('ai-box').hidden = !on.length;
+  }
+  function loadEngines(test) {
+    if (!remote.on) return; var b = byId('ai-test');
+    if (test) { b.disabled = true; b.textContent = 'Essai en cours…'; }
+    api('engines', test ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}', signal: AbortSignal.timeout(75000) } : {}).then(function (r) { if (r.status === 429) throw { code: 'rate_limited' }; if (!r.ok) throw { code: 'error' }; return r.json(); }).then(function (x) { drawEngines(x.engines || []); }).catch(function (e) { if (test) toast(e.code === 'rate_limited' ? limitText() : 'L’essai n’a pas marché. Réessaie.'); }).then(function () { b.disabled = false; b.textContent = 'Les essayer'; });
+  }
+  byId('advanced').addEventListener('toggle', function () { if (this.open) loadEngines(); });
+  byId('ai-test').addEventListener('click', function () { loadEngines(true); });
   document.getElementById('s-ai').addEventListener('change', function () {
     state.settings.useAI = this.checked; save();
     toast(this.checked ? 'IA activée.' : 'IA désactivée : tout se fait dans l\'appli.');
@@ -4649,7 +4673,7 @@ select { appearance:none; -webkit-appearance:none; padding-right:32px!important;
     var c = e && e.code;
     if (c === 'off') return "Format d'emploi du temps non reconnu. Ajoute les cours avec « Ajouter », ou active l'IA dans Réglages pour lire les formats inconnus.";
     if (c === 'not_granted') return "Ce PDF a un format inconnu et l'IA n'est pas disponible ici. Vérifie ta connexion, ou ajoute les cours avec « Ajouter ».";
-    if (c === 'rate_limited') return "Trop de demandes d'un coup. Réessaie dans une minute.";
+    if (c === 'rate_limited') return limitText(e);
     return "L'analyse n'a pas abouti. Réessaie, ou ajoute le cours avec « Ajouter ».";
   }
 
@@ -6556,7 +6580,7 @@ select { appearance:none; -webkit-appearance:none; padding-right:32px!important;
       b.disabled = true; b.textContent = 'Je relis ton cours…';
       aiCall('explain', { chapter: card.ch, question: card.q, right: card.c[0], chosen: chosen }).then(function (r) { var p = el('p', 'quiz-why', r.text); after.parentNode.insertBefore(p, after); b.remove(); }).catch(function (e) {
         b.disabled = false; b.textContent = 'Explique-moi';
-        toast(e.code === 'no_text' ? 'Réimporte ce cours pour avoir des explications tirées de ses pages.' : e.code === 'rate_limited' ? 'Trop de demandes. Réessaie dans une minute.' : 'L\'explication n\'est pas disponible pour l\'instant.', 5000);
+        toast(e.code === 'no_text' ? 'Réimporte ce cours pour avoir des explications tirées de ses pages.' : e.code === 'rate_limited' ? limitText(e) : 'L\'explication n\'est pas disponible pour l\'instant.', 5000);
       });
     });
     return b;
@@ -6572,7 +6596,7 @@ select { appearance:none; -webkit-appearance:none; padding-right:32px!important;
     var best = list.filter(function (c) { return c.stage >= 1; }).sort(function (a, b) { return b.stage - a.stage; })[0]; if (best) sel.value = best.id;
     renderEssay(); if (!byId('essay').open) byId('essay').showModal();
   }
-  function essayError(e) { return e.code === 'no_text' ? 'Le texte de ce chapitre n\'est pas enregistré. Réimporte le document : ton avancement est conservé.' : e.code === 'rate_limited' ? 'Trop de demandes. Réessaie dans une minute.' : e.code === 'offline' ? 'Tu es hors ligne. Ton texte est gardé.' : 'Noia n\'a pas répondu. Réessaie, ton texte est gardé.'; }
+  function essayError(e) { return e.code === 'no_text' ? 'Le texte de ce chapitre n\'est pas enregistré. Réimporte le document : ton avancement est conservé.' : e.code === 'rate_limited' ? limitText(e) : e.code === 'offline' ? 'Tu es hors ligne. Ton texte est gardé.' : 'Noia n\'a pas répondu. Réessaie, ton texte est gardé.'; }
   function setEssay(patch) { state.essays = state.essays.map(function (x) { return x.id === essay.id ? Object.assign({}, x, patch) : x; }); lastSaved = snapshot(); writeLocal(); pushSoon(); }
   function renderEssay(note) {
     var b = byId('essay-body'); b.textContent = '';
@@ -6644,9 +6668,9 @@ select { appearance:none; -webkit-appearance:none; padding-right:32px!important;
       if (qz && qz.c.id === c.id) quizHome('Questions écrites par l\'IA à partir de ton cours : en cas de doute, ton cours a raison.');
     }).catch(function (e) {
       if (!qz || qz.c.id !== c.id) return;
-      if (have.length) { quizHome(e.code === 'rate_limited' ? 'Trop de demandes. Réessaie dans une minute.' : 'Pas de nouvelle question cette fois.'); return; }
+      if (have.length) { quizHome(e.code === 'rate_limited' ? limitText(e) : 'Pas de nouvelle question cette fois.'); return; }
       var x = quizBody(), noText = e.code === 'no_text';
-      x.appendChild(el('p', null, noText ? 'Le texte de ce chapitre n\'est pas encore enregistré. Réimporte le document : ton avancement est conservé.' : e.code === 'rate_limited' ? 'Trop de demandes d\'un coup. Réessaie dans une minute.' : e.code === 'offline' ? 'Tu es hors ligne. Les questions se créent avec une connexion.' : 'Les questions n\'ont pas pu être créées.'));
+      x.appendChild(el('p', null, noText ? 'Le texte de ce chapitre n\'est pas encore enregistré. Réimporte le document : ton avancement est conservé.' : e.code === 'rate_limited' ? limitText(e) : e.code === 'offline' ? 'Tu es hors ligne. Les questions se créent avec une connexion.' : 'Les questions n\'ont pas pu être créées.'));
       var a = el('div', 'actions');
       a.appendChild(noText ? button('Réimporter le cours', 'btn-primary', function () { byId('quiz').close(); openCourseImport(c.course); }) : button('Réessayer', 'btn-primary', makeCards));
       x.appendChild(a);
@@ -7572,7 +7596,7 @@ select { appearance:none; -webkit-appearance:none; padding-right:32px!important;
         if(online()){
           const res=await fetch('/api/ask',{method:'POST',redirect:'manual',headers:{'Content-Type':'application/json'},
             body:JSON.stringify({question,recent,screen:screen(),calendar:calendar(now,question),...(aboutGym(question)?{muscu:gymBrief(now)}:{})}),signal:AbortSignal.timeout(75000)});
-          if(res.status===429)prefix+=', Limite atteinte';
+          if(res.status===429){const x=await res.json().catch(()=>({}));if(x.until-Date.now()>9e4)prefix='Les IA se reposent, retour '+clockAt(x.until);else prefix+=', limite atteinte';}
           else if(res.status===413)prefix+=', Question trop longue';
           else prefix+=', IA indisponible';
           if(res.ok){

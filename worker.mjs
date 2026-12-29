@@ -1,7 +1,7 @@
 import {identify} from './lib/access.mjs';
 import {open, readState, writeState, MAX_STATE} from './lib/store.mjs';
 import {routes as ai, understand, aboutTime} from './lib/ai.mjs';
-import {hasModel} from './lib/model.mjs';
+import {hasModel, engines, ping} from './lib/model.mjs';
 import {open_ as widget, listLinks, newLink, dropLinks, saveScores} from './lib/widgets.mjs';
 import {workout} from './lib/workout.mjs';
 import {listDocs, startDoc, addChunks, endDoc, editDoc, dropDoc, readDoc, adoptChapters, search, gather} from './lib/docs.mjs';
@@ -32,6 +32,14 @@ async function api(request, env, url) {
     throw {status:400};
   };
 
+  // Où en est chaque IA, et l'essai de chacune (réglages).
+  if (head === 'engines') {
+    if (!db) return reply(503); await open(db);
+    if (method === 'GET') return reply(200, {engines:await engines(env)});
+    if (method !== 'POST') return reply(405);
+    if (!env.ASK_LIMIT || !(await env.ASK_LIMIT.limit({key:'engines:' + user})).success) return reply(429);
+    return reply(200, {engines:await ping(env)});
+  }
   if (['ask', 'ai', 'ics'].includes(head)) {
     if (method !== 'POST') return reply(405);
     if (!env.ASK_LIMIT) return reply(503);
@@ -209,7 +217,7 @@ export default {
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
     try { return await api(request, env, url); }
     catch (e) {
-      if (e?.status) return reply(e.status);
+      if (e?.status) return reply(e.status, e.until ? {until:e.until} : {});
       if (e?.name === 'TimeoutError') return reply(504);
       console.error('api', url.pathname, e?.message);
       return reply(500);
