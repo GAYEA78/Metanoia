@@ -1,4 +1,4 @@
-Corps en 3D et images de ce dossier (corps.bin.gz, peau.webp, *.webp)
+Corps en 3D et images de ce dossier (corps.bin.gz, peau.webp, zones.png, *.webp)
 
 Corps, visage et cheveux : MakeHuman (maillage de base, formes et textures), domaine public, CC0 1.0. http://www.makehumancommunity.org
 
@@ -6,6 +6,6 @@ Relief et zones des muscles : BodyParts3D, (c) The Database Center for Life Scie
 https://dbarchive.biosciencedbc.jp/en/bodyparts3d/desc.html
 https://creativecommons.org/licenses/by-sa/2.1/jp/
 
-Modifications : relief des muscles visibles reporté sur le corps MakeHuman, abdominaux ajoutés, symétrie gauche-droite,
-fibres, tendons et séparations peints muscle par muscle (peau.webp), regroupement en 20 zones, maillage simplifié, ombres précalculées, conversion dans un format compact.
+Modifications : proportions et pose refaites sur le corps MakeHuman, relief et limites des muscles visibles reportés puis redessinés, abdominaux et obliques ajoutés, symétrie gauche-droite,
+planche au crayon peinte muscle par muscle (fibres, tendons, séparations, cheveux, bracelets), caleçon ajouté, regroupement en 20 zones, maillage simplifié, ombres précalculées, conversion dans un format compact.
 Ces fichiers restent sous la licence CC BY-SA 2.1 JP. Le code de l'application n'est pas concerné.

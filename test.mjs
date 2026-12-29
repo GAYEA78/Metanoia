@@ -369,11 +369,11 @@ await test('muscles : chaque exercice est relié, chaque zone a un exercice et u
   assert.deepEqual([t.pecs.times, t.pecs.sets, t.pecs.days.length, t.pecs.exercises.length], [2, 9, 2, 2]); assert.deepEqual([t.triceps.times, t.triceps.help], [0, 2]); assert.equal(t.biceps.times, 0); assert.deepEqual([t.mollets.times, t.mollets.last], [0, '2026-12-20']);
   const {gunzipSync} = await import('node:zlib'), b = gunzipSync(fs.readFileSync('corps/corps.bin.gz')), m = Body.decode(b.buffer.slice(b.byteOffset, b.byteOffset + b.length));
   const at = (x, y) => (Body.zones[Body.hit(m, [x, y, 3], [0, 0, -1])] || {}).id;
-  assert.equal(at(.07, .46), 'pecs'); assert.equal(at(-.07, .46), 'pecs'); assert.equal(at(.1, -.2), 'quadris'); assert.equal((Body.zones[Body.hit(m, [.08, -.45, -3], [0, 0, 1])] || {}).id, 'mollets'); assert.equal(at(1, 1), undefined);
+  assert.equal(at(.07, .46), 'pecs'); assert.equal(at(-.07, .46), 'pecs'); assert.equal(at(.1, -.2), 'quadris'); assert.equal((Body.zones[Body.hit(m, [.15, -.58, -3], [0, 0, 1])] || {}).id, 'mollets'); assert.equal(at(1, 1), undefined);
   // Chaque muscle est assez grand pour être touché ; les images gardées par le téléphone changent avec le corps.
   assert(m.nv < 65536); for (const z of Body.zones) assert(m.zone.filter(x => x === z.n).length > 150, z.id);
   assert.equal((Body.zones[Body.hit(m, [.1, .05, -3], [0, 0, 1])] || {}).id, 'fessiers');
-  assert.match(html, /corps\.bin\.gz\?v=4/); assert.match(html, /peau\.webp\?v=4/); assert(fs.existsSync('corps/peau.webp')); assert.match(fs.readFileSync('widget/aronastan.js', 'utf8'), /startsWith\('corps\/'\) \? '4'/);
+  assert.match(html, /corps\.bin\.gz\?v=5/); assert.match(html, /peau\.webp\?v=5/); assert.match(html, /zones\.png\?v=5/); assert(fs.existsSync('corps/peau.webp')); assert(fs.existsSync('corps/zones.png')); assert.match(fs.readFileSync('widget/aronastan.js', 'utf8'), /startsWith\('corps\/'\) \? '5'/);
 });
 await test('workouts described to Aronai: faithful, nothing invented in silence, creating never overwrites', async () => {
   const {tidyWorkouts, saidNumbers} = await import('./lib/workout.mjs');

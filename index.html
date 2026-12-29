@@ -5289,10 +5289,10 @@ select { appearance:none; -webkit-appearance:none; padding-right:32px!important;
   function startRest(sec) { if (!sec) return; var t = sec >= 45 && quietTool('rest', restN++); byId('m-rest-q').textContent = t ? t.line : ''; restTotal = sec; restEnd = Date.now() + sec * 1000; tickTimers(); }
 
   // ----- Muscles : corps en 3D -----
-  var b3 = null, b3opt = { url: 'corps/corps.bin.gz?v=4', ink: 'corps/peau.webp?v=4', dark: function () { return document.documentElement.dataset.theme === 'dark'; } }, b3sel = '', b3week = 0;
-  var HEAT = [null, [0.92, 0.50, 0.38], [0.87, 0.30, 0.20], [0.79, 0.18, 0.13]], HELP = [0.93, 0.64, 0.54];
+  var b3 = null, b3opt = { url: 'corps/corps.bin.gz?v=5', ink: 'corps/peau.webp?v=5', zones: 'corps/zones.png?v=5', dark: function () { return document.documentElement.dataset.theme === 'dark'; } }, b3sel = '', b3week = 0;
+  var HEAT = [null, [0.915, 0.655, 0.57], [0.885, 0.515, 0.405], [0.83, 0.375, 0.26]], HELP = [0.945, 0.785, 0.73];
   function times(n) { return n === 1 ? 'once' : n === 2 ? 'twice' : n + ' times'; }
-  function thumb(id) { var i = document.createElement('img'); i.src = 'corps/' + id + '.webp?v=4'; i.alt = ''; i.loading = 'lazy'; i.decoding = 'async'; return i; }
+  function thumb(id) { var i = document.createElement('img'); i.src = 'corps/' + id + '.webp?v=5'; i.alt = ''; i.loading = 'lazy'; i.decoding = 'async'; return i; }
   // Un seul corps pour toute l'appli : il est déplacé d'une page à l'autre, sans être rechargé.
   function stage3d(onPick, onHover, label) {
     var st = el('div', 'b3-stage'), w = el('div', 'b3-wait', 'Loading the body…'); st.appendChild(w);
@@ -5319,7 +5319,7 @@ select { appearance:none; -webkit-appearance:none; padding-right:32px!important;
     var grid = el('div', 'b3'), tag = el('div', 'b3-tag'), info = el('section', 'card b3-info'), cards = {};
     var stage = stage3d(function (id) { pick(id, true); }, function (id) { label(id || b3sel); }, '3D body. The left and right arrows turn it. The list of muscles is further down.');
     var top = el('div', 'b3-top'); top.appendChild(sideButtons());
-    var lg = el('div', 'b3-legend'); [['1', HEAT[1]], ['2', HEAT[2]], ['3 or more', HEAT[3]]].forEach(function (x) { var s = el('span'), i = el('i'); i.style.background = 'rgb(' + x[1].map(function (v) { return Math.round(v * 255); }).join() + ')'; s.appendChild(i); s.append(x[0] + ' fois'); lg.appendChild(s); });
+    var lg = el('div', 'b3-legend'); [['Once', HEAT[1]], ['Twice', HEAT[2]], ['3 times or more', HEAT[3]]].forEach(function (x) { var s = el('span'), i = el('i'); i.style.background = 'rgb(' + x[1].map(function (v) { return Math.round(v * 255); }).join() + ')'; s.appendChild(i); s.append(x[0]); lg.appendChild(s); });
     stage.appendChild(top); stage.appendChild(tag); info.setAttribute('aria-live', 'polite');
     var side = el('div', 'b3-col'), nx0 = nextWorkout(); if (nx0) side.appendChild(nx0); side.appendChild(info); grid.appendChild(stage); grid.appendChild(side); box.appendChild(grid);
 
@@ -5376,7 +5376,7 @@ select { appearance:none; -webkit-appearance:none; padding-right:32px!important;
   function workedCard(info) {
     var w = MetaBody.worked(info.name, info.muscle); if (!w.main.length && !w.help.length) return null;
     var c = el('section', 'card b3-ex'), st = stage3d(null, null, 'Muscles worked by ' + info.name + ': ' + w.main.concat(w.help).map(function (i) { return MetaBody.by[i].name; }).join(', ')), colors = {};
-    w.help.forEach(function (i) { colors[i] = HEAT[1]; }); w.main.forEach(function (i) { colors[i] = HEAT[3]; });
+    w.help.forEach(function (i) { colors[i] = [0.925, 0.70, 0.62]; }); w.main.forEach(function (i) { colors[i] = HEAT[3]; });
     var top = el('div', 'b3-top'); top.appendChild(sideButtons()); st.appendChild(top); c.appendChild(st);
     var tx = el('div', 'b3-worked'); tx.appendChild(el('h2', null, 'Muscles worked'));
     [[w.main, 'Main', ''], [w.help, 'Helping', ' help']].forEach(function (g) { if (!g[0].length) return; tx.appendChild(el('h3', null, g[1])); var d = el('div', 'topics' + g[2]); g[0].forEach(function (i) { d.appendChild(el('span', null, MetaBody.by[i].name)); }); tx.appendChild(d); });
