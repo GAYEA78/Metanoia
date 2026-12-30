@@ -511,7 +511,10 @@ await test('video of the day: a real video every day, chosen from what is known,
     // His profiles from other AIs reach the choice; a video he turns down, or that is gone, is not given again.
     assert.equal(await api('profile', {body:'too short'}), 400); v = await api('profile', {name:'ChatGPT', body:'1. WHO I AM: he loves calm video essays, chess and boxing. (sure)'}); assert.equal(v.profiles[0].name, 'ChatGPT'); assert.match((await db.prepare('SELECT profile FROM video_set').first()).profile, /chess/);
     v = await api('pick', {swap:true, why:'no'}); assert.notEqual(v.pick.id, first.id); assert.equal(v.swaps, 2); assert(!v.past.length); const q = asked.filter(a => /You choose the one/.test(a[0])).at(-1)[1]; assert.match(q.profile, /chess/); assert.equal(q.not_for_him.length, 1); assert(!q.videos.some(x => x.includes(first.title)));
+    // Profiles kept as they were while no AI was free are condensed before the next choice.
+    await db.prepare('UPDATE taste SET body = ?').bind('He loves long calm things. '.repeat(400)).run(); await db.prepare('UPDATE video_set SET profile = ?').bind('x'.repeat(9000)).run();
     dead.add('v001aaaaaaa'); dead.add('v001bbbbbbb'); v = await api('pick', {swap:true, why:'seen'}); assert(!/^v001/.test(v.pick.id)); await api('pick', {swap:true}); assert.equal(await api('pick', {swap:true}), 409);
+    assert.equal((await db.prepare('SELECT profile FROM video_set').first()).profile, 'He likes calm essays. (sure)');
     v = await api('rate', {id:v.pick.id, state:'loved'}); assert.equal(await api('rate', {id:'x', state:'loved'}), 400);
     // Without any AI there is still a video; and nothing of it can be read by someone else.
     await db.prepare('DELETE FROM picks').run(); const plain = await call('video/pick', {method:'POST', body:{}, e:{...e, AI:undefined}}); assert.equal(plain.status, 200); assert((await plain.json()).pick.id); const them = await api('', {tz:'UTC'}, 'POST', {jwt:other}); assert.equal(them.pick, null); assert.equal(them.profiles.length, 0);
@@ -520,6 +523,7 @@ await test('video of the day: a real video every day, chosen from what is known,
     v = await api('channel', {url:'youtube.com/@some'}); assert.equal(v.channels[0].id, 'UCnewchannel000000000000'); assert.equal((await api('channel/' + v.channels[0].id, {}, 'DELETE')).channels.length, 0); assert.equal(await api('channel', {url:'https://evil.com'}), 422);
     v = await api('hour', {hour:'07:30', notify:true}); assert.equal(v.hour, '07:30'); assert.equal(v.notify, true); assert.equal(await api('hour', {hour:'7'}), 400); assert.equal((await api('profile/' + v.profiles[0].id, {}, 'DELETE')).profiles.length, 0); assert.equal((await db.prepare('SELECT profile FROM video_set WHERE profile != ?').bind('').first()), null);
     assert.deepEqual(aboutHim(JSON.stringify({subjects:[{name:'RL'}, {name:'Old', off:'exam'}], events:[{kind:'examen', title:'Demo', date:'2027-01-05'}]}), '2026-12-29').learning, ['RL']); assert.equal(aboutHim('{bad', ''), null);
+    const {HARD} = await import('./lib/video.mjs'); for (const t of ['How To Keep Living When You\'d Rather Not', 'On Suicide', 'A choice to die', 'I Wanted to Die', 'I didn’t want to live']) assert(HARD.test(t), t); for (const t of ['The Cost of Living in Tokyo', 'Living Alone in a Cabin', 'To Live and Die in L.A.', 'A Life Worth Living', 'The Will to Live']) assert(!HARD.test(t), t);
   } finally { globalThis.fetch = keep; }
 });
 await test('erase: every trace of a thing is found, shown and gone, and nothing else', () => {
@@ -597,8 +601,8 @@ await test('aim: Aronai learns from the sessions, checks its last advice, and on
   // Where it goes wrong: the right side, the wide moves, the end of the run.
   const d = A.digest(Array.from({length:40}, (_, i) => ({from:[i % 2 ? 12 : -12, 0], err:[0, 0], hit:i % 2 ? i < 20 : true, why:''}))); assert.deepEqual([d.hl, d.hr, d.h1, d.h2], [50 + 50, 50, 100, 50]);
   const all = A.IDS.map((x, i) => ({d:x, t:now - 1440 - i, v:x === 'micro' ? 12 : 50, b:1})), p = A.plan(all, 15, now, ['strafe', 'feel', 'x']); assert(p.list.some(x => x.d === 'strafe' && /Aronai/.test(x.why))); assert(p.list.every(x => A.IDS.includes(x.d)));
-  let got = null; const answers = [{head:'You stop short on wide flicks', saw:[{what:'56% stop short.', why:'Likely all wrist.'}], todo:[{drill:'taps', how:'Move from the elbow.'}, {drill:'taps', how:'again'}, {drill:'nope', how:'x'}, {drill:'micro', how:'Ten slow ones.'}], cue:'One full move', watch:'magic', on:'nope', sens:'Keep it.'}, {head:'x', saw:[], todo:[]}], e = {...env, DB:d1(), GROQ_API_KEY:'', AI:{run:async (m, o) => { got = [o.messages[0].content, JSON.parse(o.messages[1].content)]; return {response:JSON.stringify(answers[0])}; }}}, ask = b => call('ai/aim', {method:'POST', body:b, e});
-  const n = await (await ask({report:rep, session:[{drill:'taps', level:30, 'bad key!':1, nested:{a:1}}]})).json(); assert.deepEqual(n.todo.map(x => x.drill), ['taps', 'micro']); assert.deepEqual([n.watch, n.on, n.cue], ['hit', 'taps', 'One full move']); assert.deepEqual(got[1].session, [{drill:'taps', level:30}]); assert.match(got[0], /Never give another number yourself/); assert.equal((await ask({report:{drills:[]}})).status, 400); assert.equal((await ask({})).status, 400); answers.shift(); assert.equal((await ask({report:rep})).status, 502);
+  let got = null; const answers = [{head:'You stop short on wide flicks', saw:[{what:'56% too_short.', why:'Likely all wrist.'}], todo:[{drill:'taps', how:'Move from the elbow.'}, {drill:'taps', how:'again'}, {drill:'nope', how:'x'}, {drill:'micro', how:'Ten slow ones.'}], cue:'One full move', watch:'magic', on:'nope', sens:'Keep it.'}, {head:'x', saw:[], todo:[]}], e = {...env, DB:d1(), GROQ_API_KEY:'', AI:{run:async (m, o) => { got = [o.messages[0].content, JSON.parse(o.messages[1].content)]; return {response:JSON.stringify(answers[0])}; }}}, ask = b => call('ai/aim', {method:'POST', body:b, e});
+  const n = await (await ask({report:rep, session:[{drill:'taps', level:30, 'bad key!':1, nested:{a:1}}]})).json(); assert.deepEqual(n.todo.map(x => x.drill), ['taps', 'micro']); assert.deepEqual([n.watch, n.on, n.cue], ['hit', 'taps', 'One full move']); assert.equal(n.saw[0].what, '56% too short.'); assert.deepEqual(got[1].session, [{drill:'taps', level:30}]); assert.match(got[0], /Never give another number yourself/); assert.equal((await ask({report:{drills:[]}})).status, 400); assert.equal((await ask({})).status, 400); answers.shift(); assert.equal((await ask({report:rep})).status, 502);
 });
 await test('the rifle: a shape and skins of our own', () => {
   const R = createRequire(import.meta.url)('./rifle.js'), v = R.shape(true), src = fs.readFileSync('rifle.js', 'utf8'); assert(v.every(Number.isFinite) && v.length / 21 < 9000); assert.equal(R.IDS.length, 8); for (const k of R.IDS) { const s = R.SKINS[k]; assert(s.name && s.what && s.c.length === 4 && s.c.every(c => /^#[0-9a-f]{6}$/.test(c)), k); } assert(!/fetch\(|https?:|\.png|\.glb|new Image/.test(src), 'nothing is loaded');
@@ -807,6 +811,14 @@ await test('sans base ni clé : l’appli le dit au lieu de casser', async () =>
   assert.equal(await (await worker.fetch(new Request('https://app.test/'), env)).text(), 'page');
 });
 // ---------- relais des IA ----------
+await test('IA : Cloudflare rend son quota en retard, on redemande vite au lieu de perdre la journée', async () => {
+  const clock = Date.now, quiet = console.warn, day = Math.floor(clock() / 864e5) * 864e5; let calls = 0, late = true; console.warn = () => {};
+  try {
+    let t = day + 5 * 60000; Date.now = () => t; const e = {DB:d1(), AI:{run:async () => { calls++; if (late) throw new Error('4006: you have used up your daily free allocation of 10,000 neurons'); return {response:'{"answer":"ok"}'}; }}}; await open(e.DB); const go = () => Relay.chat(e, ['cf:@cf/openai/gpt-oss-120b'], {system:'s', user:{q:1}});
+    await assert.rejects(go(), x => x.status === 429 && x.until === t + 12e5); await assert.rejects(go()); assert.equal(calls, 1); late = false; t += 12e5 + 1000; assert.deepEqual(await go(), {answer:'ok'}); assert.equal(calls, 2);
+    late = true; t = day + 5 * 36e5; await assert.rejects(go(), x => x.until === day + 864e5 + 60000);
+  } finally { Date.now = clock; console.warn = quiet; }
+});
 await test('relais : chaque IA épuisée se repose jusqu’à son retour, la suivante répond, rien d’intime ne part chez celles qui réutilisent les données', async () => {
   const before = globalThis.fetch, hits = [], say = {}, sent = [];
   const yes = Response.json({choices:[{message:{content:'{"answer":"ok"}'}}]}).clone.bind(Response.json({choices:[{message:{content:'{"answer":"ok"}'}}]}));
@@ -818,6 +830,7 @@ await test('relais : chaque IA épuisée se repose jusqu’à son retour, la sui
   const db = d1(); await open(db); let cloud = async () => { throw new Error('4006: you have used up your daily free allocation of 10,000 neurons'); };
   const e = {DB:db, GROQ_API_KEY:'g', GEMINI_API_KEY:' m ', OPENROUTER_API_KEY:'o', AI:{run:async (...a) => { hits.push('cf:' + a[0]); return cloud(...a); }}};
   const route = ['groq:openai/gpt-oss-120b', 'cf:@cf/openai/gpt-oss-120b', 'groq:openai/gpt-oss-20b', 'cf:@cf/openai/gpt-oss-20b'], go = (x = {}, env = e) => { hits.length = sent.length = 0; return Relay.chat(env, route, {system:'s', user:{q:1, private_page:'intime'}, wait:20000, ...x}); };
+  const clock = Date.now, noon = Math.floor(clock() / 864e5) * 864e5 + 432e5, began = clock(); Date.now = () => noon + clock() - began;
   const quiet = console.warn; console.warn = () => {};
   try {
     // Groq à sec pour la journée, Cloudflare aussi : Gemini répond dans la même demande, sans la page privée.
@@ -843,7 +856,7 @@ await test('relais : chaque IA épuisée se repose jusqu’à son retour, la sui
     // Le bouton d'essai réveille celles qui marchent, sans attendre l'heure prévue.
     delete say.groq; delete say.gemini; cloud = async () => ({response:'{"ok":true}'}); const tried = await Relay.ping(e);
     assert.deepEqual(tried.map(x => [x.id, x.state, x.said]), [['groq', 'rest', 'ok'], ['cf', 'ready', 'ok'], ['gemini', 'ready', 'ok'], ['free', 'rest', 'no'], ['paid', 'off', undefined]].map(x => x[0] === 'groq' ? ['groq', tried[0].state, 'ok'] : x));
-  } finally { globalThis.fetch = before; console.warn = quiet; }
+  } finally { Date.now = clock; globalThis.fetch = before; console.warn = quiet; }
 });
 await test('relais : clé refusée, panne, texte trop long, lenteur, une seule IA branchée', async () => {
   const before = globalThis.fetch, hits = [], say = {}, quiet = console.warn; console.warn = () => {};
