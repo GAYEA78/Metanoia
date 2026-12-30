@@ -6,6 +6,7 @@ import {open, readState, writeState, MAX_STATE} from './lib/store.mjs';
 import {routes as ai, understand, aboutTime} from './lib/ai.mjs';
 import {pieces, transcript} from './lib/teach.mjs';
 import {hasModel, engines, ping} from './lib/model.mjs';
+import {valMaps} from './lib/maps.mjs';
 import {open_ as widget, listLinks, newLink, dropLinks, saveScores} from './lib/widgets.mjs';
 import {workout} from './lib/workout.mjs';
 import {listDocs, startDoc, addChunks, endDoc, editDoc, dropDoc, readDoc, adoptChapters, search, gather, skim, pagesOf} from './lib/docs.mjs';
@@ -63,6 +64,8 @@ async function api(request, env, url, ctx) {
     throw {status:400};
   };
 
+  // Les lieux des cartes de Valorant, pour la page Aim et les images des leçons.
+  if (head === 'maps') { if (method !== 'GET') return reply(405); if (!db) return reply(503); await open(db); return reply(200, {maps:await valMaps(env)}); }
   // Où en est chaque IA, et l'essai de chacune (réglages).
   if (head === 'engines') {
     if (!db) return reply(503); await open(db);

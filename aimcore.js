@@ -82,6 +82,10 @@
   };
   var IDS = Object.keys(DRILLS);
   // Not a drill: an empty room with a line every 15 degrees, to compare the speed of the mouse with the game. It counts nowhere.
+  // Walking in the Saltworks: to learn where to stand, to find a place fast, to clear corners. They count in no level either.
+  DRILLS.tour = { name: 'Walk around', skill: '', weight: 0, secs: 3600, what: 'Walk freely. The name of the place is at the top, the plan is in the corner. Step on a glowing ring to learn why it is a good place to stand.', cue: 'Keep your crosshair at head height, even when nobody is there.' };
+  DRILLS.find = { name: 'Find the place', skill: '', weight: 0, secs: 900, what: 'You get the name of a place. Go there as fast as you can, eight times. The plan shows no names.', cue: 'Look up only when you turn. Your crosshair stays on the next corner.' };
+  DRILLS.clear = { name: 'Clear the corners', skill: '', weight: 0, secs: 900, what: 'Three rounds, four enemies on the way to a site. Check every corner before you pass it. If one sees you too long, he wins.', cue: 'One corner at a time, crosshair first, then your feet.' };
   DRILLS.feel = { name: 'Feel your sensitivity', skill: '', weight: 0, secs: 900, what: '', cue: '' };
   // What one try looks like at a level. "r" gives numbers between 0 and 1. Distances in metres, angles in degrees, times in seconds.
   function size(dist) { return 2 * Math.atan(HEAD / dist) / RAD; }
