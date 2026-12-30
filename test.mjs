@@ -552,6 +552,14 @@ await test('sans base ni clé : l’appli le dit au lieu de casser', async () =>
   assert.equal(await (await worker.fetch(new Request('https://app.test/'), env)).text(), 'page');
 });
 // ---------- relais des IA ----------
+await test('IA : Cloudflare rend son quota en retard, on redemande vite au lieu de perdre la journée', async () => {
+  const clock = Date.now, quiet = console.warn, day = Math.floor(clock() / 864e5) * 864e5; let calls = 0, late = true; console.warn = () => {};
+  try {
+    let t = day + 5 * 60000; Date.now = () => t; const e = {DB:d1(), AI:{run:async () => { calls++; if (late) throw new Error('4006: you have used up your daily free allocation of 10,000 neurons'); return {response:'{"answer":"ok"}'}; }}}; await open(e.DB); const go = () => Relay.chat(e, ['cf:@cf/openai/gpt-oss-120b'], {system:'s', user:{q:1}});
+    await assert.rejects(go(), x => x.status === 429 && x.until === t + 12e5); await assert.rejects(go()); assert.equal(calls, 1); late = false; t += 12e5 + 1000; assert.deepEqual(await go(), {answer:'ok'}); assert.equal(calls, 2);
+    late = true; t = day + 5 * 36e5; await assert.rejects(go(), x => x.until === day + 864e5 + 60000);
+  } finally { Date.now = clock; console.warn = quiet; }
+});
 await test('relais : chaque IA épuisée se repose jusqu’à son retour, la suivante répond, rien d’intime ne part chez celles qui réutilisent les données', async () => {
   const before = globalThis.fetch, hits = [], say = {}, sent = [];
   const yes = Response.json({choices:[{message:{content:'{"answer":"ok"}'}}]}).clone.bind(Response.json({choices:[{message:{content:'{"answer":"ok"}'}}]}));
@@ -563,6 +571,7 @@ await test('relais : chaque IA épuisée se repose jusqu’à son retour, la sui
   const db = d1(); await open(db); let cloud = async () => { throw new Error('4006: you have used up your daily free allocation of 10,000 neurons'); };
   const e = {DB:db, GROQ_API_KEY:'g', GEMINI_API_KEY:' m ', OPENROUTER_API_KEY:'o', AI:{run:async (...a) => { hits.push('cf:' + a[0]); return cloud(...a); }}};
   const route = ['groq:openai/gpt-oss-120b', 'cf:@cf/openai/gpt-oss-120b', 'groq:openai/gpt-oss-20b', 'cf:@cf/openai/gpt-oss-20b'], go = (x = {}, env = e) => { hits.length = sent.length = 0; return Relay.chat(env, route, {system:'s', user:{q:1, private_page:'intime'}, wait:20000, ...x}); };
+  const clock = Date.now, noon = Math.floor(clock() / 864e5) * 864e5 + 432e5, began = clock(); Date.now = () => noon + clock() - began;
   const quiet = console.warn; console.warn = () => {};
   try {
     // Groq à sec pour la journée, Cloudflare aussi : Gemini répond dans la même demande, sans la page privée.
@@ -588,7 +597,7 @@ await test('relais : chaque IA épuisée se repose jusqu’à son retour, la sui
     // Le bouton d'essai réveille celles qui marchent, sans attendre l'heure prévue.
     delete say.groq; delete say.gemini; cloud = async () => ({response:'{"ok":true}'}); const tried = await Relay.ping(e);
     assert.deepEqual(tried.map(x => [x.id, x.state, x.said]), [['groq', 'rest', 'ok'], ['cf', 'ready', 'ok'], ['gemini', 'ready', 'ok'], ['free', 'rest', 'no'], ['paid', 'off', undefined]].map(x => x[0] === 'groq' ? ['groq', tried[0].state, 'ok'] : x));
-  } finally { globalThis.fetch = before; console.warn = quiet; }
+  } finally { Date.now = clock; globalThis.fetch = before; console.warn = quiet; }
 });
 await test('relais : clé refusée, panne, texte trop long, lenteur, une seule IA branchée', async () => {
   const before = globalThis.fetch, hits = [], say = {}, quiet = console.warn; console.warn = () => {};
