@@ -16,8 +16,15 @@ This is the `aronastan` branch of the Metanoia repository. It is a separate app:
 | `aimcore.js` | Aim training without a screen: sensitivity, crosshair codes, difficulty, coach, plan of the day |
 | `rifle.js` | The rifle in the hand: original shape, eight skins painted by a shader, picker previews |
 | `maps.js` | Places of Valorant's maps: names and points from a public list, own charts, quiz, pictures for lessons |
-| `level.js` | The Saltworks, an original level to walk in |
-| `aim.js` | Its arena: WebGL 2, raw mouse, the eleven drills, sounds |
+| `level.js` | The Saltworks, an original level: rooms, obstacles, where to stand |
+| `fight.js` | The enemies: finding their way, seeing, hearing, aiming, hiding, and the rounds. No drawing, covered by the tests |
+| `body.js` | How a person stands, runs, crouches, aims and falls: 16 bones from a few numbers |
+| `scene.js` | What the arena looks like: materials, baked and live shadows, people, smoke (WebGL 2) |
+| `sound.js` | What it sounds like: shots, located steps, echoes (Web Audio) |
+| `rifle.js` | The rifle in the hands, its reload and its eight skins |
+| `aim.js` | The arena itself: raw mouse, the eleven drills, the rounds, the screens |
+| `arena/` | Shapes, materials, light and sounds, made for this app (`arena/LICENCE.txt`), loaded when a drill opens |
+| `arena-src/` | The scripts that made `arena/`. Not deployed |
 | `images.js` | The 150 pictures and their lines, drawn by the app |
 | `widget/` | iPhone widget script (Scriptable), muscle layers and pictures |
 | `worker.mjs` | API: identity, data (D1), calendars, notifications |
@@ -68,6 +75,8 @@ The cron runs every minute for reminders, the evening question, the five-minute 
 ## Aim training
 
 `aimcore.js` has no screen and is covered by the tests; `aim.js` draws and listens. The camera turns 0.07° per count at sensitivity 1 and the field of view is 103°, as in Valorant. A level is a speed of aim: `allow()` gives the time for a target from Fitts' law, `stair()` moves the level to about 80% success, `fit()` reads the level of a run from all its tries. `coach()` turns the numbers of the last runs into the one fault that costs the most. Figures, arena and sounds are drawn here: nothing comes from the game. It needs Pointer Lock with `unadjustedMovement` (Chrome, Edge); elsewhere it warns that the system's acceleration is mixed in.
+
+The Saltworks is drawn from `arena/world.bin.gz`, built on the boxes of `level.js`: those boxes alone stop feet and bullets, so the decor never decides a duel. Move a box in `level.js` and the decor must be rebuilt with `arena-src/world.py`, which also bakes the light again (about 25 minutes). `Fight.LEVELS` holds the five levels of the enemies: reaction, turning speed, precision, share of shots at the head, how often they come looking. What a bullet meets is the pose that was on screen (`Body.pose`), head included. Results go in `state.aim.fights`, and `AimCore.report` hands them to Aronai.
 
 ## Erasing
 

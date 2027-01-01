@@ -85,7 +85,9 @@
   // Walking in the Saltworks: to learn where to stand, to find a place fast, to clear corners. They count in no level either.
   DRILLS.tour = { name: 'Walk around', skill: '', weight: 0, secs: 3600, what: 'Walk freely. The name of the place is at the top, the plan is in the corner. Step on a glowing ring to learn why it is a good place to stand.', cue: 'Keep your crosshair at head height, even when nobody is there.' };
   DRILLS.find = { name: 'Find the place', skill: '', weight: 0, secs: 900, what: 'You get the name of a place. Go there as fast as you can, eight times. The plan shows no names.', cue: 'Look up only when you turn. Your crosshair stays on the next corner.' };
-  DRILLS.clear = { name: 'Clear the corners', skill: '', weight: 0, secs: 900, what: 'Three rounds, four enemies on the way to a site. Check every corner before you pass it. If one sees you too long, he wins.', cue: 'One corner at a time, crosshair first, then your feet.' };
+  DRILLS.clear = { name: 'Clear the corners', skill: '', weight: 0, secs: 3600, what: 'Three rounds. Four enemies wait on the way to a site, and they shoot back. Check every corner before you pass it.', cue: 'One corner at a time, crosshair first, then your feet.' };
+  DRILLS.site = { name: 'Hold the site', skill: '', weight: 0, secs: 3600, what: 'Five rounds, alone on a site. They come from two or three ways at once, trade, and plant if you let them. Then you have 45 seconds to defuse.', cue: 'Take one, move, take the next one from somewhere else.' };
+  DRILLS.retake = { name: 'Retake', skill: '', weight: 0, secs: 3600, what: 'Five rounds. The charge is already down and they guard it. Clear your way in, then hold E for seven seconds to defuse. Half stays done if you let go after it.', cue: 'Listen to the charge, clear the corners on the way, defuse last.' };
   DRILLS.feel = { name: 'Feel your sensitivity', skill: '', weight: 0, secs: 900, what: '', cue: '' };
   // What one try looks like at a level. "r" gives numbers between 0 and 1. Distances in metres, angles in degrees, times in seconds.
   function size(dist) { return 2 * Math.atan(HEAD / dist) / RAD; }
@@ -189,10 +191,19 @@
     Object.keys(FIX).forEach(function (k) { var f = FIX[k], s = runs.slice(0, 14).map(function (r) { var c = f[1](r); return isFinite(c) && c > 0 ? [c, r] : null; }).filter(Boolean); if (s.length) out.faults.push({ cost: Math.round(mean(s.map(function (x) { return x[0]; })) * s.length / 3), what: f[0], seen: f[2](s[0][1]) }); }); out.faults = out.faults.sort(function (a, b) { return b.cost - a.cost; }).slice(0, 4).map(function (f) { return { what: f.what, seen: f.seen }; });
     // Did the last advice work? The same number, before and since.
     arr(aim.notes).slice(0, 4).forEach(function (n) { var w = WATCH[n.watch], since = w ? some(runs.filter(function (r) { return r.t > n.t; }), n.on || '', w[1]) : []; out.past_advice.push({ days_ago: Math.round((now - n.t) / 1440), advice: n.head, asked: arr(n.todo).map(function (x) { return x.drill + ': ' + x.how; }), followed: w ? w[0] : '', before: n.from, since: since.length ? round1(mean(since)) : null, runs_since: since.length }); });
+    // Rounds in the Saltworks, against enemies who shoot back: the closest thing to a match.
+    var f = arr(aim.fights).filter(function (x) { return now - x.t < 14 * 1440; }).slice(0, 6); if (f.length) out.rounds_against_enemies = f.map(function (x) { return { mode: DRILLS[x.d].name, enemies: ['Easy', 'Steady', 'Sharp', 'Fierce', 'Extreme'][x.lv], days_ago: Math.round((now - x.t) / 1440), rounds_won: x.w, rounds: x.n, kills: x.k, deaths: x.x, hit_percent: x.ac, head_percent_of_hits: x.hs, degrees_from_him_when_he_appears: x.p, to_the_first_bullet_ms: x.f, shot_while_moving_percent: x.mv, killed_from_the_side: x.un }; });
     var adv = sensAdvice(runs, aim.sens); out.sensitivity.enough_data_to_change = !!adv; if (adv) out.sensitivity.measured_suggestion = adv.to; return out;
   }
   // Where a followed number stands today.
   function reading(runs, watch, d) { var w = WATCH[watch], l = w ? some(runs, d || '', w[1]).slice(0, 5) : []; return l.length ? round1(mean(l)) : null; }
+
+  // ---------- rounds against enemies who shoot back ----------
+  // What one series says, in a sentence. w: see ended() in aim.js
+  function fightWord(w, now, next) {
+    if (w.mv > 30) return w.mv + '% of your bullets left while you were moving: they go anywhere. Press the opposite key, then shoot.'; if (w.p !== null && w.p > 14) return 'Your crosshair was ' + w.p + '° away when they appeared. Put it on the corner before you step past it.'; if (w.un >= 2) return w.un + ' of them got you from the side. Clear the close corner first, one angle at a time.'; if (w.f !== null && w.f > 650) return 'Your first bullet left after ' + w.f + ' ms. Wait with the crosshair at head height, so that you only have to click.'; if (w.hs < 20 && w.k > 2) return 'Few heads. Raise the crosshair a little, and shoot two or three bullets at a time.';
+    return w.w >= w.n - 1 && next ? 'You are ready for ' + next + '.' : w.w <= 1 ? 'A hard one. Play fewer angles at once: show yourself to one enemy only.' : 'Good rounds on ' + now + '. Same thing again, a little calmer.';
+  }
 
   // ---------- levels ----------
   // A run: { d: drill, t: minutes since 1970, v: level, b: weekly check, c: warm-up with cold hands, never counted in a level, and its digest }. Newest first. A drill's level is that of its last runs, so that one bad day does not erase a month.
@@ -225,5 +236,5 @@
   // ---------- days ----------
   function streak(days, today) { var n = 0, d = Date.parse(today + 'T12:00:00Z'), key = function (t) { return new Date(t).toISOString().slice(0, 10); }; if (!days[key(d)]) d -= 864e5; while (days[key(d)]) { n++; d -= 864e5; } return n; }
 
-  return { YAW: YAW, HFOV: HFOV, HEAD: HEAD, RUN: RUN, STILL: STILL, RATE: RATE, SKILLS: SKILLS, DRILLS: DRILLS, IDS: IDS, TRY: TRY, FIX: FIX, cm360: cm360, edpi: edpi, vfov: vfov, dpiFrom: dpiFrom, stretch: stretch, mend: mend, report: report, reading: reading, WATCH: WATCH, sensWord: sensWord, crosshair: crosshair, crossRects: crossRects, bits: bits, pace: pace, react: react, allow: allow, holdTime: holdTime, multiTime: multiTime, stair: stair, fit: fit, walkSpeed: walkSpeed, gridLevel: gridLevel, reactLevel: reactLevel, kick: kick, step: step, flick: flick, digest: digest, coach: coach, sensAdvice: sensAdvice, levels: levels, word: word, plan: plan, warmup: warmup, streak: streak, median: median, mean: mean, clamp: clamp, lerp: lerp, size: size };
+  return { YAW: YAW, HFOV: HFOV, HEAD: HEAD, RUN: RUN, STILL: STILL, RATE: RATE, SKILLS: SKILLS, DRILLS: DRILLS, IDS: IDS, TRY: TRY, FIX: FIX, cm360: cm360, edpi: edpi, vfov: vfov, dpiFrom: dpiFrom, stretch: stretch, mend: mend, report: report, fightWord: fightWord, reading: reading, WATCH: WATCH, sensWord: sensWord, crosshair: crosshair, crossRects: crossRects, bits: bits, pace: pace, react: react, allow: allow, holdTime: holdTime, multiTime: multiTime, stair: stair, fit: fit, walkSpeed: walkSpeed, gridLevel: gridLevel, reactLevel: reactLevel, kick: kick, step: step, flick: flick, digest: digest, coach: coach, sensAdvice: sensAdvice, levels: levels, word: word, plan: plan, warmup: warmup, streak: streak, median: median, mean: mean, clamp: clamp, lerp: lerp, size: size };
 });
